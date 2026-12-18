@@ -86,6 +86,7 @@ export function mapearConfig(linhas) {
   };
   const jogo2 = {};
   const replays = {};
+  const destaque = {};
   for (const { chave, valor } of linhas) {
     if (chave === 'estrelasVisiveis') s.estrelasVisiveis = String(valor).toUpperCase() === 'TRUE';
     if (chave === 'checkinDataAberta') s.checkinDataAberta = texto(valor);
@@ -104,6 +105,8 @@ export function mapearConfig(linhas) {
     if (chave === 'replaysDias') replays.dias = lerDias(texto(valor));
     // 🎂 frases do cartão de parabéns (v21.0): só aparece quando o grupo editou (sem ela, o app usa as padrão)
     if (chave === 'frasesAniversario') { const f = lerFrases(texto(valor)); if (f.length) s.frasesAniversario = f; }
+    // 🏆 campeão e vice do ano (v22.1): chaves destaque* (ver backend/destaque-ano.js)
+    if (String(chave).startsWith('destaque')) destaque[chave] = texto(valor);
     if (chave === 'checkinJogo2Data') jogo2.data = texto(valor);
     if (chave === 'checkinJogo2Horario') jogo2.horario = texto(valor);
     if (chave === 'checkinJogo2Vagas') jogo2.vagas = Number(valor) || 16;
@@ -112,6 +115,14 @@ export function mapearConfig(linhas) {
   if (replays.arena && replays.quadra) {
     s.replays = { arena: replays.arena, quadra: replays.quadra, arenaNome: replays.arenaNome || '', quadraNome: replays.quadraNome || '' };
     if (replays.dias && Object.keys(replays.dias).length) s.replays.dias = replays.dias;
+  }
+  // mesma ideia do logo: só aparece quando há ao menos uma foto (sem ela a resposta fica idêntica à de antes)
+  if (destaque.destaqueCampeaoUrl || destaque.destaqueViceUrl) {
+    s.destaqueAno = {
+      ano: destaque.destaqueAno || '',
+      campeao: { url: destaque.destaqueCampeaoUrl || '', nome: destaque.destaqueCampeaoNome || '' },
+      vice: { url: destaque.destaqueViceUrl || '', nome: destaque.destaqueViceNome || '' }
+    };
   }
   if (jogo2.data) s.checkinJogo2 = { data: jogo2.data, horario: jogo2.horario || '21:00', vagas: jogo2.vagas || 16, travado: !!jogo2.travado };
   return s;

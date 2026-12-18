@@ -34,11 +34,12 @@ if (!fs.existsSync(caminhoGs)) {
     // enviarNotificacao (ajuste 11, notificações push): também só existe no backend novo.
     // amistosos entre grupos (2026-10-12): também só existem no backend novo
     // aceitarTermos (termos de uso, v18.2) e salvarLogo (logo do grupo, v18.3): também só existem no backend novo
+    // salvarDestaqueAno (campeões do ano, v22.1): também só existe no backend novo
     // salvarFaltas (faltas, v18.8) e cobrarPagamento (cobrança pelo celular, v19.2): também só existem no backend novo
     const {
       restorePlayer, moverCheckin, salvarJogo2, removerJogo2, enviarNotificacao,
       convidarGrupo, responderConvite, cancelarAmistoso, recadoAmistoso, confirmarEscalado, desconfirmarEscalado,
-      travarEscalacao, destravarEscalacao, lancarPlacar, confirmarPlacar, contestarPlacar, aceitarTermos, salvarLogo, salvarFaltas, cobrarPagamento, solicitarEntrada, aprovarEntrada, salvarReplays, salvarQuadraDoDia, salvarFrasesAniversario, ...resto
+      travarEscalacao, destravarEscalacao, lancarPlacar, confirmarPlacar, contestarPlacar, aceitarTermos, salvarLogo, salvarFaltas, cobrarPagamento, solicitarEntrada, aprovarEntrada, salvarReplays, salvarQuadraDoDia, salvarFrasesAniversario, salvarDestaqueAno, ...resto
     } = PERMISSOES;
     assert.deepEqual(resto, doGs);
     assert.deepEqual(restorePlayer, ['organizador', 'admin']);

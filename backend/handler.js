@@ -15,6 +15,7 @@ import { uploadPhoto } from './fotos.js';
 import { salvarLogo } from './logo.js';
 import { salvarReplays, salvarQuadraDoDia } from './replays.js';
 import { salvarFrasesAniversario } from './frases-aniversario.js';
+import { salvarDestaqueAno } from './destaque-ano.js';
 import { addCheckin, removeCheckin, salvarEstrelasAjustadas, moverCheckin, salvarFaltas } from './checkins.js';
 import { inscreverPush, enviarNotificacao } from './notificacoes.js';
 import { cobrarPagamento, lembreteDoDia } from './avisos-push.js';
@@ -161,6 +162,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           case 'salvarLogo': return await salvarLogo(deps, b);
           case 'salvarReplays': return await salvarReplays(deps, b); // 🎥 replays do RegistraAí (v20.2)
           case 'salvarFrasesAniversario': return await salvarFrasesAniversario(deps, b); // 🎂 frases do cartão de parabéns (v21.0)
+          case 'salvarDestaqueAno': return await salvarDestaqueAno(deps, b); // 🏆 campeão e vice do ano no Início (v22.1)
           case 'salvarQuadraDoDia': return await travar(() => salvarQuadraDoDia(deps, b)); // v20.3: quadra de cada dia
           case 'saveSettings':
           case 'saveCheckinSettings': return await saveSettings(deps, b.settings);

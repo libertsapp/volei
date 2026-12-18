@@ -842,6 +842,68 @@
   .termos-texto ul{padding-left:20px;}
   .termos-acoes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;position:sticky;bottom:0;
     background:var(--court-navy-2);padding:14px 0 18px;margin-top:10px;border-top:1px solid rgba(255,255,255,0.08);}
+  /* 🏆 Campeões do ano (v22.1): placa escura com dourado fixo nos dois temas (é um troféu, não segue a paleta).
+     Campeão maior, com coroa e moldura de ouro; vice menor, moldura de prata — alinhados embaixo, como num pódio. */
+  .destaque-ano{position:relative;overflow:hidden;margin-bottom:14px;padding:14px 14px 16px;border-radius:16px;color:#fff6dc;
+    background:radial-gradient(110% 70% at 35% 0%, rgba(255,200,50,.30), transparent 62%), linear-gradient(165deg,#221a06 0%,#0e1020 72%);
+    border:1px solid rgba(255,210,90,.5);box-shadow:0 10px 30px rgba(0,0,0,.35), 0 0 26px rgba(255,195,50,.20);}
+  .destaque-ano::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.7;animation:da-cintila 3.2s ease-in-out infinite alternate;
+    background:
+      radial-gradient(circle at 8% 22%, #ffe27a 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 92% 14%, #fff 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 85% 62%, #ffd04a 0 2px, transparent 3px),
+      radial-gradient(circle at 14% 70%, #fff3c4 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 52% 8%, #ffe9a0 0 1px, transparent 2px),
+      radial-gradient(circle at 70% 90%, #ffe27a 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 30% 92%, #fff 0 1px, transparent 2px);}
+  @keyframes da-cintila{from{opacity:.25;}to{opacity:.85;}}
+  .da-cabeca{position:relative;text-align:center;margin-bottom:22px;}
+  .da-selo{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#2a1c00;
+    padding:3px 11px;border-radius:999px;background:linear-gradient(90deg,#e9b93a,#fff0b3,#e2a826);}
+  .da-titulo{margin:6px 0 0;padding-top:4px;font-family:'Anton',sans-serif;font-weight:400;font-size:27px;line-height:1.25;letter-spacing:.03em;text-transform:uppercase;
+    background:linear-gradient(90deg,#f6c945,#fff7d6 50%,#f0b429);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .da-podio{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:12px;}
+  .da-lugar{margin:0;display:flex;flex-direction:column;align-items:center;min-width:0;}
+  .da-ouro{flex:1.4 1 0;} .da-prata{flex:1 1 0;}
+  .destaque-ano.da-sozinho .da-lugar{flex:0 1 72%;}
+  .da-moldura{position:relative;display:block;width:100%;padding:3px;border:0;border-radius:14px;cursor:zoom-in;font:inherit;
+    background:linear-gradient(135deg,#fff3b0,#e2a820 38%,#fff1a8 58%,#b9800f);box-shadow:0 6px 18px rgba(0,0,0,.45), 0 0 18px rgba(255,200,60,.35);}
+  .da-prata .da-moldura{background:linear-gradient(135deg,#ffffff,#a9b4c2 42%,#eef2f7 60%,#7d8896);box-shadow:0 6px 16px rgba(0,0,0,.45);}
+  .da-moldura img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:11px;background:#151515;}
+  .da-moldura::after{content:'';position:absolute;inset:3px;border-radius:11px;pointer-events:none;
+    background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.38) 50%,transparent 62%);background-size:260% 100%;background-position:160% 0;
+    animation:da-brilho 5s ease-in-out infinite;}
+  .da-prata .da-moldura::after{animation-delay:1.2s;}
+  @keyframes da-brilho{0%,55%{background-position:160% 0;}100%{background-position:-60% 0;}}
+  .da-moldura:focus-visible{outline:3px solid #fff3b0;outline-offset:3px;}
+  .da-coroa{position:absolute;top:-21px;left:50%;transform:translateX(-50%) rotate(-10deg);font-size:30px;line-height:1;z-index:1;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.55));}
+  .da-medalha{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);padding:3px 11px;border-radius:999px;white-space:nowrap;
+    font-size:11.5px;font-weight:900;letter-spacing:.06em;color:#2a1c00;background:linear-gradient(180deg,#ffe58a,#d99a12);box-shadow:0 2px 8px rgba(0,0,0,.45);}
+  .da-prata .da-medalha{color:#1b2230;background:linear-gradient(180deg,#ffffff,#a8b3c1);}
+  .da-legenda{margin-top:18px;text-align:center;width:100%;min-width:0;}
+  .da-legenda small{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#f5cd5b;}
+  .da-prata .da-legenda small{color:#c9d2de;}
+  .da-legenda strong{display:block;margin-top:2px;font-size:14px;line-height:1.25;color:#fff;overflow-wrap:anywhere;}
+  .da-ouro .da-legenda strong{font-size:16.5px;}
+  /* foto ampliada: acima de qualquer janela do app (o modal mais alto é 300) */
+  .da-zoom{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;
+    background:rgba(5,6,12,.92);cursor:zoom-out;}
+  .da-zoom img{max-width:100%;max-height:82vh;border-radius:12px;box-shadow:0 0 40px rgba(255,200,60,.35);}
+  .da-zoom p{margin:0;color:#fff6dc;font-weight:700;text-align:center;}
+  @media (prefers-reduced-motion: reduce){ .destaque-ano::before, .da-moldura::after{animation:none;} .da-moldura::after{display:none;} }
+  /* painel na ⚙️ */
+  .da-config-linha{display:flex;gap:12px;align-items:center;margin-top:12px;}
+  .da-config-previa{width:56px;height:70px;flex-shrink:0;border-radius:8px;border:2px solid var(--line);background:var(--court-navy-3) center/cover no-repeat;
+    display:flex;align-items:center;justify-content:center;font-size:22px;}
+  .da-config-previa[data-tem]{font-size:0;}
+  .da-config-previa.ouro{border-color:#e2a820;} .da-config-previa.prata{border-color:#a9b4c2;}
+  .da-config-campos{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+  .da-config-campos input{width:100%;box-sizing:border-box;}
+  .da-config-botoes{display:flex;gap:8px;flex-wrap:wrap;}
+  .da-config-botoes .btn{padding:6px 12px;font-size:13px;}
+  .da-config-ano{display:flex;align-items:center;gap:8px;margin-top:4px;}
+  .da-config-ano input{width:80px;}
   /* janela ⚙️ Configurações (v18.3) */
   .config-card{max-width:420px;}
   .config-secao{padding:14px 0;border-top:1px solid var(--line);}
@@ -2383,6 +2445,8 @@
       <div id="usuarios-pendentes-alerta" style="display:none;background:#3a2333;border:1px solid var(--ball-yellow);color:var(--chalk);padding:14px 18px;border-radius:10px;margin-bottom:14px;font-size:14px;line-height:1.6;cursor:pointer;" title="Clique para ir em Gerenciar contas">
         🔔 <strong id="usuarios-pendentes-texto"></strong>
       </div>
+      <!-- 🏆 campeão e vice do ano (v22.1): fotos postadas na ⚙️ por organizador/admin; ver renderDestaqueAno -->
+      <div id="destaque-ano-card" class="destaque-ano" style="display:none;"></div>
       <!-- 🚀 HUD do próximo jogo (v22.0): data, hora, vagas e quem já confirmou (renderHuds) -->
       <div id="inicio-hud"></div>
       <!-- 🗳️ votação do Craque/Bola Murcha (v19.1): aberta = convite pra votar; fechada há pouco = resultado (renderVotacaoCard) -->
@@ -3644,7 +3708,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.0">v22.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.1">v22.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -3689,6 +3753,7 @@ const PERMISSOES_UI = {
   salvarReplays:      ['admin'],
   salvarQuadraDoDia:  ['organizador','admin'],
   salvarFrasesAniversario: ['organizador','admin'],
+  salvarDestaqueAno:  ['organizador','admin'],
   aceitarTermos:      ['jogador','organizador','admin'],
   addPlayer:          ['organizador','admin'],
   updatePlayer:       ['organizador','admin'],
@@ -11090,6 +11155,7 @@ function renderAll(){
   atualizarAlertaRascunhos();
   atualizarAvisosAmistosos();
   renderCartoesInicio();
+  renderDestaqueAno();
   renderVotacaoCard();
   atualizarReplaysUI();
   const boasVindas = document.getElementById('grupo-boas-vindas');
@@ -15047,6 +15113,218 @@ function ligarConfigFrases(ov){
   });
 }
 
+/* ---------- 🏆 CAMPEÕES DO ANO (v22.1) ----------
+   Organizador/admin posta a foto do campeão e do vice da temporada na ⚙️; o Início mostra as duas, em pódio, pra todo
+   mundo. Os dados chegam em SETTINGS.destaqueAno = { ano, campeao:{url,nome}, vice:{url,nome} } (só existe quando há
+   ao menos uma foto — backend/destaque-ano.js). Fica no ar até alguém tocar em "Tirar do Início". */
+function destaqueAnoPadrao(){
+  // dezembro a fevereiro ainda é "o ano que acabou" (o pódio é postado no último jogo e fica no recesso)
+  const d = new Date();
+  return String(d.getMonth() <= 1 ? d.getFullYear() - 1 : d.getFullYear());
+}
+function renderDestaqueAno(){
+  const el = document.getElementById('destaque-ano-card');
+  if(!el) return;
+  const d = SETTINGS && SETTINGS.destaqueAno;
+  const lugares = d ? [
+    { pos: 'campeao', classe: 'da-ouro', rotulo: 'Campeão', medalha: '🥇 1º', dados: d.campeao || {} },
+    { pos: 'vice', classe: 'da-prata', rotulo: 'Vice-campeão', medalha: '🥈 2º', dados: d.vice || {} }
+  ].filter(l => logoValido(l.dados.url)) : [];
+  if(!lugares.length){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  const ano = d.ano ? escapeHtml(d.ano) : '';
+  el.classList.toggle('da-sozinho', lugares.length === 1);
+  el.innerHTML = `<div class="da-cabeca">
+      <span class="da-selo">🏆 Fim de temporada</span>
+      <h2 class="da-titulo">${lugares.length === 1 && lugares[0].pos === 'vice' ? 'Vice-campeões' : 'Campeões'}${ano ? ' ' + ano : ''}</h2>
+    </div>
+    <div class="da-podio">${lugares.map(l => {
+      const nome = String(l.dados.nome || '');
+      const alt = l.rotulo + (ano ? ' ' + ano : '') + (nome ? ': ' + nome : '');
+      return `<figure class="da-lugar ${l.classe}">
+        <button type="button" class="da-moldura" data-da-ampliar="${l.pos}" aria-label="Ampliar a foto: ${escapeHtml(alt)}">
+          ${l.pos === 'campeao' ? '<span class="da-coroa" aria-hidden="true">👑</span>' : ''}
+          <img src="${l.dados.url}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
+          <span class="da-medalha" aria-hidden="true">${l.medalha}</span>
+        </button>
+        <figcaption class="da-legenda"><small>${l.rotulo}${ano ? ' ' + ano : ''}</small>${nome ? '<strong>' + escapeHtml(nome) + '</strong>' : ''}</figcaption>
+      </figure>`;
+    }).join('')}</div>`;
+  el.style.display = '';
+}
+// tocar na foto abre ela inteira (no cartão ela é recortada em 4:5 pra caber no pódio)
+document.addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-da-ampliar]');
+  if(!b) return;
+  const d = SETTINGS && SETTINGS.destaqueAno;
+  const l = d && d[b.dataset.daAmpliar];
+  if(!l || !logoValido(l.url)) return;
+  const rot = (b.dataset.daAmpliar === 'campeao' ? '🥇 Campeão' : '🥈 Vice-campeão') + (d.ano ? ' ' + d.ano : '');
+  const ov = document.createElement('div');
+  ov.className = 'da-zoom';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', rot);
+  ov.tabIndex = -1;
+  ov.innerHTML = `<img src="${l.url}" alt="${escapeHtml(rot + (l.nome ? ': ' + l.nome : ''))}"><p>${escapeHtml(rot)}${l.nome ? ' · ' + escapeHtml(l.nome) : ''}</p>`;
+  const fechar = ()=>{ ov.remove(); document.removeEventListener('keydown', tecla); b.focus(); };
+  const tecla = (ev)=>{ if(ev.key === 'Escape') fechar(); };
+  ov.addEventListener('click', fechar);
+  document.addEventListener('keydown', tecla);
+  document.body.appendChild(ov);
+  ov.focus();
+});
+// reduz a foto (lado maior até 1280px, sem recortar) e baixa a qualidade até caber no limite do servidor (300 KB)
+function reduzirFotoDestaque(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const LIMITE_B64 = Math.floor(290 * 1024 / 3) * 4; // folga abaixo dos 300 KB do servidor
+        let lado = 1280;
+        for(let tentativa = 0; tentativa < 8; tentativa++){
+          const esc = Math.min(1, lado / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * esc));
+          canvas.height = Math.max(1, Math.round(img.height * esc));
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          for(const q of [0.85, 0.75, 0.65]){
+            const b64 = canvas.toDataURL('image/jpeg', q).split(',')[1];
+            if(b64.length <= LIMITE_B64) return resolve(b64);
+          }
+          lado = Math.round(lado * 0.8);
+        }
+        reject(new Error('Não foi possível reduzir a foto'));
+      };
+      img.onerror = ()=> reject(new Error('Não foi possível ler a imagem'));
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function configDestaqueHtml(){
+  const d = SETTINGS.destaqueAno || {};
+  const ano = d.ano || destaqueAnoPadrao();
+  const linha = (pos, classe, emoji, rotulo)=>{
+    const x = d[pos] || {};
+    return `<div class="da-config-linha">
+      <div class="da-config-previa ${classe}" data-da-previa="${pos}" role="img" aria-label="Foto atual: ${rotulo}">${emoji}</div>
+      <div class="da-config-campos">
+        <input type="text" maxlength="60" id="da-nome-${pos}" placeholder="${rotulo}: nome (ou time)" aria-label="Nome do ${rotulo.toLowerCase()}" value="${escapeHtml(x.nome || '')}">
+        <div class="da-config-botoes">
+          <button type="button" class="btn" data-da-foto="${pos}">📷 Escolher foto</button>
+          <button type="button" class="btn secondary" data-da-tirar="${pos}">Tirar foto</button>
+        </div>
+      </div>
+    </div>`;
+  };
+  return `<details class="config-secao config-expansivel" id="config-destaque"${SETTINGS.destaqueAno ? '' : ' open'}>
+      <summary><span class="config-rotulo">🏆 Campeões do ano</span><span class="config-nota" style="margin:0;">aparece no Início para todos</span></summary>
+      <label class="da-config-ano config-nota">Temporada <input type="text" inputmode="numeric" maxlength="4" id="da-ano" value="${escapeHtml(ano)}" aria-label="Ano da temporada"></label>
+      ${linha('campeao', 'ouro', '🥇', 'Campeão')}
+      ${linha('vice', 'prata', '🥈', 'Vice-campeão')}
+      <input type="file" accept="image/*" id="da-arquivo" hidden>
+      <div class="config-frases-acoes">
+        <button type="button" class="btn" id="da-salvar-textos">Salvar ano e nomes</button>
+        <button type="button" class="btn secondary" id="da-apagar">Tirar do Início</button>
+      </div>
+      <p class="config-nota">A foto é reduzida no celular antes de enviar e aparece inteira quando tocam nela. O destaque fica no Início até você tirar.</p>
+    </details>`;
+}
+function ligarConfigDestaque(ov){
+  const secao = ov.querySelector('#config-destaque');
+  if(!secao) return;
+  const arquivo = secao.querySelector('#da-arquivo');
+  let posEscolhida = '';
+  const textos = ()=> ({
+    ano: secao.querySelector('#da-ano').value.trim(),
+    campeaoNome: secao.querySelector('#da-nome-campeao').value,
+    viceNome: secao.querySelector('#da-nome-vice').value
+  });
+  const atualizar = ()=>{
+    const d = SETTINGS.destaqueAno || {};
+    ['campeao', 'vice'].forEach(pos=>{
+      const u = d[pos] && d[pos].url;
+      const pv = secao.querySelector(`[data-da-previa="${pos}"]`);
+      if(logoValido(u)){ pv.style.backgroundImage = 'url("' + u + '")'; pv.setAttribute('data-tem', ''); }
+      else { pv.style.backgroundImage = ''; pv.removeAttribute('data-tem'); }
+      secao.querySelector(`[data-da-tirar="${pos}"]`).disabled = !logoValido(u);
+    });
+    secao.querySelector('#da-apagar').disabled = !SETTINGS.destaqueAno;
+  };
+  atualizar();
+  const enviar = async (payload, aviso)=>{
+    const cred = await requireAuth('salvarDestaqueAno');
+    if(!cred) return false;
+    ULTIMA_RESPOSTA_POST = null;
+    if(!await postAction('salvarDestaqueAno', payload, cred)) return false;
+    const d = ULTIMA_RESPOSTA_POST && ULTIMA_RESPOSTA_POST.destaqueAno;
+    if(d) SETTINGS.destaqueAno = d; else delete SETTINGS.destaqueAno;
+    atualizar();
+    renderDestaqueAno();
+    mostrarToast(aviso, 'sucesso');
+    return true;
+  };
+  const anoOk = ()=>{
+    const a = secao.querySelector('#da-ano').value.trim();
+    if(a && !/^\d{4}$/.test(a)){ mostrarToast('Ano com 4 dígitos, tipo 2026.', 'erro'); return false; }
+    return true;
+  };
+  secao.addEventListener('click', async (e)=>{
+    const foto = e.target.closest('[data-da-foto]');
+    if(foto){
+      if(!anoOk()) return;
+      posEscolhida = foto.dataset.daFoto;
+      arquivo.value = '';
+      arquivo.click();
+      return;
+    }
+    const tirar = e.target.closest('[data-da-tirar]');
+    if(tirar && !tirar.disabled){
+      if(!confirm('Tirar esta foto do Início?')) return;
+      await enviar({ posicao: tirar.dataset.daTirar, removerFoto: true }, 'Foto tirada.');
+      return;
+    }
+    if(e.target.closest('#da-salvar-textos')){
+      if(!anoOk()) return;
+      await enviar(textos(), 'Ano e nomes salvos.');
+      return;
+    }
+    const apagar = e.target.closest('#da-apagar');
+    if(apagar && !apagar.disabled){
+      if(!confirm('Tirar o destaque dos campeões do Início? As duas fotos serão apagadas.')) return;
+      if(await enviar({ apagarTudo: true }, 'Destaque tirado do Início.')){
+        secao.querySelector('#da-nome-campeao').value = '';
+        secao.querySelector('#da-nome-vice').value = '';
+      }
+    }
+  });
+  arquivo.addEventListener('change', async ()=>{
+    const file = arquivo.files && arquivo.files[0];
+    if(!file || !posEscolhida) return;
+    const botao = secao.querySelector(`[data-da-foto="${posEscolhida}"]`);
+    const antes = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = 'Enviando…';
+    try{
+      const base64 = await reduzirFotoDestaque(file);
+      // a foto vai junto com o ano e os nomes digitados: uma ação só já deixa o cartão completo
+      await enviar({ posicao: posEscolhida, base64, ...textos() },
+        (posEscolhida === 'campeao' ? 'Foto do campeão' : 'Foto do vice') + ' no ar! 🏆');
+    } catch(err){
+      console.error('Falha ao preparar a foto do destaque', err);
+      mostrarToast('Não foi possível usar essa imagem. Tente outra foto.', 'erro');
+    } finally {
+      botao.disabled = false;
+      botao.textContent = antes;
+    }
+  });
+}
+
 /* ---------- ⚙️ CONFIGURAÇÕES (v18.3) ----------
    Junta o que antes eram botões soltos no cabeçalho: a cor do tema (de cada aparelho, qualquer um) e o logo do grupo
    (só admin vê essa parte). */
@@ -15070,6 +15348,7 @@ function abrirConfiguracoes(){
         `<button type="button" class="paleta-swatch${p.id === atual ? ' ativo' : ''}" data-paleta-id="${p.id}" style="background:${p.cor};" title="${p.nome}" aria-label="${p.nome}" aria-pressed="${p.id === atual}"></button>`
       ).join('')}</div>
     </div>
+    ${AUTH.logado && podePerfil('salvarDestaqueAno', AUTH.perfil) ? configDestaqueHtml() : ''}
     ${podeFrases ? configFrasesHtml() : ''}
     ${admin ? `<div class="config-secao" id="config-logo-secao">
       <div class="config-rotulo">Logo do grupo <span class="config-nota">só admin · aparece para todos</span></div>
@@ -15088,6 +15367,7 @@ function abrirConfiguracoes(){
   document.body.appendChild(ov);
   ligarConfigReplays(ov);
   ligarConfigFrases(ov);
+  ligarConfigDestaque(ov);
   const atualizarPrevia = ()=>{
     const pv = ov.querySelector('#config-logo-previa');
     if(!pv) return;

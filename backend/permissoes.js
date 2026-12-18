@@ -16,6 +16,7 @@ export const PERMISSOES = {
   salvarReplays:      ['admin'], // 🎥 replays do RegistraAí (v20.2): só admin escolhe arena e quadra
   salvarQuadraDoDia:  ['organizador', 'admin'], // v20.3: em qual quadra foi o jogo de cada dia
   salvarFrasesAniversario: ['organizador', 'admin'], // v21.0: frases sorteadas no cartão de parabéns
+  salvarDestaqueAno:  ['organizador', 'admin'], // 🏆 v22.1: fotos do campeão e do vice do ano no Início
   saveCheckinSettings: ['organizador', 'admin'],
   listarUsuarios:   ['organizador', 'admin'],
   salvarUsuario:    ['admin'],
