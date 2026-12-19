@@ -862,13 +862,77 @@
     padding:3px 11px;border-radius:999px;background:linear-gradient(90deg,#e9b93a,#fff0b3,#e2a826);}
   .da-titulo{margin:6px 0 0;padding-top:4px;font-family:'Anton',sans-serif;font-weight:400;font-size:27px;line-height:1.25;letter-spacing:.03em;text-transform:uppercase;
     background:linear-gradient(90deg,#f6c945,#fff7d6 50%,#f0b429);-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .da-podio{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:12px;}
-  .da-lugar{margin:0;display:flex;flex-direction:column;align-items:center;min-width:0;}
+  .da-podio{position:relative;max-width:520px;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;gap:12px;}
+  .da-lugar{position:relative;margin:0;display:flex;flex-direction:column;align-items:center;min-width:0;}
   .da-ouro{flex:1.4 1 0;} .da-prata{flex:1 1 0;}
   .destaque-ano.da-sozinho .da-lugar{flex:0 1 72%;}
-  .da-moldura{position:relative;display:block;width:100%;padding:3px;border:0;border-radius:14px;cursor:zoom-in;font:inherit;
-    background:linear-gradient(135deg,#fff3b0,#e2a820 38%,#fff1a8 58%,#b9800f);box-shadow:0 6px 18px rgba(0,0,0,.45), 0 0 18px rgba(255,200,60,.35);}
-  .da-prata .da-moldura{background:linear-gradient(135deg,#ffffff,#a9b4c2 42%,#eef2f7 60%,#7d8896);box-shadow:0 6px 16px rgba(0,0,0,.45);}
+  .da-moldura{position:relative;z-index:1;display:block;width:100%;padding:3px;border:0;border-radius:14px;cursor:zoom-in;font:inherit;
+    background:linear-gradient(135deg,#b9800f,#fff3b0 16%,#e2a820 33%,#fff1a8 50%,#b9800f 66%,#ffe58a 83%,#b9800f);background-size:300% 300%;
+    box-shadow:0 6px 18px rgba(0,0,0,.45), 0 0 18px rgba(255,200,60,.35);
+    animation:da-ouro-corre 4s linear infinite, da-pulso 2.6s ease-in-out infinite;}
+  .da-prata .da-moldura{background:linear-gradient(135deg,#7d8896,#ffffff 16%,#a9b4c2 33%,#eef2f7 50%,#7d8896 66%,#ffffff 83%,#7d8896);background-size:300% 300%;
+    box-shadow:0 6px 16px rgba(0,0,0,.45);animation:da-ouro-corre 5s linear infinite, da-pulso-prata 3s ease-in-out infinite;}
+  @keyframes da-ouro-corre{from{background-position:0% 50%;}to{background-position:300% 50%;}}
+  @keyframes da-pulso{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.45), 0 0 14px rgba(255,200,60,.30);}
+    50%{box-shadow:0 6px 18px rgba(0,0,0,.45), 0 0 34px rgba(255,210,70,.75), 0 0 60px rgba(255,190,40,.30);}}
+  @keyframes da-pulso-prata{0%,100%{box-shadow:0 6px 16px rgba(0,0,0,.45), 0 0 8px rgba(220,230,245,.20);}
+    50%{box-shadow:0 6px 16px rgba(0,0,0,.45), 0 0 24px rgba(220,230,245,.55);}}
+  /* entrada: as fotos sobem com um "pop" quando o cartão aparece (renderDestaqueAno só redesenha se algo mudou) */
+  .da-lugar{animation:da-entrada .8s cubic-bezier(.2,.9,.3,1.25) both;}
+  .da-prata{animation-delay:.18s;}
+  @keyframes da-entrada{from{opacity:0;transform:translateY(26px) scale(.9);}to{opacity:1;transform:none;}}
+  /* leque de raios dourados girando atrás da foto do campeão */
+  .da-raios{position:absolute;left:50%;top:42%;width:190%;aspect-ratio:1;z-index:0;pointer-events:none;transform:translate(-50%,-50%);
+    background:repeating-conic-gradient(from 0deg, rgba(255,214,90,.30) 0deg 7deg, transparent 7deg 22deg);
+    -webkit-mask:radial-gradient(circle, #000 18%, transparent 62%);mask:radial-gradient(circle, #000 18%, transparent 62%);
+    animation:da-gira 22s linear infinite;}
+  @keyframes da-gira{to{transform:translate(-50%,-50%) rotate(360deg);}}
+  /* holofotes de palco descendo dos cantos, balançando devagar */
+  .da-holofote{position:absolute;top:-8%;width:46%;height:112%;z-index:0;pointer-events:none;transform-origin:50% 0;mix-blend-mode:screen;
+    background:linear-gradient(to bottom, rgba(255,238,175,.34), rgba(255,238,175,.06) 70%, transparent);
+    clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);}
+  .da-holofote.esq{left:-6%;animation:da-balanca-esq 7s ease-in-out infinite alternate;}
+  .da-holofote.dir{right:-6%;animation:da-balanca-dir 8s ease-in-out infinite alternate;}
+  @keyframes da-balanca-esq{from{transform:rotate(-26deg);}to{transform:rotate(-4deg);}}
+  @keyframes da-balanca-dir{from{transform:rotate(26deg);}to{transform:rotate(4deg);}}
+  /* faíscas douradas subindo pelo cartão (posições fixas no HTML: nada de aleatório redesenhando) */
+  .da-faisca{position:absolute;bottom:-8px;left:var(--x);width:var(--t);height:var(--t);z-index:0;pointer-events:none;border-radius:50%;opacity:0;
+    background:radial-gradient(circle,#fff8d6 0 30%,#ffcf3f 60%,transparent 72%);box-shadow:0 0 6px rgba(255,210,70,.9);
+    animation:da-sobe var(--d) linear var(--a) infinite;}
+  @keyframes da-sobe{0%{opacity:0;transform:translate(0,0);}12%{opacity:1;}
+    50%{transform:translate(10px,-230px);}85%{opacity:.8;}100%{opacity:0;transform:translate(-6px,-470px);}}
+  /* 🎆 fogos de artifício (v22.2), só CSS como os do Réveillon: cada fogo tem um ciclo de --ciclo segundos em que o
+     foguete sobe do pé do cartão (0–22%), estoura com um clarão e 16 riscos de luz abrem em círculo enquanto o estouro
+     todo cai um pouco (gravidade). Ficam atrás das fotos e do título (z-index 0) pra não esconder os campeões. */
+  .da-fogo{position:absolute;left:var(--x);top:var(--y);width:0;height:0;z-index:0;pointer-events:none;}
+  .da-fogo-foguete{position:absolute;left:-1.5px;top:0;width:3px;height:16px;border-radius:2px;opacity:0;
+    background:linear-gradient(to bottom, #fff, var(--c) 40%, transparent);will-change:transform,opacity;
+    animation:da-foguete var(--ciclo) ease-out var(--d) infinite;}
+  @keyframes da-foguete{0%{opacity:1;transform:translateY(var(--h));}21%{opacity:1;transform:translateY(0);}23%,100%{opacity:0;transform:translateY(0);}}
+  .da-fogo-flash{position:absolute;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;opacity:0;
+    background:radial-gradient(circle, rgba(255,255,255,.95), var(--c) 25%, transparent 68%);
+    animation:da-flash var(--ciclo) ease-out var(--d) infinite;}
+  @keyframes da-flash{0%,21%{opacity:0;transform:scale(.2);}24%{opacity:.85;transform:scale(1);}38%,100%{opacity:0;transform:scale(1.5);}}
+  /* o estouro é UMA peça por fogo (não 16 riscos animados um a um, que pesavam no celular): um anel de raios
+     (gradiente cônico recortado por uma máscara em anel) que cresce, cai um pouco e some */
+  .da-fogo-estouro{position:absolute;left:calc(var(--r) * -1);top:calc(var(--r) * -1);width:calc(var(--r) * 2);height:calc(var(--r) * 2);
+    border-radius:50%;opacity:0;will-change:transform,opacity;
+    background:repeating-conic-gradient(from 4deg, var(--c) 0deg 3.2deg, transparent 3.2deg 22.5deg);
+    -webkit-mask:radial-gradient(circle, transparent 0 34%, #000 48%, #000 66%, transparent 71%);
+    mask:radial-gradient(circle, transparent 0 34%, #000 48%, #000 66%, transparent 71%);
+    animation:da-estoura var(--ciclo) cubic-bezier(.15,.7,.3,1) var(--d) infinite;}
+  @keyframes da-estoura{
+    0%,22%{opacity:0;transform:translateY(0) scale(.12);}
+    25%{opacity:1;}
+    55%{opacity:.95;transform:translateY(8px) scale(1);}
+    78%,100%{opacity:0;transform:translateY(24px) scale(1.12);}
+  }
+  .da-cabeca, .da-podio{z-index:2;}
+  /* 🎬 botão do GIF (v22.2) */
+  .da-acoes{position:relative;z-index:2;display:flex;justify-content:center;margin-top:14px;}
+  .da-gif-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;cursor:pointer;font:inherit;font-size:13.5px;
+    font-weight:800;color:#2a1c00;border:0;background:linear-gradient(90deg,#e9b93a,#fff0b3,#e2a826);box-shadow:0 3px 12px rgba(0,0,0,.4), 0 0 14px rgba(255,200,60,.35);}
+  .da-gif-btn:focus-visible{outline:3px solid #fff3b0;outline-offset:3px;}
   .da-moldura img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:11px;background:#151515;}
   .da-moldura::after{content:'';position:absolute;inset:3px;border-radius:11px;pointer-events:none;
     background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.38) 50%,transparent 62%);background-size:260% 100%;background-position:160% 0;
@@ -877,6 +941,7 @@
   @keyframes da-brilho{0%,55%{background-position:160% 0;}100%{background-position:-60% 0;}}
   .da-moldura:focus-visible{outline:3px solid #fff3b0;outline-offset:3px;}
   .da-coroa{position:absolute;top:-21px;left:50%;transform:translateX(-50%) rotate(-10deg);font-size:30px;line-height:1;z-index:1;
+    animation:da-coroa 2.8s ease-in-out infinite;
     filter:drop-shadow(0 2px 4px rgba(0,0,0,.55));}
   .da-medalha{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);padding:3px 11px;border-radius:999px;white-space:nowrap;
     font-size:11.5px;font-weight:900;letter-spacing:.06em;color:#2a1c00;background:linear-gradient(180deg,#ffe58a,#d99a12);box-shadow:0 2px 8px rgba(0,0,0,.45);}
@@ -891,7 +956,12 @@
     background:rgba(5,6,12,.92);cursor:zoom-out;}
   .da-zoom img{max-width:100%;max-height:82vh;border-radius:12px;box-shadow:0 0 40px rgba(255,200,60,.35);}
   .da-zoom p{margin:0;color:#fff6dc;font-weight:700;text-align:center;}
-  @media (prefers-reduced-motion: reduce){ .destaque-ano::before, .da-moldura::after{animation:none;} .da-moldura::after{display:none;} }
+  @keyframes da-coroa{0%,100%{transform:translateX(-50%) rotate(-10deg) translateY(0);}50%{transform:translateX(-50%) rotate(-3deg) translateY(-4px);}}
+  @media (prefers-reduced-motion: reduce){
+    .destaque-ano::before, .da-moldura, .da-moldura::after, .da-coroa, .da-lugar, .da-raios, .da-holofote{animation:none;}
+    .da-moldura::after, .da-faisca, .da-fogo{display:none;}
+    .da-holofote.esq{transform:rotate(-14deg);} .da-holofote.dir{transform:rotate(14deg);}
+  }
   /* painel na ⚙️ */
   .da-config-linha{display:flex;gap:12px;align-items:center;margin-top:12px;}
   .da-config-previa{width:56px;height:70px;flex-shrink:0;border-radius:8px;border:2px solid var(--line);background:var(--court-navy-3) center/cover no-repeat;
@@ -3708,7 +3778,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.1">v22.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.2">v22.2</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -15113,6 +15183,401 @@ function ligarConfigFrases(ov){
   });
 }
 
+// <gif-puro>
+/* 🎬 Codificador de GIF animado (v22.2), sem biblioteca (o app é um arquivo só). Parte pura, testada em
+   tests/gif-front.test.js. Caminho: gifPaleta escolhe até 255 cores (corte pela mediana sobre uma amostra dos quadros),
+   gifIndexar troca cada pixel pela cor mais próxima (com cache de 15 bits: a busca só roda uma vez por cor), gifLzw
+   comprime como o formato pede e montarGif junta tudo. O índice 255 é TRANSPARENTE: do 2º quadro em diante, pixel que
+   não mudou vira transparente e o quadro anterior aparece por baixo (descarte 1) — o arquivo fica bem menor. */
+var GIF_TRANSPARENTE = 255;
+// pixels = Uint8Array r,g,b,r,g,b... (a amostra); devolve Uint8Array de 256*3 (cores reais + preenchimento)
+function gifPaleta(pixels, maxCores){
+  const max = Math.min(maxCores || 255, 255);
+  const n = Math.floor(pixels.length / 3);
+  const cores = new Uint32Array(n);
+  for(let i = 0; i < n; i++) cores[i] = (pixels[i*3] << 16) | (pixels[i*3+1] << 8) | pixels[i*3+2];
+  const caixas = n ? [{ ini: 0, fim: n }] : [];
+  const faixa = (c)=>{
+    let rm = 255, rM = 0, gm = 255, gM = 0, bm = 255, bM = 0;
+    for(let i = c.ini; i < c.fim; i++){
+      const v = cores[i], r = v >> 16, g = (v >> 8) & 255, b = v & 255;
+      if(r < rm) rm = r; if(r > rM) rM = r; if(g < gm) gm = g; if(g > gM) gM = g; if(b < bm) bm = b; if(b > bM) bM = b;
+    }
+    const dr = rM - rm, dg = gM - gm, db = bM - bm;
+    c.faixa = Math.max(dr, dg, db);
+    c.canal = dr >= dg && dr >= db ? 16 : (dg >= db ? 8 : 0);
+  };
+  caixas.forEach(faixa);
+  while(caixas.length < max){
+    // corta a caixa com a maior faixa de cor (que ainda tem o que cortar)
+    let k = -1;
+    for(let i = 0; i < caixas.length; i++) if(caixas[i].fim - caixas[i].ini > 1 && caixas[i].faixa > 0 && (k < 0 || caixas[i].faixa > caixas[k].faixa)) k = i;
+    if(k < 0) break;
+    const c = caixas[k], sh = c.canal;
+    cores.subarray(c.ini, c.fim).sort((a, b)=> ((a >> sh) & 255) - ((b >> sh) & 255));
+    // corta na FRONTEIRA entre valores (nunca no meio de um monte de pixels iguais, senão a mesma cor sairia nas duas caixas)
+    const canal = (i)=> (cores[i] >> sh) & 255, mv = canal((c.ini + c.fim) >> 1);
+    let meio = c.ini;
+    while(meio < c.fim && canal(meio) < mv) meio++;
+    if(meio === c.ini) while(meio < c.fim && canal(meio) === mv) meio++;
+    const nova = { ini: meio, fim: c.fim };
+    c.fim = meio;
+    faixa(c); faixa(nova);
+    caixas.push(nova);
+  }
+  const paleta = new Uint8Array(256 * 3);
+  caixas.forEach((c, i)=>{
+    let r = 0, g = 0, b = 0;
+    for(let j = c.ini; j < c.fim; j++){ const v = cores[j]; r += v >> 16; g += (v >> 8) & 255; b += v & 255; }
+    const q = c.fim - c.ini;
+    paleta[i*3] = Math.round(r / q); paleta[i*3+1] = Math.round(g / q); paleta[i*3+2] = Math.round(b / q);
+  });
+  paleta.cores = Math.max(1, caixas.length); // quantas são de verdade (o resto é preenchimento)
+  return paleta;
+}
+// rgba (ImageData.data) -> índices na paleta; cache = Int16Array(32768) preenchido com -1, reaproveitado entre quadros
+function gifIndexar(rgba, paleta, cache){
+  const n = rgba.length >> 2, out = new Uint8Array(n), total = paleta.cores || 255;
+  for(let i = 0; i < n; i++){
+    const r = rgba[i*4], g = rgba[i*4+1], b = rgba[i*4+2];
+    const chave = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    let idx = cache[chave];
+    if(idx < 0){
+      const cr = (r & 248) | 4, cg = (g & 248) | 4, cb = (b & 248) | 4;
+      let melhor = 0, dist = Infinity;
+      for(let p = 0; p < total; p++){
+        const dr = paleta[p*3] - cr, dg = paleta[p*3+1] - cg, db = paleta[p*3+2] - cb;
+        const d = dr*dr*3 + dg*dg*4 + db*db*2; // verde pesa mais pro olho
+        if(d < dist){ dist = d; melhor = p; }
+      }
+      cache[chave] = idx = melhor;
+    }
+    out[i] = idx;
+  }
+  return out;
+}
+// compressão LZW do GIF (código mínimo de 8 bits); devolve os bytes já em sub-blocos de até 255
+function gifLzw(indices){
+  const minBits = 8, limpar = 256, fimDados = 257;
+  let bits = minBits + 1, proximo = fimDados + 1, tabela = new Map();
+  const saida = [];
+  let acumulado = 0, nAcum = 0;
+  const emitir = (codigo)=>{
+    acumulado |= codigo << nAcum; nAcum += bits;
+    while(nAcum >= 8){ saida.push(acumulado & 255); acumulado >>>= 8; nAcum -= 8; }
+  };
+  emitir(limpar);
+  let atual = indices.length ? indices[0] : 0;
+  for(let i = 1; i < indices.length; i++){
+    const k = indices[i], chave = (atual << 8) | k;
+    const achou = tabela.get(chave);
+    if(achou !== undefined){ atual = achou; continue; }
+    emitir(atual);
+    if(proximo === 4096){ emitir(limpar); proximo = fimDados + 1; bits = minBits + 1; tabela = new Map(); }
+    else { if(proximo >= (1 << bits)) bits++; tabela.set(chave, proximo++); }
+    atual = k;
+  }
+  emitir(atual);
+  emitir(fimDados);
+  if(nAcum > 0) saida.push(acumulado & 255);
+  const blocos = [];
+  for(let i = 0; i < saida.length; i += 255){
+    const pedaco = saida.slice(i, i + 255);
+    blocos.push(pedaco.length, ...pedaco);
+  }
+  blocos.push(0);
+  return blocos;
+}
+// quadros = [{ lzw (de gifLzw), transparente: bool }]; atrasoCs = centésimos de segundo por quadro; repete sem parar
+function montarGif(largura, altura, paleta, quadros, atrasoCs){
+  const b = [];
+  const u16 = (v)=> b.push(v & 255, (v >> 8) & 255);
+  for(const c of 'GIF89a') b.push(c.charCodeAt(0));
+  u16(largura); u16(altura);
+  b.push(0xF7, 0, 0); // tabela de cores global com 256 entradas
+  for(let i = 0; i < 768; i++) b.push(paleta[i] || 0);
+  b.push(0x21, 0xFF, 0x0B); for(const c of 'NETSCAPE2.0') b.push(c.charCodeAt(0));
+  b.push(3, 1, 0, 0, 0); // repetir pra sempre
+  const partes = [new Uint8Array(b)];
+  for(const q of quadros){
+    const cab = [0x21, 0xF9, 4, (1 << 2) | (q.transparente ? 1 : 0), atrasoCs & 255, (atrasoCs >> 8) & 255, GIF_TRANSPARENTE, 0,
+      0x2C, 0, 0, 0, 0, largura & 255, largura >> 8, altura & 255, altura >> 8, 0, 8];
+    partes.push(new Uint8Array(cab), new Uint8Array(q.lzw));
+  }
+  partes.push(new Uint8Array([0x3B]));
+  const total = partes.reduce((s, p)=> s + p.length, 0);
+  const saida = new Uint8Array(total);
+  let pos = 0;
+  for(const p of partes){ saida.set(p, pos); pos += p.length; }
+  return saida;
+}
+// </gif-puro>
+
+/* 🎬 GIF dos campeões (v22.2): o mesmo pódio do Início, redesenhado quadro a quadro num canvas 480×600 (4:5) — holofotes,
+   raios, moldura correndo, coroa, faíscas e fogos — e codificado em GIF no próprio celular (nada vai pro servidor).
+   "t" vai de 0 a 1 e tudo é periódico em t: o último quadro emenda no primeiro (loop perfeito). */
+var DA_GIF_W = 480, DA_GIF_H = 600, DA_GIF_QUADROS = 40, DA_GIF_ATRASO = 8; // 40 × 80 ms = 3,2 s
+function daRetanguloRedondo(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function daTextoQueCabe(ctx, texto, x, y, maxLarg, tamanho, fonte){
+  let t = tamanho;
+  do { ctx.font = fonte.replace('{t}', t + 'px'); t -= 1; } while(ctx.measureText(texto).width > maxLarg && t > 10);
+  textoCentrado(ctx, texto, x, y);
+}
+function desenharQuadroDestaque(ctx, t, cena){
+  const W = DA_GIF_W, H = DA_GIF_H, TAU = Math.PI * 2;
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  // fundo: placa escura com brilho dourado no alto
+  const fundo = ctx.createLinearGradient(0, 0, W * 0.4, H);
+  fundo.addColorStop(0, '#221a06'); fundo.addColorStop(0.72, '#0e1020'); fundo.addColorStop(1, '#0b0c18');
+  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
+  const brilho = ctx.createRadialGradient(W * 0.35, 0, 0, W * 0.35, 0, W * 0.9);
+  brilho.addColorStop(0, 'rgba(255,200,50,0.32)'); brilho.addColorStop(1, 'rgba(255,200,50,0)');
+  ctx.fillStyle = brilho; ctx.fillRect(0, 0, W, H);
+  // holofotes balançando
+  ctx.globalCompositeOperation = 'lighter';
+  [[W * 0.16, -0.32, 0.16, 0], [W * 0.84, 0.32, -0.16, 0.5]].forEach(([x, base, amp, fase])=>{
+    const ang = base + amp * Math.sin(TAU * (t + fase));
+    ctx.save(); ctx.translate(x, -20); ctx.rotate(ang);
+    const g = ctx.createLinearGradient(0, 0, 0, H * 1.1);
+    g.addColorStop(0, 'rgba(255,238,175,0.30)'); g.addColorStop(0.7, 'rgba(255,238,175,0.05)'); g.addColorStop(1, 'rgba(255,238,175,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.lineTo(W * 0.24, H * 1.1); ctx.lineTo(-W * 0.24, H * 1.1); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  // pontinhos piscando
+  [[0.08,0.22],[0.92,0.14],[0.86,0.62],[0.14,0.7],[0.52,0.06],[0.7,0.9],[0.3,0.92],[0.62,0.45]].forEach(([x, y], i)=>{
+    ctx.globalAlpha = 0.25 + 0.6 * Math.abs(Math.sin(TAU * t + i * 1.3));
+    ctx.fillStyle = i % 2 ? '#ffffff' : '#ffe27a';
+    ctx.beginPath(); ctx.arc(x * W, y * H, 1.8, 0, TAU); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  // pódio: medidas
+  const lugares = cena.lugares, sozinho = lugares.length === 1;
+  const topoFotos = 150, gap = 14, margem = 24;
+  const caixas = sozinho
+    ? [{ x: (W - W * 0.6) / 2, w: W * 0.6 }]
+    : (()=>{ const util = W - margem * 2 - gap; const wc = util * 1.4 / 2.4, wv = util - wc; return [{ x: margem, w: wc }, { x: margem + wc + gap, w: wv }]; })();
+  const hMaior = caixas[0].w * 1.25, base = topoFotos + hMaior;
+  lugares.forEach((l, i)=>{ const c = caixas[i]; c.h = c.w * 1.25; c.y = base - c.h; l.caixa = c; });
+  // raios girando atrás do campeão
+  const camp = lugares.find(l => l.pos === 'campeao');
+  if(camp){
+    const c = camp.caixa, cx = c.x + c.w / 2, cy = c.y + c.h * 0.42, R = c.w * 0.95;
+    const g = ctx.createRadialGradient(cx, cy, R * 0.15, cx, cy, R);
+    g.addColorStop(0, 'rgba(255,214,90,0.34)'); g.addColorStop(1, 'rgba(255,214,90,0)');
+    ctx.fillStyle = g;
+    const giro = t * (TAU / 8); // 45° por volta do GIF: com 16 raios iguais, emenda certinho
+    for(let k = 0; k < 16; k++){
+      const a = giro + k * TAU / 16;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a, a + TAU / 52); ctx.closePath(); ctx.fill();
+    }
+  }
+  // fogos: cada um tem a volta inteira do GIF como ciclo, com fases diferentes
+  [[0.16,0.10,'#ffd34d',0,60],[0.82,0.30,'#ff5fa2',0.34,66],[0.86,0.08,'#4fd8ff',0.67,54],[0.5,0.05,'#ffffff',0.5,46]].forEach(([fx, fy, cor, fase, raio])=>{
+    const p = ((t - fase) % 1 + 1) % 1, x = fx * W, y = fy * H;
+    if(p < 0.22){ // foguete subindo
+      const yy = y + (1 - p / 0.22) * (H * 0.6);
+      const g = ctx.createLinearGradient(x, yy, x, yy + 18);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, cor); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - 1.5, yy, 3, 18);
+      return;
+    }
+    if(p < 0.4){ // clarão
+      const a = p < 0.26 ? (p - 0.22) / 0.04 : 1 - (p - 0.26) / 0.14;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 50);
+      g.addColorStop(0, 'rgba(255,255,255,' + (0.9 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - 50, y - 50, 100, 100);
+    }
+    if(p < 0.8){ // estouro: 16 riscos abrindo e caindo
+      const q = (p - 0.22) / 0.58, abre = 1 - Math.pow(1 - Math.min(1, q * 1.6), 3);
+      const r = raio * (0.15 + 0.95 * abre), cai = 24 * q;
+      ctx.globalAlpha = q < 0.6 ? 1 : 1 - (q - 0.6) / 0.4;
+      ctx.strokeStyle = cor; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for(let k = 0; k < 16; k++){
+        const a = k * TAU / 16 + 0.07;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * r * 0.62, y + cai + Math.sin(a) * r * 0.62);
+        ctx.lineTo(x + Math.cos(a) * r, y + cai + Math.sin(a) * r);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+  });
+  // faíscas subindo
+  [[0.06,0],[0.2,0.3],[0.34,0.62],[0.47,0.15],[0.6,0.8],[0.73,0.42],[0.88,0.08],[0.95,0.55]].forEach(([x, fase], i)=>{
+    const p = (t + fase) % 1;
+    ctx.globalAlpha = p < 0.1 ? p / 0.1 : (p > 0.85 ? (1 - p) / 0.15 : 1);
+    ctx.fillStyle = i % 2 ? '#fff3c4' : '#ffcf3f';
+    ctx.beginPath(); ctx.arc(x * W + Math.sin(TAU * p) * 8, H + 6 - p * H * 1.05, i % 3 ? 2 : 2.6, 0, TAU); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  // cabeçalho: selo e título
+  ctx.font = "800 13px 'Work Sans', sans-serif";
+  const selo = '🏆 FIM DE TEMPORADA', ls = ctx.measureText(selo).width + 28;
+  const gs = ctx.createLinearGradient(W / 2 - ls / 2, 0, W / 2 + ls / 2, 0);
+  gs.addColorStop(0, '#e9b93a'); gs.addColorStop(0.5, '#fff0b3'); gs.addColorStop(1, '#e2a826');
+  ctx.fillStyle = gs; daRetanguloRedondo(ctx, W / 2 - ls / 2, 22, ls, 26, 13); ctx.fill();
+  ctx.fillStyle = '#2a1c00'; ctx.textBaseline = 'middle'; textoCentrado(ctx, selo, W / 2, 36);
+  const gt = ctx.createLinearGradient(W * 0.2, 0, W * 0.8, 0);
+  gt.addColorStop(0, '#f6c945'); gt.addColorStop(0.5, '#fff7d6'); gt.addColorStop(1, '#f0b429');
+  ctx.fillStyle = gt; ctx.textBaseline = 'alphabetic';
+  daTextoQueCabe(ctx, cena.titulo, W / 2, 104, W - 40, 46, "{t} Anton, sans-serif");
+  // fotos com moldura
+  lugares.forEach((l)=>{
+    const c = l.caixa, ouro = l.pos === 'campeao';
+    const pulso = 0.5 + 0.5 * Math.sin(TAU * t * 2);
+    ctx.save();
+    ctx.shadowColor = ouro ? 'rgba(255,205,60,0.85)' : 'rgba(220,230,245,0.6)';
+    ctx.shadowBlur = ouro ? 12 + 22 * pulso : 6 + 12 * pulso;
+    const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+    let borda;
+    if(ctx.createConicGradient){ // o dourado "correndo" em volta da foto
+      borda = ctx.createConicGradient(TAU * t, cx, cy);
+      const cs = ouro ? ['#b9800f','#fff3b0','#e2a820','#fff1a8','#b9800f'] : ['#7d8896','#ffffff','#a9b4c2','#eef2f7','#7d8896'];
+      cs.forEach((cor, i)=> borda.addColorStop(i / (cs.length - 1), cor));
+    } else {
+      borda = ouro ? '#e2a820' : '#a9b4c2';
+    }
+    ctx.fillStyle = borda;
+    daRetanguloRedondo(ctx, c.x, c.y, c.w, c.h, 14); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    daRetanguloRedondo(ctx, c.x + 4, c.y + 4, c.w - 8, c.h - 8, 11); ctx.clip();
+    const img = l.img;
+    if(img){ // "cover", centralizado um pouco acima do meio (rostos)
+      const iw = c.w - 8, ih = c.h - 8, esc = Math.max(iw / img.width, ih / img.height);
+      const dw = img.width * esc, dh = img.height * esc;
+      ctx.drawImage(img, c.x + 4 + (iw - dw) / 2, c.y + 4 + (ih - dh) * 0.3, dw, dh);
+    } else {
+      ctx.fillStyle = '#151515'; ctx.fillRect(c.x, c.y, c.w, c.h);
+    }
+    if(ouro && t > 0.55 && t < 0.9){ // reflexo passando na foto do campeão
+      const p = (t - 0.55) / 0.35, xx = c.x - c.w + p * c.w * 3;
+      const g = ctx.createLinearGradient(xx, c.y, xx + c.w * 0.5, c.y + c.h * 0.3);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(c.x, c.y, c.w, c.h);
+    }
+    ctx.restore();
+    // medalha
+    ctx.font = "900 13px 'Work Sans', sans-serif";
+    const med = ouro ? '🥇 1º' : '🥈 2º', lm = ctx.measureText(med).width + 22;
+    const gm = ctx.createLinearGradient(0, base - 12, 0, base + 12);
+    gm.addColorStop(0, ouro ? '#ffe58a' : '#ffffff'); gm.addColorStop(1, ouro ? '#d99a12' : '#a8b3c1');
+    ctx.fillStyle = gm; daRetanguloRedondo(ctx, cx - lm / 2, c.y + c.h - 12, lm, 24, 12); ctx.fill();
+    ctx.fillStyle = ouro ? '#2a1c00' : '#1b2230'; ctx.textBaseline = 'middle';
+    textoCentrado(ctx, med, cx, c.y + c.h);
+    // coroa balançando
+    if(ouro){
+      ctx.save();
+      ctx.translate(cx, c.y - 4 - 4 * (0.5 + 0.5 * Math.sin(TAU * t)));
+      ctx.rotate(-0.17 + 0.12 * Math.sin(TAU * t));
+      ctx.font = '34px sans-serif'; ctx.textBaseline = 'middle';
+      textoCentrado(ctx, '👑', 0, 0);
+      ctx.restore();
+    }
+    // legenda
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = ouro ? '#f5cd5b' : '#c9d2de';
+    daTextoQueCabe(ctx, l.rotulo.toUpperCase(), cx, base + 34, c.w + 6, 11, "800 {t} 'Work Sans', sans-serif");
+    if(l.nome){
+      ctx.fillStyle = '#ffffff';
+      daTextoQueCabe(ctx, l.nome, cx, base + 56, c.w + 6, ouro ? 18 : 15, "700 {t} 'Work Sans', sans-serif");
+    }
+  });
+  // rodapé
+  ctx.fillStyle = 'rgba(255,246,220,0.75)'; ctx.textBaseline = 'alphabetic';
+  daTextoQueCabe(ctx, '🏐 ' + cena.rodape, W / 2, H - 18, W - 40, 14, "600 {t} 'Work Sans', sans-serif");
+  ctx.restore();
+}
+async function gerarGifDestaque(aoProgresso){
+  const d = SETTINGS && SETTINGS.destaqueAno;
+  if(!d) throw new Error('sem destaque');
+  try{ await Promise.all(["40px Anton", "800 40px 'Work Sans'", "700 40px 'Work Sans'"].map(f=> document.fonts.load(f))); }catch(e){ /* usa a padrão */ }
+  const ano = d.ano || '';
+  const lugares = [];
+  for(const [pos, rot] of [['campeao', 'Campeão'], ['vice', 'Vice-campeão']]){
+    const x = d[pos] || {};
+    if(!logoValido(x.url)) continue;
+    lugares.push({ pos, rotulo: rot + (ano ? ' ' + ano : ''), nome: String(x.nome || ''), img: await retroCarregarImagem(x.url) });
+  }
+  if(!lugares.length) throw new Error('sem fotos');
+  const cena = { lugares, titulo: (lugares.length === 1 && lugares[0].pos === 'vice' ? 'VICE-CAMPEÕES' : 'CAMPEÕES') + (ano ? ' ' + ano : ''), rodape: nomeDoApp() };
+  const canvas = document.createElement('canvas');
+  canvas.width = DA_GIF_W; canvas.height = DA_GIF_H;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const pausa = ()=> new Promise(r=> setTimeout(r, 0)); // deixa a tela respirar entre um quadro e outro
+  // 1ª passada: amostra de 6 quadros pra escolher as cores
+  const amostra = [];
+  for(let k = 0; k < 6; k++){
+    desenharQuadroDestaque(ctx, k / 6, cena);
+    const px = ctx.getImageData(0, 0, DA_GIF_W, DA_GIF_H).data;
+    for(let i = (k * 13) % 29; i < px.length / 4; i += 29) amostra.push(px[i*4], px[i*4+1], px[i*4+2]);
+  }
+  const paleta = gifPaleta(new Uint8Array(amostra), 255);
+  const cache = new Int16Array(32768).fill(-1);
+  // 2ª passada: desenha, indexa, marca o que não mudou como transparente e comprime
+  const quadros = [];
+  let anterior = null;
+  for(let k = 0; k < DA_GIF_QUADROS; k++){
+    desenharQuadroDestaque(ctx, k / DA_GIF_QUADROS, cena);
+    const idx = gifIndexar(ctx.getImageData(0, 0, DA_GIF_W, DA_GIF_H).data, paleta, cache);
+    let usar = idx;
+    if(anterior){
+      usar = new Uint8Array(idx);
+      for(let i = 0; i < idx.length; i++) if(idx[i] === anterior[i]) usar[i] = GIF_TRANSPARENTE;
+    }
+    quadros.push({ lzw: gifLzw(usar), transparente: !!anterior });
+    anterior = idx;
+    if(aoProgresso) aoProgresso(k + 1, DA_GIF_QUADROS);
+    await pausa();
+  }
+  return new Blob([montarGif(DA_GIF_W, DA_GIF_H, paleta, quadros, DA_GIF_ATRASO)], { type: 'image/gif' });
+}
+async function abrirGifDestaque(){
+  mostrarCarregando('Montando o GIF... 0%');
+  const texto = document.getElementById('loading-overlay-text');
+  let blob;
+  try{ blob = await gerarGifDestaque((k, n)=>{ texto.textContent = 'Montando o GIF... ' + Math.round(k / n * 100) + '%'; }); }
+  catch(e){ console.error('Falha ao montar o GIF dos campeões', e); mostrarToast('Não foi possível montar o GIF.', 'erro'); return; }
+  finally{ esconderCarregando(); }
+  const d = SETTINGS.destaqueAno || {};
+  const nomeArquivo = 'campeoes-' + (d.ano || 'do-ano') + '.gif';
+  const arquivo = new File([blob], nomeArquivo, { type: 'image/gif' });
+  const url = URL.createObjectURL(blob);
+  const podeCompartilhar = !!(navigator.canShare && navigator.canShare({ files: [arquivo] }));
+  const overlay = document.createElement('div');
+  overlay.className = 'profile-overlay';
+  overlay.innerHTML = `
+    <div class="profile-card retro-card">
+      <button class="profile-close" data-acao="fechar" aria-label="Fechar">✕</button>
+      <img class="retro-imagem" style="aspect-ratio:4/5;" src="${url}" alt="GIF dos campeões ${escapeHtml(d.ano || '')}">
+      <div class="retro-acoes">
+        ${podeCompartilhar ? '<button type="button" class="btn" data-acao="compartilhar">📤 Compartilhar</button>' : ''}
+        <button type="button" class="btn ${podeCompartilhar ? 'secondary' : ''}" data-acao="baixar">⬇️ Baixar GIF</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const fechar = ()=>{ overlay.remove(); URL.revokeObjectURL(url); };
+  overlay.addEventListener('click', (e)=>{
+    if(e.target === overlay || e.target.closest('[data-acao="fechar"]')) return fechar();
+    if(e.target.closest('[data-acao="compartilhar"]')){
+      navigator.share({ files: [arquivo], text: '🏆 Campeões' + (d.ano ? ' ' + d.ano : '') + ' do ' + nomeDoApp() + '! 🏐 ' + linkDoApp(CTX_GRUPO) }).catch(()=>{}); // cancelado: ignora
+    }
+    if(e.target.closest('[data-acao="baixar"]')){
+      const a = document.createElement('a');
+      a.href = url; a.download = nomeArquivo;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+  });
+}
+document.addEventListener('click', (e)=>{ if(e.target.closest('[data-da-gif]')) abrirGifDestaque(); });
+
 /* ---------- 🏆 CAMPEÕES DO ANO (v22.1) ----------
    Organizador/admin posta a foto do campeão e do vice da temporada na ⚙️; o Início mostra as duas, em pódio, pra todo
    mundo. Os dados chegam em SETTINGS.destaqueAno = { ano, campeao:{url,nome}, vice:{url,nome} } (só existe quando há
@@ -15130,10 +15595,22 @@ function renderDestaqueAno(){
     { pos: 'campeao', classe: 'da-ouro', rotulo: 'Campeão', medalha: '🥇 1º', dados: d.campeao || {} },
     { pos: 'vice', classe: 'da-prata', rotulo: 'Vice-campeão', medalha: '🥈 2º', dados: d.vice || {} }
   ].filter(l => logoValido(l.dados.url)) : [];
-  if(!lugares.length){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  if(!lugares.length){ el.style.display = 'none'; el.innerHTML = ''; delete el.dataset.chave; return; }
+  const chave = JSON.stringify([d.ano, lugares.map(l => [l.pos, l.dados.url, l.dados.nome])]);
+  if(el.dataset.chave === chave && el.innerHTML){ el.style.display = ''; return; }
+  el.dataset.chave = chave;
   const ano = d.ano ? escapeHtml(d.ano) : '';
+  // posição, tamanho, duração e atraso de cada faísca: fixos, pra o desenho ser sempre o mesmo
+  const faiscas = [[6,4,5.2,0],[15,3,6.4,-2.1],[24,5,4.8,-3.7],[33,3,6.9,-1.2],[42,4,5.6,-4.4],[51,3,7.2,-0.6],
+    [60,5,5.0,-2.9],[69,3,6.1,-4.9],[78,4,5.4,-1.7],[87,3,6.6,-3.3],[94,4,5.8,-0.3],[29,3,7.6,-5.5]]
+    .map(([x,t,dur,a]) => `<i class="da-faisca" style="--x:${x}%;--t:${t}px;--d:${dur}s;--a:${a}s"></i>`).join('');
+  const fogos = [['16%','10%','#ffd34d',0,62,'460px'],['80%','26%','#ff5fa2',1.0,70,'420px'],['50%','6%','#ffffff',2.0,56,'480px'],
+    ['86%','8%','#4fd8ff',3.0,58,'470px'],['12%','30%','#6dff9e',4.0,52,'400px']]
+    .map(([x,y,c,d,r,h]) => `<span class="da-fogo" style="--x:${x};--y:${y};--c:${c};--d:${d}s;--r:${r}px;--h:${h};--ciclo:5s">`
+      + '<i class="da-fogo-foguete"></i><i class="da-fogo-flash"></i><i class="da-fogo-estouro"></i></span>').join('');
   el.classList.toggle('da-sozinho', lugares.length === 1);
-  el.innerHTML = `<div class="da-cabeca">
+  el.innerHTML = `<span class="da-holofote esq" aria-hidden="true"></span><span class="da-holofote dir" aria-hidden="true"></span>${faiscas}<span aria-hidden="true">${fogos}</span>
+    <div class="da-cabeca">
       <span class="da-selo">🏆 Fim de temporada</span>
       <h2 class="da-titulo">${lugares.length === 1 && lugares[0].pos === 'vice' ? 'Vice-campeões' : 'Campeões'}${ano ? ' ' + ano : ''}</h2>
     </div>
@@ -15141,6 +15618,7 @@ function renderDestaqueAno(){
       const nome = String(l.dados.nome || '');
       const alt = l.rotulo + (ano ? ' ' + ano : '') + (nome ? ': ' + nome : '');
       return `<figure class="da-lugar ${l.classe}">
+        ${l.pos === 'campeao' ? '<span class="da-raios" aria-hidden="true"></span>' : ''}
         <button type="button" class="da-moldura" data-da-ampliar="${l.pos}" aria-label="Ampliar a foto: ${escapeHtml(alt)}">
           ${l.pos === 'campeao' ? '<span class="da-coroa" aria-hidden="true">👑</span>' : ''}
           <img src="${l.dados.url}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
@@ -15148,7 +15626,8 @@ function renderDestaqueAno(){
         </button>
         <figcaption class="da-legenda"><small>${l.rotulo}${ano ? ' ' + ano : ''}</small>${nome ? '<strong>' + escapeHtml(nome) + '</strong>' : ''}</figcaption>
       </figure>`;
-    }).join('')}</div>`;
+    }).join('')}</div>
+    <div class="da-acoes"><button type="button" class="da-gif-btn" data-da-gif>🎬 Compartilhar em GIF</button></div>`;
   el.style.display = '';
 }
 // tocar na foto abre ela inteira (no cartão ela é recortada em 4:5 pra caber no pódio)
