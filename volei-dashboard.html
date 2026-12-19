@@ -3778,7 +3778,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.3">v22.3</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.4">v22.4</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -5276,8 +5276,8 @@ function renderCartoesInicio(){
     }
     else {
       natal.innerHTML = `<p class="inicio-cartao-titulo">🎄 Feliz Natal, ${escapeHtml(nomeDoApp())}!</p>
-        <p class="inicio-cartao-texto">Montamos a árvore do grupo com ${quantos === 1 ? 'quem jogou' : 'os ' + quantos + ' que jogaram'} em ${ano}. Manda no grupo!</p>
-        <div class="inicio-cartao-acoes"><button type="button" class="btn" data-arvore-natal="${ano}">📸 Árvore do grupo</button></div>`;
+        <p class="inicio-cartao-texto">Montamos a árvore do grupo com ${quantos === 1 ? 'quem jogou' : 'os ' + quantos + ' que jogaram'} em ${ano}, com pisca-pisca e o Papai Noel passando. Manda no grupo!</p>
+        <div class="inicio-cartao-acoes"><button type="button" class="btn" data-arvore-natal="${ano}">🎄 Árvore animada</button></div>`;
       natal.style.display = '';
     }
   }
@@ -6085,13 +6085,16 @@ var TEMA_FESTAS = (function(){
   document.body.appendChild(fogos);
 })();
 // a imagem: 1080×1920 (status), as fotos de quem jogou no ano formando um pinheiro, com a bola de vôlei de estrela
-async function desenharArvoreNatal(ano){
+/* 🎄 Árvore do grupo animada (v22.4). A cena é montada uma vez (prepararArvoreNatal): duas camadas paradas em 1080×1920
+   — o céu (estrelas e lua) e a árvore (fotos, presentes, neve no chão, textos) — e, a cada quadro, por cima delas, o que
+   se mexe: Papai Noel passando bem no fundo, na frente da lua; a estrela pulsando; os aros das fotos piscando; as
+   luzinhas no contorno da árvore "correndo"; e a neve caindo. Tudo é periódico em t (0 a 1): o GIF emenda o fim no começo.
+   A versão foto (PNG, sem movimento) é um quadro só, com o trenó passando na frente da lua. */
+var ARVORE_GIF_W = 480, ARVORE_GIF_H = 854, ARVORE_GIF_QUADROS = 44, ARVORE_GIF_ATRASO = 10; // 44 × 100 ms = 4,4 s
+async function prepararArvoreNatal(ano){
   const W = 1080, H = 1920;
-  const canvas = document.createElement('canvas');
-  canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
   const OURO = GRUPO_ATUAL && /^#[0-9a-f]{6}$/i.test(GRUPO_ATUAL.cor || '') ? GRUPO_ATUAL.cor : '#ffd700';
-  const VERMELHO = '#ff3b4a', VERDE = '#2fd36b', GIZ = '#f4f1e6', GIZ2 = '#b9c0d6', APAGADO = '#7c88ac';
+  const VERMELHO = '#ff3b4a', VERDE = '#2fd36b', AZUL = '#4fd8ff', GIZ = '#f4f1e6', GIZ2 = '#b9c0d6', APAGADO = '#7c88ac';
   try{
     await Promise.all(["40px Anton", "600 40px 'Work Sans'", "40px 'Space Mono'"].map(f=> document.fonts.load(f)));
   }catch(e){ /* sem as fontes, o navegador usa a padrão */ }
@@ -6099,45 +6102,69 @@ async function desenharArvoreNatal(ano){
   const lista = jogadoresDaArvore(rounds, ano).map(x=> getPlayer(x.id)).filter(Boolean);
   const fotos = await Promise.all(lista.map(p=> retroCarregarImagem(p.foto)));
   const diasDeJogo = new Set(rounds.filter(r=> String(r.data || '').startsWith(ano + '-')).map(r=> r.data)).size;
-
-  // fundo: noite azul com neve (posições de uma sequência fixa: a imagem sai igual toda vez)
-  const fundo = ctx.createLinearGradient(0, 0, 0, H);
-  fundo.addColorStop(0, '#13244a'); fundo.addColorStop(1, '#040814');
-  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
   let semente = 7;
   const aleatorio = ()=> (semente = (semente * 16807) % 2147483647) / 2147483647;
-  for(let i = 0; i < 160; i++){
-    ctx.fillStyle = `rgba(255,255,255,${(0.12 + aleatorio() * 0.45).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(aleatorio() * W, aleatorio() * H, 1.5 + aleatorio() * 4, 0, Math.PI*2); ctx.fill();
-  }
-  ctx.strokeStyle = 'rgba(244,241,230,0.06)'; ctx.lineWidth = 6;
-  ctx.strokeRect(50, 50, W-100, H-100);
 
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = VERMELHO;
-  retroTexto(ctx, 'FELIZ NATAL', W/2, 200, 940, 140, "{t} Anton, sans-serif");
-  ctx.fillStyle = GIZ;
-  retroTexto(ctx, nomeDoApp(), W/2, 275, 940, 48, "600 {t} 'Work Sans', sans-serif");
-
-  // a árvore: fileiras 1, 2, 3...; o raio das fotos cabe na largura (fileira mais larga) e na altura disponível
+  // medidas da árvore: fileiras 1, 2, 3...; o raio das fotos cabe na largura (fileira mais larga) e na altura disponível
   const fileiras = fileirasDaArvore(lista.length);
   const L = fileiras.length, larga = Math.max(...fileiras);
   const raio = Math.min(95, 860 / (2.16 * larga), 940 / (1.96 * L));
   const passoX = raio * 2.16, passoY = raio * 1.96;
-  // área da árvore entre 420 (estrela) e 1600 (antes dos textos de baixo): estrela + fotos + tronco, centralizados
   const alturaArvore = 190 + L * passoY + raio * 1.4;
   const topo = 420 + Math.max(0, (1180 - alturaArvore) / 2) + 190 - passoY / 2 + raio; // centro da 1ª fileira
   const base = topo + (L - 1) * passoY + raio;
   const meiaBase = (larga * passoX) / 2 + raio * 0.3;
+  const pontaY = topo - raio * 2.2, chaoY = base + raio * 0.35 + raio * 1.05;
+  const ey = topo - raio - 90; // centro da estrela
+
+  // camada 1: o céu — noite azul, estrelinhas, a lua (o Papai Noel passa na frente dela) e a moldura
+  const fundo = document.createElement('canvas'); fundo.width = W; fundo.height = H;
+  const cf = fundo.getContext('2d');
+  const ceu = cf.createLinearGradient(0, 0, 0, H);
+  ceu.addColorStop(0, '#13244a'); ceu.addColorStop(1, '#040814');
+  cf.fillStyle = ceu; cf.fillRect(0, 0, W, H);
+  for(let i = 0; i < 90; i++){
+    cf.fillStyle = `rgba(255,255,255,${(0.10 + aleatorio() * 0.35).toFixed(2)})`;
+    cf.beginPath(); cf.arc(aleatorio() * W, aleatorio() * H * 0.7, 0.8 + aleatorio() * 2, 0, Math.PI*2); cf.fill();
+  }
+  const lua = { x: 830, y: 420, r: 92 };
+  const brilhoLua = cf.createRadialGradient(lua.x, lua.y, lua.r * 0.8, lua.x, lua.y, lua.r * 2.6);
+  brilhoLua.addColorStop(0, 'rgba(255,246,216,0.28)'); brilhoLua.addColorStop(1, 'rgba(255,246,216,0)');
+  cf.fillStyle = brilhoLua; cf.fillRect(lua.x - lua.r * 3, lua.y - lua.r * 3, lua.r * 6, lua.r * 6);
+  const corLua = cf.createRadialGradient(lua.x - 25, lua.y - 25, 10, lua.x, lua.y, lua.r);
+  corLua.addColorStop(0, '#fffbe8'); corLua.addColorStop(1, '#e9dcaa');
+  cf.fillStyle = corLua; cf.beginPath(); cf.arc(lua.x, lua.y, lua.r, 0, Math.PI*2); cf.fill();
+  cf.fillStyle = 'rgba(190,170,110,0.25)'; // crateras
+  [[-30, -18, 16], [22, 20, 22], [30, -34, 10], [-18, 38, 9]].forEach(([dx, dy, r])=>{ cf.beginPath(); cf.arc(lua.x + dx, lua.y + dy, r, 0, Math.PI*2); cf.fill(); });
+  cf.strokeStyle = 'rgba(244,241,230,0.06)'; cf.lineWidth = 6;
+  cf.strokeRect(50, 50, W-100, H-100);
+
+  // camada 2: a árvore (fundo transparente)
+  const arvore = document.createElement('canvas'); arvore.width = W; arvore.height = H;
+  const ctx = arvore.getContext('2d');
+  // neve no chão
+  const chao = ctx.createLinearGradient(0, chaoY - 30, 0, chaoY + 110);
+  chao.addColorStop(0, 'rgba(240,246,255,0.95)'); chao.addColorStop(0.45, 'rgba(205,218,242,0.75)'); chao.addColorStop(1, 'rgba(190,205,235,0)'); // some aos poucos
+  ctx.fillStyle = chao;
+  ctx.beginPath(); ctx.ellipse(W/2, chaoY + 40, W * 0.62, 70, 0, Math.PI, 0); ctx.lineTo(W/2 + W * 0.62, chaoY + 110); ctx.lineTo(W/2 - W * 0.62, chaoY + 110); ctx.closePath(); ctx.fill();
   // copa verde atrás das fotos e o tronco
   const copa = ctx.createLinearGradient(0, topo - raio, 0, base);
   copa.addColorStop(0, '#2a8f4e'); copa.addColorStop(1, '#0f4a27');
   ctx.fillStyle = copa;
-  ctx.beginPath(); ctx.moveTo(W/2, topo - raio * 2.2); ctx.lineTo(W/2 + meiaBase, base + raio * 0.35); ctx.lineTo(W/2 - meiaBase, base + raio * 0.35); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(W/2, pontaY); ctx.lineTo(W/2 + meiaBase, base + raio * 0.35); ctx.lineTo(W/2 - meiaBase, base + raio * 0.35); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#6b4226';
   ctx.fillRect(W/2 - raio * 0.7, base + raio * 0.35, raio * 1.4, raio * 1.05);
-
+  // presentes embaixo da árvore: [deslocamento do centro, largura, altura, cor da caixa, cor da fita]
+  [[-200, 96, 78, VERMELHO, OURO], [-105, 74, 58, VERDE, VERMELHO], [110, 84, 70, '#1e5bb8', OURO], [205, 62, 92, OURO, VERMELHO]].forEach(([dx, w, h, cor, fita])=>{
+    const x = W/2 + dx - w / 2, y = chaoY + 18 - h;
+    ctx.fillStyle = cor; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x + w * 0.62, y, w * 0.38, h); // sombra de um lado
+    ctx.fillStyle = fita; ctx.fillRect(x + w / 2 - 6, y, 12, h); ctx.fillRect(x, y + h * 0.38, w, 10);
+    ctx.beginPath(); ctx.ellipse(x + w / 2 - 12, y - 6, 12, 7, -0.5, 0, Math.PI*2); ctx.ellipse(x + w / 2 + 12, y - 6, 12, 7, 0.5, 0, Math.PI*2); ctx.fill();
+  });
+  // as fotos (o aro de cada uma é desenhado a cada quadro, porque pisca)
   const enfeites = [VERMELHO, OURO, VERDE, GIZ];
+  const aros = [];
   let idx = 0;
   fileiras.forEach((c, f)=>{
     const cy = topo + f * passoY;
@@ -6158,16 +6185,10 @@ async function desenharArvoreNatal(ano){
         ctx.textBaseline = 'alphabetic';
       }
       ctx.restore();
-      ctx.lineWidth = Math.max(4, raio * 0.1); ctx.strokeStyle = enfeites[idx % enfeites.length];
-      ctx.beginPath(); ctx.arc(cx, cy, raio + ctx.lineWidth / 2, 0, Math.PI*2); ctx.stroke();
+      aros.push({ cx, cy, cor: enfeites[idx % enfeites.length], fase: (idx * 0.618) % 1 });
     }
   });
-
-  // a estrela: brilho, estrela dourada e a bola de vôlei no meio
-  const ey = topo - raio - 90;
-  const halo = ctx.createRadialGradient(W/2, ey, 10, W/2, ey, 190);
-  halo.addColorStop(0, 'rgba(255,215,0,0.35)'); halo.addColorStop(1, 'rgba(255,215,0,0)');
-  ctx.fillStyle = halo; ctx.fillRect(W/2 - 200, ey - 200, 400, 400);
+  // a estrela: estrela dourada com a bola de vôlei no meio (o brilho em volta pulsa, desenhado a cada quadro)
   ctx.fillStyle = OURO;
   ctx.beginPath();
   for(let i = 0; i < 10; i++){
@@ -6185,14 +6206,183 @@ async function desenharArvoreNatal(ano){
   ctx.restore();
   ctx.lineWidth = 4; ctx.strokeStyle = '#1b2a4d';
   ctx.beginPath(); ctx.arc(W/2, ey, rb, 0, Math.PI*2); ctx.stroke();
-
+  // textos
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = VERMELHO;
+  retroTexto(ctx, 'FELIZ NATAL', W/2, 200, 940, 140, "{t} Anton, sans-serif");
+  ctx.fillStyle = GIZ;
+  retroTexto(ctx, nomeDoApp(), W/2, 275, 940, 48, "600 {t} 'Work Sans', sans-serif");
   ctx.fillStyle = OURO;
   retroTexto(ctx, `${lista.length} ${lista.length === 1 ? 'jogador' : 'jogadores'} · ${diasDeJogo} ${diasDeJogo === 1 ? 'dia' : 'dias'} de vôlei em ${ano}`, W/2, 1690, 940, 46, "{t} Anton, sans-serif");
   ctx.fillStyle = GIZ2;
   retroTexto(ctx, 'Boas festas e até o próximo saque!', W/2, 1765, 940, 42, "600 {t} 'Work Sans', sans-serif");
   ctx.fillStyle = APAGADO;
   retroTexto(ctx, linkDoApp(CTX_GRUPO).replace('https://', ''), W/2, 1850, 900, 30, "{t} 'Space Mono', monospace");
+
+  // luzinhas no contorno da árvore: pontos ao longo das duas bordas, de cima até a base
+  const luzes = [];
+  const cores = [VERMELHO, OURO, VERDE, AZUL];
+  const borda = Math.hypot(meiaBase, base + raio * 0.35 - pontaY), n = Math.max(6, Math.floor(borda / 58));
+  for(const lado of [-1, 1]){
+    for(let k = 1; k <= n; k++){
+      const f = k / n;
+      luzes.push({ x: W/2 + lado * meiaBase * f, y: pontaY + (base + raio * 0.35 - pontaY) * f, cor: cores[k % cores.length], k });
+    }
+  }
+  // neve que cai: flocos grandes na frente (uma volta da tela por ciclo) e pequenos mais longe (meia tela, com cópia)
+  const neve = [];
+  for(let i = 0; i < 46; i++) neve.push({ x: aleatorio() * W, y: aleatorio() * H, r: 3 + aleatorio() * 3.5, a: 0.65 + aleatorio() * 0.3, balanco: 8 + aleatorio() * 18, fase: aleatorio(), perto: true });
+  for(let i = 0; i < 60; i++) neve.push({ x: aleatorio() * W, y: aleatorio() * H / 2, r: 1.4 + aleatorio() * 1.6, a: 0.35 + aleatorio() * 0.3, balanco: 5 + aleatorio() * 10, fase: aleatorio(), perto: false });
+
+  return { W, H, fundo, arvore, aros, luzes, neve, lua, ey, raio, OURO, lista };
+}
+// silhueta do Papai Noel no trenó com duas renas (indo pra direita); "passo" mexe as pernas das renas
+function desenharPapaiNoel(ctx, x, y, escala, passo){
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(escala, escala);
+  const cor = 'rgba(5,10,24,0.92)';
+  ctx.fillStyle = cor; ctx.strokeStyle = cor; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // trenó
+  ctx.beginPath(); ctx.moveTo(-52, -34); ctx.lineTo(-46, -4); ctx.lineTo(30, -4); ctx.quadraticCurveTo(46, -6, 44, -24);
+  ctx.lineTo(36, -22); ctx.quadraticCurveTo(36, -12, 26, -12); ctx.lineTo(-36, -12); ctx.lineTo(-40, -34); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-58, 7); ctx.lineTo(40, 7); ctx.quadraticCurveTo(58, 7, 55, -8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-36, -4); ctx.lineTo(-36, 7); ctx.moveTo(18, -4); ctx.lineTo(18, 7); ctx.stroke();
+  // Papai Noel: saco, corpo, cabeça e gorro com pompom
+  ctx.beginPath(); ctx.arc(-46, -40, 13, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-20, -30, 15, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-15, -52, 9, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-24, -56); ctx.lineTo(-6, -57); ctx.lineTo(-30, -72); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(-31, -72, 4, 0, Math.PI*2); ctx.fill();
+  // rédeas
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(-6, -40); ctx.quadraticCurveTo(60, -22, 118, -30); ctx.stroke();
+  // renas (a da frente com o nariz vermelho aceso)
+  [[88, -20], [150, -28]].forEach(([rx, ry], i)=>{
+    const p = Math.sin(passo * Math.PI * 2 + i * 1.7);
+    ctx.save(); ctx.translate(rx, ry);
+    ctx.beginPath(); ctx.ellipse(0, 0, 21, 9, -0.08, 0, Math.PI*2); ctx.fill(); // corpo
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(15, -3); ctx.lineTo(24, -15); ctx.stroke(); // pescoço
+    ctx.beginPath(); ctx.ellipse(28, -18, 8, 5, -0.2, 0, Math.PI*2); ctx.fill(); // cabeça
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(25, -22); ctx.lineTo(21, -34); ctx.moveTo(22, -29); ctx.lineTo(16, -31);
+    ctx.moveTo(28, -22); ctx.lineTo(31, -35); ctx.moveTo(30, -30); ctx.lineTo(36, -33); ctx.stroke(); // galhadas
+    ctx.lineWidth = 3;
+    ctx.beginPath(); // pernas: as da frente vão pra frente, as de trás pra trás, balançando
+    ctx.moveTo(12, 5); ctx.lineTo(24 + 4 * p, 13 - 2 * p); ctx.moveTo(8, 6); ctx.lineTo(18 + 4 * p, 15);
+    ctx.moveTo(-12, 5); ctx.lineTo(-26 - 4 * p, 11 + 2 * p); ctx.moveTo(-16, 4); ctx.lineTo(-30 - 4 * p, 8);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-20, -3); ctx.lineTo(-27, -8); ctx.stroke(); // rabinho
+    if(i === 1){
+      const nariz = ctx.createRadialGradient(36, -18, 0, 36, -18, 11);
+      nariz.addColorStop(0, 'rgba(255,70,70,1)'); nariz.addColorStop(0.35, 'rgba(255,40,40,0.75)'); nariz.addColorStop(1, 'rgba(255,40,40,0)');
+      ctx.fillStyle = nariz; ctx.beginPath(); ctx.arc(36, -18, 11, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = cor;
+    }
+    ctx.restore();
+  });
+  ctx.restore();
+}
+// um quadro da árvore em coordenadas 1080×1920 (quem chama aplica a escala)
+function desenharQuadroArvore(ctx, cena, t){
+  const { W, H, ey, raio } = cena, TAU = Math.PI * 2;
+  ctx.drawImage(cena.fundo, 0, 0);
+  // Papai Noel atravessando o céu, bem no fundo (passa na frente da lua), com rastro dourado
+  const nx = -360 + t * (W + 720), ny = 500 - 80 * Math.sin(Math.PI * t) + 6 * Math.sin(TAU * 4 * t);
+  for(let i = 0; i < 12; i++){
+    const tx = nx - 70 - i * 26, ty = ny + 2 + Math.sin(TAU * (t * 3) + i * 0.8) * 5;
+    ctx.globalAlpha = (1 - i / 12) * (0.45 + 0.35 * Math.sin(TAU * 4 * t + i));
+    ctx.fillStyle = i % 3 ? '#ffe27a' : '#ffffff';
+    ctx.beginPath(); ctx.arc(tx, ty, 3.2 - i * 0.18, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  desenharPapaiNoel(ctx, nx, ny, 1.25, t * 6);
+  // estrela: brilho pulsando e raios girando atrás dela
+  const pulso = 0.5 + 0.5 * Math.sin(TAU * 2 * t);
+  const halo = ctx.createRadialGradient(W/2, ey, 10, W/2, ey, 170 + 40 * pulso);
+  halo.addColorStop(0, `rgba(255,215,0,${(0.35 + 0.25 * pulso).toFixed(3)})`); halo.addColorStop(1, 'rgba(255,215,0,0)');
+  ctx.fillStyle = halo; ctx.fillRect(W/2 - 230, ey - 230, 460, 460);
+  ctx.fillStyle = 'rgba(255,226,122,0.28)';
+  const giro = t * TAU / 12; // 12 raios iguais: girar 1/12 de volta por ciclo emenda certinho
+  for(let k = 0; k < 12; k++){
+    const a = giro + k * TAU / 12;
+    ctx.beginPath(); ctx.moveTo(W/2, ey); ctx.arc(W/2, ey, 190, a - 0.06, a + 0.06); ctx.closePath(); ctx.fill();
+  }
+  ctx.drawImage(cena.arvore, 0, 0);
+  // aros das fotos piscando (cada um no seu ritmo): aceso = brilho em volta; apagado = escurecido
+  const lw = Math.max(4, raio * 0.1);
+  cena.aros.forEach((a)=>{
+    const aceso = ((t * 2 + a.fase) % 1) < 0.55;
+    if(aceso){
+      ctx.globalAlpha = 0.38; ctx.strokeStyle = a.cor; ctx.lineWidth = lw * 3;
+      ctx.beginPath(); ctx.arc(a.cx, a.cy, raio + lw, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.arc(a.cx, a.cy, raio + lw / 2, 0, TAU); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; // reflexo da bolinha
+      ctx.beginPath(); ctx.arc(a.cx - raio * 0.68, a.cy - raio * 0.68, lw * 0.5, 0, TAU); ctx.fill();
+    } else {
+      ctx.globalAlpha = 0.55; ctx.strokeStyle = a.cor; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.arc(a.cx, a.cy, raio + lw / 2, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  });
+  // luzinhas no contorno "correndo": 12 passos por ciclo, uma em cada três apagada
+  const passoLuz = Math.floor(t * 12);
+  cena.luzes.forEach((l)=>{
+    const acesa = (l.k + passoLuz) % 3 !== 0;
+    if(acesa){
+      const g = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, 24);
+      g.addColorStop(0, l.cor); g.addColorStop(0.35, l.cor + '88'); g.addColorStop(1, l.cor + '00');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(l.x, l.y, 24, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(l.x, l.y, 4, 0, TAU); ctx.fill();
+    } else {
+      ctx.globalAlpha = 0.4; ctx.fillStyle = l.cor;
+      ctx.beginPath(); ctx.arc(l.x, l.y, 7, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  });
+  // brilhinho de 4 pontas na estrela, de vez em quando
+  [[W/2 + 70, ey - 60, 0], [W/2 - 80, ey + 30, 0.5]].forEach(([x, y, fase])=>{
+    const q = (t * 2 + fase) % 1;
+    if(q > 0.3) return;
+    const s = Math.sin(q / 0.3 * Math.PI) * 26;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.2, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * 0.2, y); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - s, y); ctx.lineTo(x, y + s * 0.2); ctx.lineTo(x + s, y); ctx.lineTo(x, y - s * 0.2); ctx.closePath(); ctx.fill();
+  });
+  // neve caindo por cima de tudo
+  ctx.fillStyle = '#ffffff';
+  cena.neve.forEach((f)=>{
+    const dx = Math.sin(TAU * (t + f.fase)) * f.balanco;
+    ctx.globalAlpha = f.a;
+    if(f.perto){
+      ctx.beginPath(); ctx.arc((f.x + dx + W) % W, (f.y + t * H) % H, f.r, 0, TAU); ctx.fill();
+    } else {
+      const y = (f.y + t * H / 2) % (H / 2);
+      ctx.beginPath(); ctx.arc((f.x + dx + W) % W, y, f.r, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc((f.x + W * 0.5 + dx) % W, y + H / 2, f.r, 0, TAU); ctx.fill();
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+// versão foto (PNG 1080×1920): um quadro só, com o trenó passando na frente da lua
+async function desenharArvoreNatal(ano){
+  const cena = await prepararArvoreNatal(ano);
+  const canvas = document.createElement('canvas');
+  canvas.width = cena.W; canvas.height = cena.H;
+  desenharQuadroArvore(canvas.getContext('2d'), cena, 0.66);
   return canvas;
+}
+// versão animada (GIF 480×854)
+async function gerarGifArvore(ano, aoProgresso){
+  const cena = await prepararArvoreNatal(ano);
+  const ex = ARVORE_GIF_W / cena.W, ey = ARVORE_GIF_H / cena.H;
+  return codificarGifAnimado((ctx, t)=>{
+    ctx.setTransform(ex, 0, 0, ey, 0, 0);
+    desenharQuadroArvore(ctx, cena, t);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }, ARVORE_GIF_W, ARVORE_GIF_H, ARVORE_GIF_QUADROS, ARVORE_GIF_ATRASO, aoProgresso);
 }
 // 🎆 cartão de Ano Novo (v21.9): 1080×1920, "FELIZ 2027" com fogos e os números do ano que acabou
 async function desenharCartaoAnoNovo(ano){
@@ -6309,8 +6499,11 @@ document.addEventListener('click', (e)=>{
   const b = e.target.closest('[data-arvore-natal]');
   if(b){
     const ano = +b.dataset.arvoreNatal;
-    abrirImagemFestas(()=> desenharArvoreNatal(ano), 'Montando a árvore...', 'arvore-de-natal-' + ano + '.png',
-      'Árvore de Natal do grupo com as fotos de quem jogou em ' + ano, '🎄 Feliz Natal do ' + nomeDoApp() + '! 🏐 ' + linkDoApp(CTX_GRUPO));
+    // v22.4: a árvore sai animada (GIF); a versão foto, parada e em alta, fica de opção na janela
+    const texto = '🎄 Feliz Natal do ' + nomeDoApp() + '! 🏐 ' + linkDoApp(CTX_GRUPO);
+    abrirImagemFestas((aoProgresso)=> gerarGifArvore(ano, aoProgresso), 'Montando a árvore animada...', 'arvore-de-natal-' + ano + '.gif',
+      'Árvore de Natal animada do grupo com as fotos de quem jogou em ' + ano, texto,
+      { rotulo: '🖼️ Versão foto', aviso: 'Montando a foto...', montar: ()=> desenharArvoreNatal(ano), nomeArquivo: 'arvore-de-natal-' + ano + '.png' });
   }
   const a = e.target.closest('[data-ano-novo]');
   if(a){
@@ -6320,15 +6513,32 @@ document.addEventListener('click', (e)=>{
   }
 });
 // janela das imagens de fim de ano (árvore e Ano Novo): mostra, compartilha e baixa
-async function abrirImagemFestas(montar, aviso, nomeArquivo, alt, textoCompartilhar){
+// v22.4: "montar" pode devolver um canvas (vira PNG) ou um Blob pronto (o GIF da árvore), e recebe um aviso de progresso;
+// "extra" = um segundo formato oferecido na janela (a versão foto da árvore animada)
+async function imagemDeFestas(montar, aviso){
   mostrarCarregando(aviso);
-  let canvas;
-  try{ canvas = await montar(); }
-  catch(e){ console.error('Falha ao montar a imagem de fim de ano', e); mostrarToast('Não foi possível montar a imagem.', 'erro'); return; }
+  const texto = document.getElementById('loading-overlay-text');
+  try{
+    const feito = await montar((k, n)=>{ texto.textContent = aviso + ' ' + Math.round(k / n * 100) + '%'; });
+    if(feito instanceof Blob) return feito;
+    return await new Promise((res)=> feito.toBlob(res, 'image/png'));
+  }
+  catch(e){ console.error('Falha ao montar a imagem de fim de ano', e); return null; }
   finally{ esconderCarregando(); }
-  const blob = await new Promise((res)=> canvas.toBlob(res, 'image/png'));
+}
+function entregarArquivo(arquivo, url, textoCompartilhar){
+  if(navigator.canShare && navigator.canShare({ files: [arquivo] })){
+    navigator.share({ files: [arquivo], text: textoCompartilhar }).catch(()=>{}); // cancelado: ignora
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = url; a.download = arquivo.name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function abrirImagemFestas(montar, aviso, nomeArquivo, alt, textoCompartilhar, extra){
+  const blob = await imagemDeFestas(montar, aviso);
   if(!blob){ mostrarToast('Não foi possível montar a imagem.', 'erro'); return; }
-  const arquivo = new File([blob], nomeArquivo, { type: 'image/png' });
+  const arquivo = new File([blob], nomeArquivo, { type: blob.type || 'image/png' });
   const url = URL.createObjectURL(blob);
   const podeCompartilhar = !!(navigator.canShare && navigator.canShare({ files: [arquivo] }));
   const overlay = document.createElement('div');
@@ -6339,15 +6549,23 @@ async function abrirImagemFestas(montar, aviso, nomeArquivo, alt, textoCompartil
       <img class="retro-imagem" src="${url}" alt="${escapeHtml(alt)}">
       <div class="retro-acoes">
         ${podeCompartilhar ? '<button type="button" class="btn" data-acao="compartilhar">📤 Compartilhar</button>' : ''}
-        <button type="button" class="btn ${podeCompartilhar ? 'secondary' : ''}" data-acao="baixar">⬇️ Baixar imagem</button>
+        <button type="button" class="btn ${podeCompartilhar ? 'secondary' : ''}" data-acao="baixar">⬇️ Baixar ${blob.type === 'image/gif' ? 'GIF' : 'imagem'}</button>
+        ${extra ? `<button type="button" class="btn secondary" data-acao="extra">${escapeHtml(extra.rotulo)}</button>` : ''}
       </div>
     </div>`;
   document.body.appendChild(overlay);
   const fechar = ()=>{ overlay.remove(); URL.revokeObjectURL(url); };
-  overlay.addEventListener('click', (e)=>{
+  overlay.addEventListener('click', async (e)=>{
     if(e.target === overlay || e.target.closest('[data-acao="fechar"]')) return fechar();
     if(e.target.closest('[data-acao="compartilhar"]')){
       navigator.share({ files: [arquivo], text: textoCompartilhar }).catch(()=>{}); // cancelado: ignora
+    }
+    if(extra && e.target.closest('[data-acao="extra"]')){
+      const outro = await imagemDeFestas(extra.montar, extra.aviso);
+      if(!outro){ mostrarToast('Não foi possível montar a imagem.', 'erro'); return; }
+      const urlOutro = URL.createObjectURL(outro);
+      entregarArquivo(new File([outro], extra.nomeArquivo, { type: outro.type || 'image/png' }), urlOutro, textoCompartilhar);
+      setTimeout(()=> URL.revokeObjectURL(urlOutro), 60000);
     }
     if(e.target.closest('[data-acao="baixar"]')){
       const a = document.createElement('a');
@@ -15508,15 +15726,19 @@ async function gerarGifDestaque(aoProgresso){
   }
   if(!lugares.length) throw new Error('sem fotos');
   const cena = { lugares, titulo: (lugares.length === 1 && lugares[0].pos === 'vice' ? 'VICE-CAMPEÕES' : 'CAMPEÕES') + (ano ? ' ' + ano : ''), rodape: nomeDoApp() };
+  return codificarGifAnimado((ctx, t)=> desenharQuadroDestaque(ctx, t, cena), DA_GIF_W, DA_GIF_H, DA_GIF_QUADROS, DA_GIF_ATRASO, aoProgresso);
+}
+// 🎬 desenha os quadros (desenhar(ctx, t), t de 0 a 1) e devolve o GIF; serve pros campeões e pra árvore de Natal
+async function codificarGifAnimado(desenhar, largura, altura, nQuadros, atrasoCs, aoProgresso){
   const canvas = document.createElement('canvas');
-  canvas.width = DA_GIF_W; canvas.height = DA_GIF_H;
+  canvas.width = largura; canvas.height = altura;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const pausa = ()=> new Promise(r=> setTimeout(r, 0)); // deixa a tela respirar entre um quadro e outro
   // 1ª passada: amostra de 6 quadros pra escolher as cores
   const amostra = [];
   for(let k = 0; k < 6; k++){
-    desenharQuadroDestaque(ctx, k / 6, cena);
-    const px = ctx.getImageData(0, 0, DA_GIF_W, DA_GIF_H).data;
+    desenhar(ctx, k / 6);
+    const px = ctx.getImageData(0, 0, largura, altura).data;
     for(let i = (k * 13) % 29; i < px.length / 4; i += 29) amostra.push(px[i*4], px[i*4+1], px[i*4+2]);
   }
   const paleta = gifPaleta(new Uint8Array(amostra), 255);
@@ -15524,9 +15746,9 @@ async function gerarGifDestaque(aoProgresso){
   // 2ª passada: desenha, indexa, marca o que não mudou como transparente e comprime
   const quadros = [];
   let anterior = null;
-  for(let k = 0; k < DA_GIF_QUADROS; k++){
-    desenharQuadroDestaque(ctx, k / DA_GIF_QUADROS, cena);
-    const idx = gifIndexar(ctx.getImageData(0, 0, DA_GIF_W, DA_GIF_H).data, paleta, cache);
+  for(let k = 0; k < nQuadros; k++){
+    desenhar(ctx, k / nQuadros);
+    const idx = gifIndexar(ctx.getImageData(0, 0, largura, altura).data, paleta, cache);
     let usar = idx;
     if(anterior){
       usar = new Uint8Array(idx);
@@ -15534,10 +15756,10 @@ async function gerarGifDestaque(aoProgresso){
     }
     quadros.push({ lzw: gifLzw(usar), transparente: !!anterior });
     anterior = idx;
-    if(aoProgresso) aoProgresso(k + 1, DA_GIF_QUADROS);
+    if(aoProgresso) aoProgresso(k + 1, nQuadros);
     await pausa();
   }
-  return new Blob([montarGif(DA_GIF_W, DA_GIF_H, paleta, quadros, DA_GIF_ATRASO)], { type: 'image/gif' });
+  return new Blob([montarGif(largura, altura, paleta, quadros, atrasoCs)], { type: 'image/gif' });
 }
 async function abrirGifDestaque(){
   mostrarCarregando('Montando o GIF... 0%');
