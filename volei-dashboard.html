@@ -3778,7 +3778,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.4">v22.4</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.5">v22.5</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -5271,7 +5271,7 @@ function renderCartoesInicio(){
       const dias = numerosDoAno(roundsOficiais(), ano).dias;
       natal.innerHTML = `<p class="inicio-cartao-titulo">🎆 Feliz ${ano + 1}, ${escapeHtml(nomeDoApp())}!</p>
         <p class="inicio-cartao-texto">Fechamos ${ano} com ${dias} ${dias === 1 ? 'dia' : 'dias'} de vôlei e ${quantos} ${quantos === 1 ? 'jogador' : 'jogadores'}. Manda o cartão no grupo!</p>
-        <div class="inicio-cartao-acoes"><button type="button" class="btn" data-ano-novo="${ano}">📸 Cartão Feliz ${ano + 1}</button></div>`;
+        <div class="inicio-cartao-acoes"><button type="button" class="btn" data-ano-novo="${ano}">🎆 Cartão animado ${ano + 1}</button></div>`;
       natal.style.display = '';
     }
     else {
@@ -6385,11 +6385,17 @@ async function gerarGifArvore(ano, aoProgresso){
   }, ARVORE_GIF_W, ARVORE_GIF_H, ARVORE_GIF_QUADROS, ARVORE_GIF_ATRASO, aoProgresso);
 }
 // 🎆 cartão de Ano Novo (v21.9): 1080×1920, "FELIZ 2027" com fogos e os números do ano que acabou
-async function desenharCartaoAnoNovo(ano){
+// v22.5: animado (GIF). Monta uma vez duas camadas paradas (o céu e o conteúdo: textos, caixas, fotos) e a cada quadro
+// desenha por cima/entre elas o que mexe: fogos estourando, confete caindo e o ano brilhando.
+function camadaAnoNovo(W, H){
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  return c;
+}
+async function prepararAnoNovo(ano){
   const W = 1080, H = 1920;
-  const canvas = document.createElement('canvas');
-  canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
+  const ceu = camadaAnoNovo(W, H), conteudo = camadaAnoNovo(W, H);
+  let ctx = ceu.getContext('2d');
   const OURO = '#ffd700', PRATA = '#e8edf5', ROSA = '#ff5fa2', CIANO = '#4fd8ff', GIZ = '#f4f1e6', GIZ2 = '#b9c0d6', APAGADO = '#7c88ac';
   try{
     await Promise.all(["40px Anton", "600 40px 'Work Sans'", "40px 'Space Mono'"].map(f=> document.fonts.load(f)));
@@ -6408,32 +6414,19 @@ async function desenharCartaoAnoNovo(ano){
   ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
   let semente = 11;
   const aleatorio = ()=> (semente = (semente * 16807) % 2147483647) / 2147483647;
-  [[200, 230, OURO], [880, 180, ROSA], [540, 90, CIANO], [150, 1770, CIANO], [930, 1760, OURO]].forEach(([x, y, cor])=>{
-    ctx.strokeStyle = cor; ctx.lineCap = 'round';
-    for(let i = 0; i < 18; i++){
-      const a = i * Math.PI / 9, r0 = 22 + aleatorio() * 10, r1 = 95 + aleatorio() * 45;
-      ctx.globalAlpha = 0.35 + aleatorio() * 0.35; ctx.lineWidth = 3 + aleatorio() * 3;
-      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.stroke();
-    }
-  });
-  [OURO, PRATA, ROSA, CIANO].forEach(cor=>{
-    ctx.fillStyle = cor;
-    for(let i = 0; i < 30; i++){
-      ctx.globalAlpha = 0.25 + aleatorio() * 0.5;
-      ctx.save(); ctx.translate(aleatorio() * W, aleatorio() * H); ctx.rotate(aleatorio() * Math.PI);
-      ctx.fillRect(-5, -10, 10, 20); ctx.restore();
-    }
-  });
+  // estrelinhas paradas no céu
+  ctx.fillStyle = '#ffffff';
+  for(let i = 0; i < 70; i++){ ctx.globalAlpha = 0.15 + aleatorio() * 0.45; ctx.fillRect(aleatorio() * W, aleatorio() * H, 2.5, 2.5); }
   ctx.globalAlpha = 1;
   ctx.strokeStyle = 'rgba(244,241,230,0.06)'; ctx.lineWidth = 6;
   ctx.strokeRect(50, 50, W-100, H-100);
 
+  // daqui pra baixo: a camada do conteúdo (transparente onde não tem nada)
+  ctx = conteudo.getContext('2d');
+
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = GIZ;
   retroTexto(ctx, 'FELIZ', W/2, 380, 940, 130, "{t} Anton, sans-serif");
-  ctx.save(); ctx.shadowColor = 'rgba(255,215,0,0.55)'; ctx.shadowBlur = 40; ctx.fillStyle = OURO;
-  retroTexto(ctx, String(ano + 1), W/2, 640, 940, 290, "{t} Anton, sans-serif");
-  ctx.restore();
   ctx.fillStyle = GIZ2;
   retroTexto(ctx, nomeDoApp(), W/2, 720, 940, 46, "600 {t} 'Work Sans', sans-serif");
   ctx.fillStyle = CIANO;
@@ -6493,7 +6486,112 @@ async function desenharCartaoAnoNovo(ano){
   retroTexto(ctx, 'Até o primeiro jogo de ' + (ano + 1) + '!', W/2, 1700, 940, 50, "600 {t} 'Work Sans', sans-serif");
   ctx.fillStyle = APAGADO;
   retroTexto(ctx, linkDoApp(CTX_GRUPO).replace('https://', ''), W/2, 1850, 900, 30, "{t} 'Space Mono', monospace");
+
+  // fogos: no alto e embaixo (longe das caixas). "vel" = quantas vezes estoura por volta do GIF; "fase" espalha no tempo
+  const fogos = [
+    { x: 210, y: 250, cor: OURO, cor2: '#fff4b0', R: 170, vel: 1, fase: 0.05 },
+    { x: 860, y: 200, cor: ROSA, cor2: '#ffd1e6', R: 180, vel: 1, fase: 0.42 },
+    { x: 540, y: 120, cor: CIANO, cor2: '#d6f6ff', R: 130, vel: 2, fase: 0.22 },
+    { x: 160, y: 1790, cor: CIANO, cor2: '#d6f6ff', R: 110, vel: 1, fase: 0.62 },
+    { x: 920, y: 1785, cor: OURO, cor2: '#fff4b0', R: 115, vel: 1, fase: 0.85 },
+    { x: 820, y: 390, cor: PRATA, cor2: '#ffffff', R: 110, vel: 1, fase: 0.70 },
+    { x: 260, y: 470, cor: ROSA, cor2: '#ffd1e6', R: 100, vel: 1, fase: 0.30 },
+  ].map(f=> Object.assign(f, { giro: aleatorio() * Math.PI }));
+  // confete: cai uma volta da tela por ciclo, balançando e virando (fica igual no começo e no fim: o GIF emenda)
+  const confete = [];
+  [OURO, PRATA, ROSA, CIANO].forEach(cor=>{
+    for(let i = 0; i < 14; i++) confete.push({ cor, x: aleatorio() * W, y: aleatorio() * H, a: 0.45 + aleatorio() * 0.45,
+      giro: aleatorio() * Math.PI, voltas: 1 + Math.floor(aleatorio() * 3), balanco: 10 + aleatorio() * 25, fase: aleatorio() });
+  });
+  // brilhos que piscam em volta do ano
+  const brilhos = [[170, 470], [920, 520], [300, 650], [800, 690], [120, 600], [960, 400]].map(([x, y], i)=> ({ x, y, fase: i / 6 }));
+  return { W, H, ano, ceu, conteudo, fogos, confete, brilhos, OURO, GIZ };
+}
+// um fogo no instante u (0 a 1 da vida dele): sobe o rojão, estoura em duas coroas de faíscas que caem e somem
+function desenharFogoAnoNovo(ctx, f, u){
+  const SUBIDA = 0.16, VIDA = 0.62;
+  if(u < SUBIDA){
+    const k = u / SUBIDA, y = f.y + 300 * (1 - k) * (1 - k * 0.3);
+    ctx.globalAlpha = 0.9; ctx.fillStyle = f.cor2;
+    ctx.beginPath(); ctx.arc(f.x, y, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = f.cor; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(f.x, y + 8); ctx.lineTo(f.x, y + 70); ctx.stroke();
+    ctx.globalAlpha = 1;
+    return;
+  }
+  const k = (u - SUBIDA) / VIDA;
+  if(k >= 1) return;
+  const abre = 1 - Math.pow(1 - k, 3), queda = 70 * k * k, some = 1 - Math.pow(k, 1.6);
+  if(k < 0.18){ // clarão do estouro
+    const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.R * 0.7);
+    g.addColorStop(0, f.cor2); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = 0.55 * (1 - k / 0.18); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.R * 0.7, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.lineCap = 'round';
+  [[1, 22, f.cor, 9], [0.58, 14, f.cor2, 7]].forEach(([escala, n, cor, esp])=>{
+    for(let i = 0; i < n; i++){
+      const a = f.giro + i * Math.PI * 2 / n, r = f.R * escala * abre;
+      const x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r + queda;
+      const rastro = f.R * escala * 0.22 * (1 - k);
+      ctx.globalAlpha = some; ctx.strokeStyle = cor; ctx.lineWidth = esp * (1 - k * 0.5);
+      ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * rastro, y - Math.sin(a) * rastro - queda * 0.15); ctx.lineTo(x, y); ctx.stroke();
+      if(k > 0.45 && (i + Math.floor(k * 12)) % 3 === 0){ // faíscas que piscam no fim
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, esp * 0.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+// um quadro do cartão no instante t (0 a 1 = uma volta do GIF, que emenda); "foto" = todos os fogos abertos ao mesmo tempo
+function desenharQuadroAnoNovo(ctx, cena, t, foto){
+  const { W, H } = cena, volta = Math.PI * 2;
+  ctx.drawImage(cena.ceu, 0, 0);
+  cena.fogos.forEach((f, i)=> desenharFogoAnoNovo(ctx, f, foto ? 0.36 + (i % 3) * 0.05 : ((t * f.vel + f.fase) % 1 + 1) % 1));
+  cena.confete.forEach(c=>{
+    const y = (c.y + t * H) % H, x = c.x + c.balanco * Math.sin(volta * (t + c.fase));
+    ctx.save(); ctx.globalAlpha = c.a; ctx.fillStyle = c.cor;
+    ctx.translate(x, y); ctx.rotate(c.giro + volta * t);
+    ctx.scale(1, Math.cos(volta * (t * c.voltas + c.fase))); // vira no ar
+    ctx.fillRect(-6, -11, 12, 22); ctx.restore();
+  });
+  ctx.drawImage(cena.conteudo, 0, 0);
+  // o ano: pulsa devagar e o brilho dourado respira
+  const pulso = 0.5 + 0.5 * Math.sin(volta * t * 2);
+  ctx.save();
+  ctx.translate(W/2, 540); ctx.scale(1 + 0.035 * pulso, 1 + 0.035 * pulso);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.shadowColor = 'rgba(255,215,0,' + (0.4 + 0.4 * pulso) + ')'; ctx.shadowBlur = 30 + 35 * pulso; ctx.fillStyle = cena.OURO;
+  retroTexto(ctx, String(cena.ano + 1), 0, 100, 940, 290, "{t} Anton, sans-serif");
+  ctx.restore();
+  // brilhos de 4 pontas que acendem e apagam
+  cena.brilhos.forEach(b=>{
+    const v = Math.max(0, Math.sin(volta * (t * 2 + b.fase)));
+    if(v < 0.05) return;
+    const r = 26 * v;
+    ctx.save(); ctx.globalAlpha = v; ctx.fillStyle = '#fffbe0'; ctx.translate(b.x, b.y);
+    ctx.beginPath();
+    ctx.moveTo(0, -r); ctx.quadraticCurveTo(0, 0, r, 0); ctx.quadraticCurveTo(0, 0, 0, r);
+    ctx.quadraticCurveTo(0, 0, -r, 0); ctx.quadraticCurveTo(0, 0, 0, -r);
+    ctx.fill(); ctx.restore();
+  });
+}
+// versão foto (PNG 1080×1920): todos os fogos abertos
+async function desenharCartaoAnoNovo(ano){
+  const cena = await prepararAnoNovo(ano);
+  const canvas = camadaAnoNovo(cena.W, cena.H);
+  desenharQuadroAnoNovo(canvas.getContext('2d'), cena, 0.25, true);
   return canvas;
+}
+// versão animada (GIF 480×854)
+async function gerarGifAnoNovo(ano, aoProgresso){
+  const cena = await prepararAnoNovo(ano);
+  const ex = ARVORE_GIF_W / cena.W, ey = ARVORE_GIF_H / cena.H;
+  return codificarGifAnimado((ctx, t)=>{
+    ctx.setTransform(ex, 0, 0, ey, 0, 0);
+    desenharQuadroAnoNovo(ctx, cena, t);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }, ARVORE_GIF_W, ARVORE_GIF_H, ARVORE_GIF_QUADROS, ARVORE_GIF_ATRASO, aoProgresso);
 }
 document.addEventListener('click', (e)=>{
   const b = e.target.closest('[data-arvore-natal]');
@@ -6508,8 +6606,10 @@ document.addEventListener('click', (e)=>{
   const a = e.target.closest('[data-ano-novo]');
   if(a){
     const ano = +a.dataset.anoNovo;
-    abrirImagemFestas(()=> desenharCartaoAnoNovo(ano), 'Montando o cartão...', 'feliz-' + (ano + 1) + '.png',
-      'Cartão de Feliz ' + (ano + 1) + ' com os números de ' + ano, '🎆 Feliz ' + (ano + 1) + ' do ' + nomeDoApp() + '! 🏐 ' + linkDoApp(CTX_GRUPO));
+    // v22.5: o cartão sai animado (GIF), com a versão foto de opção, igual à árvore
+    abrirImagemFestas((aoProgresso)=> gerarGifAnoNovo(ano, aoProgresso), 'Montando o cartão animado...', 'feliz-' + (ano + 1) + '.gif',
+      'Cartão animado de Feliz ' + (ano + 1) + ' com os números de ' + ano, '🎆 Feliz ' + (ano + 1) + ' do ' + nomeDoApp() + '! 🏐 ' + linkDoApp(CTX_GRUPO),
+      { rotulo: '🖼️ Versão foto', aviso: 'Montando a foto...', montar: ()=> desenharCartaoAnoNovo(ano), nomeArquivo: 'feliz-' + (ano + 1) + '.png' });
   }
 });
 // janela das imagens de fim de ano (árvore e Ano Novo): mostra, compartilha e baixa
