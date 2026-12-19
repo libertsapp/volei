@@ -3778,7 +3778,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.2">v22.2</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.3">v22.3</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -15582,6 +15582,23 @@ document.addEventListener('click', (e)=>{ if(e.target.closest('[data-da-gif]')) 
    Organizador/admin posta a foto do campeão e do vice da temporada na ⚙️; o Início mostra as duas, em pódio, pra todo
    mundo. Os dados chegam em SETTINGS.destaqueAno = { ano, campeao:{url,nome}, vice:{url,nome} } (só existe quando há
    ao menos uma foto — backend/destaque-ano.js). Fica no ar até alguém tocar em "Tirar do Início". */
+// <destaque-puro>
+// v22.3: o cartão sai do Início sozinho quando o grupo começa a temporada seguinte — check-in aberto (do 1º ou do 2º jogo)
+// OU rodada lançada com data num ano DEPOIS do ano do destaque. A rodada conta porque, depois do 1º jogo de 2027, o
+// check-in fecha e o cartão não pode voltar. Sem ano preenchido não dá pra saber: o cartão fica (tira na ⚙️).
+// As fotos continuam guardadas; mudar a temporada pra um ano mais novo faz o cartão voltar.
+function destaqueAnoEncerrado(ano, datas){
+  if(!/^\d{4}$/.test(String(ano || ''))) return false;
+  const a = Number(ano);
+  return (datas || []).some(d => { const m = /^(\d{4})-\d{2}-\d{2}/.exec(String(d || '')); return !!m && Number(m[1]) > a; });
+}
+// </destaque-puro>
+// datas que contam pra regra acima: check-ins abertos e rodadas lançadas (rascunho de sorteio não conta)
+function datasDoDestaque(){
+  const s = SETTINGS || {};
+  return [s.checkinDataAberta, s.checkinJogo2 && s.checkinJogo2.data]
+    .concat(((DATA && DATA.rounds) || []).filter(r => !r.rascunho).map(r => r.data));
+}
 function destaqueAnoPadrao(){
   // dezembro a fevereiro ainda é "o ano que acabou" (o pódio é postado no último jogo e fica no recesso)
   const d = new Date();
@@ -15595,7 +15612,7 @@ function renderDestaqueAno(){
     { pos: 'campeao', classe: 'da-ouro', rotulo: 'Campeão', medalha: '🥇 1º', dados: d.campeao || {} },
     { pos: 'vice', classe: 'da-prata', rotulo: 'Vice-campeão', medalha: '🥈 2º', dados: d.vice || {} }
   ].filter(l => logoValido(l.dados.url)) : [];
-  if(!lugares.length){ el.style.display = 'none'; el.innerHTML = ''; delete el.dataset.chave; return; }
+  if(!lugares.length || destaqueAnoEncerrado(d.ano, datasDoDestaque())){ el.style.display = 'none'; el.innerHTML = ''; delete el.dataset.chave; return; }
   const chave = JSON.stringify([d.ano, lugares.map(l => [l.pos, l.dados.url, l.dados.nome])]);
   if(el.dataset.chave === chave && el.innerHTML){ el.style.display = ''; return; }
   el.dataset.chave = chave;
@@ -15711,7 +15728,10 @@ function configDestaqueHtml(){
         <button type="button" class="btn" id="da-salvar-textos">Salvar ano e nomes</button>
         <button type="button" class="btn secondary" id="da-apagar">Tirar do Início</button>
       </div>
-      <p class="config-nota">A foto é reduzida no celular antes de enviar e aparece inteira quando tocam nela. O destaque fica no Início até você tirar.</p>
+      <p class="config-nota">A foto é reduzida no celular antes de enviar e aparece inteira quando tocam nela.</p>
+      <p class="config-nota">${destaqueAnoEncerrado(ano, datasDoDestaque())
+        ? '⏸️ O cartão já saiu do Início sozinho: o grupo começou a temporada ' + (Number(ano) + 1) + '. Pra mostrar de novo, mude a temporada.'
+        : (/^\d{4}$/.test(ano) ? 'Ele sai do Início sozinho quando abrir o primeiro check-in de ' + (Number(ano) + 1) + ' (ou antes, se você tocar em "Tirar do Início").' : 'Sem o ano, o cartão fica no Início até você tirar.')}</p>
     </details>`;
 }
 function ligarConfigDestaque(ov){
