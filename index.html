@@ -172,6 +172,71 @@
     font:600 13px 'Work Sans',sans-serif;cursor:pointer;}
   .mural-vazio{font-size:13px;color:var(--muted);padding:6px 2px 12px;}
   @media (prefers-reduced-motion: reduce){ .mural-reacao, .mural-reacao.pulo span:first-child{transition:none;animation:none;} }
+  /* prévia 2027, parte social (v22.7): moldura do nível da temporada, "tá por um", cartões "O grupo em números",
+     verso do cartão e retrospecto do time sorteado */
+  .jogador-card.jc-nivel-ouro .jc-anel{background:linear-gradient(135deg,#ffd700,#fff4b0 45%,#c99700);box-shadow:0 0 14px rgba(255,215,0,0.55);}
+  .jogador-card.jc-nivel-prata .jc-anel{background:linear-gradient(135deg,#e8eef7,#9aa7bd 55%,#f4f7fb);box-shadow:0 0 12px rgba(207,216,230,0.45);}
+  .jogador-card.jc-nivel-bronze .jc-anel{background:linear-gradient(135deg,#e6a06a,#9a5a2c 55%,#f0b98a);box-shadow:0 0 12px rgba(217,138,78,0.45);}
+  .jc-falta{margin-top:6px;font:600 11.5px 'Work Sans',sans-serif;color:var(--ball-yellow);}
+  body.light-mode .jc-falta{color:#9a6b00;}
+  .s27-cab{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .s27-icone{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;
+    background:color-mix(in srgb, var(--cor, var(--accent)) 18%, transparent);border:1px solid color-mix(in srgb, var(--cor, var(--accent)) 45%, transparent);}
+  .s27-meu{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:12px;font-size:13px;color:var(--chalk-dim);}
+  .s27-meu-texto b{font:700 15px 'Orbitron',sans-serif;color:var(--chalk);}
+  .s27-nivel{padding:2px 10px;border-radius:999px;font:700 11px 'Work Sans',sans-serif;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--line);color:var(--muted);}
+  .s27-nivel-ouro{color:#1a1400;background:#ffd700;border-color:#ffd700;}
+  .s27-nivel-prata{color:#141a24;background:#cfd8e6;border-color:#cfd8e6;}
+  .s27-nivel-bronze{color:#1f1005;background:#d98a4e;border-color:#d98a4e;}
+  .s27-barra{flex-basis:100%;height:7px;border-radius:999px;background:var(--line);overflow:hidden;}
+  .s27-barra i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg, var(--accent), var(--ball-yellow));}
+  .s27-top{display:flex;flex-wrap:wrap;gap:8px 14px;}
+  .s27-top-item{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;}
+  .s27-top-item small{color:var(--muted);}
+  .s27-dupla{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-size:14px;}
+  .s27-dupla > span[data-open-profile]{display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
+  .s27-dupla small{flex-basis:100%;color:var(--muted);font-size:12px;}
+  .s27-mais{color:var(--muted);font-weight:700;}
+  .s27-rival{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;border-top:1px solid var(--line);}
+  .s27-rival:first-of-type{border-top:0;}
+  .s27-rival-lado{flex:1;min-width:0;display:flex;align-items:center;gap:6px;cursor:pointer;}
+  .s27-rival-lado b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .s27-direita{justify-content:flex-end;text-align:right;}
+  .s27-placar{flex:none;font:700 15px 'Orbitron',sans-serif;color:var(--chalk);padding:2px 8px;border-radius:8px;background:var(--line);}
+  .s27-recorde{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-top:1px solid var(--line);}
+  .s27-recorde:first-of-type{border-top:0;}
+  .s27-recorde-nome{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .s27-recorde-nome small{color:var(--muted);font-size:12px;}
+  .s27-recorde b{font:700 14px 'Orbitron',sans-serif;white-space:nowrap;}
+  .s27-perfil-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;}
+  .s27-perfil-acoes .btn{flex:1;min-height:40px;}
+  .s27-verso{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px;animation:s27-virar .35s ease;}
+  .s27-verso[hidden]{display:none;}
+  .s27-verso-item{display:flex;gap:8px;padding:10px;border-radius:12px;background:var(--glass-bg);border:1px solid var(--line);font-size:20px;}
+  .s27-verso-item div{min-width:0;display:flex;flex-direction:column;font-size:13px;}
+  .s27-verso-item small{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);}
+  .s27-verso-item em{font-style:normal;font-size:11.5px;color:var(--chalk-dim);}
+  @keyframes s27-virar{from{transform:perspective(600px) rotateY(80deg);opacity:0;}to{transform:none;opacity:1;}}
+  /* mural compartilhado (v22.7): foto do dia, enquete, palpite, apagar post */
+  .mural-postar-linha{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+  .mural-postar-linha .mural-postar{margin-bottom:0;flex:1;min-width:0;}
+  .mural-enquete-btn{flex:none;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:18px;background:var(--glass-bg);border:1px dashed var(--glass-borda);}
+  .mural-foto{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:14px;margin:0 0 12px;cursor:zoom-in;background:var(--court-navy);}
+  .mural-foto.inteira{max-height:none;object-fit:contain;cursor:zoom-out;}
+  .mural-apagar{flex:none;width:36px;height:36px;border-radius:50%;cursor:pointer;background:transparent;border:1px solid var(--line);font-size:15px;opacity:.75;}
+  .mural-enquete{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;}
+  .mural-opcao{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 12px;border-radius:12px;cursor:pointer;text-align:left;
+    background:transparent;border:1px solid var(--line);color:var(--chalk);font:500 13.5px 'Work Sans',sans-serif;}
+  .mural-opcao i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb, var(--cor, var(--accent)) 18%, transparent);transition:width .3s ease;}
+  .mural-opcao span{position:relative;flex:1;min-width:0;}
+  .mural-opcao b{position:relative;font:700 12px 'Work Sans',sans-serif;color:var(--chalk-dim);white-space:nowrap;}
+  .mural-opcao.minha{border-color:var(--cor, var(--accent));box-shadow:0 0 0 1px var(--cor, var(--accent)) inset;}
+  .mural-enquete-total{font-size:11.5px;color:var(--muted);}
+  @media (prefers-reduced-motion: reduce){ .mural-opcao i{transition:none;} }
+  .s27-entrosamento{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;line-height:1.45;color:var(--chalk-dim);}
+  .profile-overlay.s27-janela-imagem{z-index:320;} /* abre por cima do perfil do jogador (a figurinha nasce de dentro dele) */
+  @media (max-width:380px){ .s27-verso{grid-template-columns:1fr;} }
+  @media (prefers-reduced-motion: reduce){ .s27-verso{animation:none;} }
   *{box-sizing:border-box;}
   body{
     margin:0;
@@ -2573,6 +2638,7 @@
       <div id="votacao-card" class="votacao-card" style="display:none;"></div>
       <!-- 📣 mural da galera (PRÉVIA 2027, só com ?praia=1): renderMural -->
       <div id="mural-card" class="mural" style="display:none;"></div>
+      <div id="social27-card" class="mural" style="display:none;"></div>
       <!-- trilho (v22.0): os avisos abaixo deslizam de lado no celular em vez de empilhar (ajustarTrilho conta os visíveis) -->
       <div class="inicio-trilho" id="inicio-trilho" data-n="0">
       <!-- 🎄 árvore do grupo (v21.7): só no período de Natal, ver renderCartoesInicio -->
@@ -3830,7 +3896,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.6">v22.6</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.7">v22.7</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -3914,6 +3980,7 @@ const PERMISSOES_UI = {
   addPendencia:        ['organizador','admin'],
   baixarPendencia:     ['organizador','admin'],
   enviarNotificacao:   ['organizador','admin'],
+  criarEnquete:        ['organizador','admin'], // 📊 enquete no mural (v22.7)
   moverCheckin:       ['organizador','admin'],
   salvarJogo2:        ['organizador','admin'],
   removerJogo2:       ['organizador','admin'],
@@ -4724,6 +4791,7 @@ function aplicarDados(json){
   FINANCEIRO = finNormalizar(json.financeiro);
   LIGA = amiNormalizar(json.liga);
   VOTACOES = Array.isArray(json.votacoes) ? json.votacoes : [];
+  MURAL = (json.mural && typeof json.mural === 'object') ? json.mural : null; // 📣 mural compartilhado (v22.7); null = grupo sem as tabelas
   if(json.grupo) aplicarIdentidade(json.grupo);
   aplicarLogo(SETTINGS.logoUrl); // depois da identidade do grupo: com logo, a imagem fica no lugar das iniciais
   reconstituirConvidadosDosCheckins();
@@ -4783,6 +4851,7 @@ async function loadData(){
   document.getElementById('app').style.display = 'block';
   renderAll();
   carregarMeusVotos(); // não segura a tela: o cartão da votação ganha o "Seu voto" quando chegar
+  carregarMeuMural(); // idem: o mural pinta as reações, o voto e o palpite da pessoa quando chegar
 }
 
 /* ==========================================================
@@ -4894,6 +4963,7 @@ async function loginComGoogle(idToken){
     atualizarStatusAuth();
     sincronizarPushComConta(); // o aparelho passa a receber o aviso pessoal desta conta
     carregarMeusVotos();
+    carregarMeuMural();
     aplicarPermissoesUI();
     renderCheckinStatus();
     renderCheckinList();
@@ -5152,6 +5222,7 @@ function sairDaConta(silencioso){
   aplicarPermissoesUI();
   sincronizarPushComConta(); // tira a conta da inscrição: o aparelho para de receber o aviso pessoal dela
   MEUS_VOTOS = {};
+  MEU_MURAL = { reacoes: {}, votos: {}, palpites: {} };
   if(!silencioso) renderAll();
 }
 
@@ -8438,6 +8509,7 @@ function jogadorCardHtml(d, opcoes){
       ${bolinhas ? `<span class="jc-ultimos" data-dica="${dicaUlt}" role="img" aria-label="${dicaUlt}">${bolinhas}</span>` : ''}
     </div>`;
   }
+  const falta27 = (x27 && x27.falta) ? `<div class="jc-falta">🎯 ${escapeHtml(x27.falta)}</div>` : '';
 
   const partesIcones = [];
   if(d.sexo === 'M') partesIcones.push('<i class="ti ti-gender-male jc-sexo jc-sexo-M" data-dica="Masculino" role="img" aria-label="Masculino"></i>');
@@ -8500,6 +8572,7 @@ function jogadorCardHtml(d, opcoes){
   const classes = ['jogador-card', perfil ? 'jc-perfil' : (reduzido ? 'jc-reduzido' : 'jc-lista')];
   if(op.classesExtra) classes.push(op.classesExtra); // ex.: 'draft-chip', pro cartão SER o chip arrastável do sorteio
   if(!perfil && !reduzido && op.aberto && d.metricas) classes.push('aberto');
+  if(x27 && /^(ouro|prata|bronze)$/.test(x27.nivel || '')) classes.push('jc-nivel-' + x27.nivel); // moldura do nível da temporada (prévia 2027)
   if(op.semAnimacao) classes.push('jc-sem-anim'); // Ao Vivo: a tela re-renderiza a cada poll, uma animação de entrada faria o cartão piscar
   // "atributos" vem pronto e confiável de quem chama (ids do próprio app: draggable, data-player-id...);
   // "tela" isola o estado aberto/fechado do cartão por tela (ver jcChave)
@@ -8509,7 +8582,7 @@ function jogadorCardHtml(d, opcoes){
       ${leading}<div class="jc-avatar-bloco"><div class="jc-anel">${foto}</div>${hex}${baloes}</div>
       <div class="jc-info">
         <div class="jc-linha-nome">${nome}${fogo}${mov}${icones}${estrelasInline}</div>
-        ${apelido}${tags}${resumo}
+        ${apelido}${tags}${resumo}${falta27}
       </div>
       ${acoes}
     </div>
@@ -8564,6 +8637,243 @@ function ultimosJogosDeTodos(rounds, n){
 }
 // </cartao-2027-puro>
 
+// <social-2027-puro>
+/* Prévia 2027, parte social: contas PURAS (testadas em tests/social-2027.test.js), com as mesmas rodadas do bloco acima.
+   Regra do grupo: ponto só pelo que acontece na quadra (presença e título); nada aqui depende de alguém abrir o app. */
+function s27Jogador(id){ return typeof id === 'string' && !!id && !id.startsWith('convidado:'); }
+function s27Campeao(r, i){ return Array.isArray(r.vencedores) && r.vencedores.includes(i); }
+function s27Datas(rounds){ return [...new Set((rounds || []).map(r=> r && r.data).filter(Boolean))].sort(); }
+
+// ⚔️ placar de cada par que caiu em times diferentes: va = vezes que "a" foi campeão e "b" não (vb, o contrário)
+function placaresDeRivais(rounds){
+  const por = {};
+  (rounds || []).forEach(r=>{
+    const times = (r.times || []).map(t=> (t.playerIds || []).filter(s27Jogador));
+    for(let i = 0; i < times.length; i++) for(let j = i + 1; j < times.length; j++){
+      const ci = s27Campeao(r, i), cj = s27Campeao(r, j);
+      times[i].forEach(x=> times[j].forEach(y=>{
+        if(x === y) return;
+        const a = x < y ? x : y, b = x < y ? y : x;
+        const p = por[a + '|' + b] = por[a + '|' + b] || { a, b, contra: 0, va: 0, vb: 0 };
+        p.contra++;
+        if(ci !== cj){ if((ci ? x : y) === a) p.va++; else p.vb++; }
+      }));
+    }
+  });
+  return por;
+}
+// as rivalidades mais quentes: mais confrontos decididos e, no empate, o placar mais apertado
+function rivalidades(rounds, min, limite){
+  return Object.values(placaresDeRivais(rounds)).filter(p=> p.contra >= (min || 5) && p.va + p.vb >= 3)
+    .sort((x, y)=> (y.va + y.vb) - (x.va + x.vb) || Math.abs(x.va - x.vb) - Math.abs(y.va - y.vb) || (x.a + x.b).localeCompare(y.a + y.b))
+    .slice(0, limite || 3);
+}
+// o que mudou no último dia de jogo: quem estava atrás passou à frente ('virou') ou o placar igualou ('empatou')
+function viradasDeRivais(rounds, min){
+  const ultima = s27Datas(rounds).pop();
+  if(!ultima) return [];
+  const antes = placaresDeRivais((rounds || []).filter(r=> r.data !== ultima)), agora = placaresDeRivais(rounds);
+  const out = [];
+  Object.keys(agora).forEach(k=>{
+    const n = agora[k], o = antes[k];
+    if(!o || n.contra < (min || 5) || (n.va === o.va && n.vb === o.vb)) return;
+    const sinal = Math.sign(n.va - n.vb);
+    if(sinal === Math.sign(o.va - o.vb)) return;
+    out.push({ a: n.a, b: n.b, va: n.va, vb: n.vb, contra: n.contra, data: ultima, tipo: sinal === 0 ? 'empatou' : 'virou' });
+  });
+  return out.sort((x, y)=> (y.va + y.vb) - (x.va + x.vb) || (x.a + x.b).localeCompare(y.a + y.b));
+}
+
+// 🤝 a dupla que mais levou título jogando junta no mês ('aaaa-mm'); precisa de 2 títulos juntos pra valer
+function duplaDoMomento(rounds, mes){
+  const por = {};
+  (rounds || []).forEach(r=>{
+    if(!String(r.data || '').startsWith(mes)) return;
+    (r.times || []).forEach((t, i)=>{
+      const ids = (t.playerIds || []).filter(s27Jogador).sort(), c = s27Campeao(r, i);
+      for(let x = 0; x < ids.length; x++) for(let y = x + 1; y < ids.length; y++){
+        const p = por[ids[x] + '|' + ids[y]] = por[ids[x] + '|' + ids[y]] || { a: ids[x], b: ids[y], jogos: 0, titulos: 0 };
+        p.jogos++; if(c) p.titulos++;
+      }
+    });
+  });
+  return Object.values(por).filter(p=> p.titulos >= 2)
+    .sort((x, y)=> y.titulos - x.titulos || (y.titulos / y.jogos) - (x.titulos / x.jogos) || y.jogos - x.jogos || (x.a + x.b).localeCompare(y.a + y.b))[0] || null;
+}
+
+// 🏅 recordes do grupo, contados por DIA de jogo: presença seguida, títulos seguidos, títulos no mesmo mês e quadra mais cheia
+function recordesDoGrupo(rounds){
+  const rec = { presenca: { valor: 0, ids: [], data: '' }, titulosSeguidos: { valor: 0, ids: [], data: '' },
+    titulosNoMes: { valor: 0, ids: [], data: '', mes: '' }, maisGente: { valor: 0, ids: [], data: '' } };
+  const seqP = {}, seqT = {}, noMes = {};
+  const marcar = (r, valor, id, extra)=>{
+    if(valor > r.valor){ r.valor = valor; r.ids = [id]; Object.assign(r, extra); }
+    else if(valor === r.valor && !r.ids.includes(id)) r.ids.push(id);
+  };
+  s27Datas(rounds).forEach(data=>{
+    const jogou = new Set(), campeao = new Set(), gente = new Set();
+    rounds.forEach(r=>{
+      if(r.data !== data) return;
+      (r.times || []).forEach((t, i)=> (t.playerIds || []).forEach(id=>{
+        if(!id) return;
+        gente.add(id);
+        if(!s27Jogador(id)) return;
+        jogou.add(id); if(s27Campeao(r, i)) campeao.add(id);
+      }));
+    });
+    if(gente.size > rec.maisGente.valor) rec.maisGente = { valor: gente.size, ids: [], data };
+    Object.keys(seqP).forEach(id=>{ if(!jogou.has(id)) seqP[id] = 0; });
+    Object.keys(seqT).forEach(id=>{ if(!campeao.has(id)) seqT[id] = 0; });
+    jogou.forEach(id=>{ seqP[id] = (seqP[id] || 0) + 1; marcar(rec.presenca, seqP[id], id, { data }); });
+    campeao.forEach(id=>{
+      seqT[id] = (seqT[id] || 0) + 1; marcar(rec.titulosSeguidos, seqT[id], id, { data });
+      const k = data.slice(0, 7) + '|' + id;
+      noMes[k] = (noMes[k] || 0) + 1; marcar(rec.titulosNoMes, noMes[k], id, { data, mes: data.slice(0, 7) });
+    });
+  });
+  return rec;
+}
+// recordes que caíram no último dia de jogo (só depois de 6 dias de história, pra o começo do grupo não virar "recorde")
+function recordesQuebrados(rounds){
+  const datas = s27Datas(rounds);
+  if(datas.length < 6) return [];
+  const ultima = datas[datas.length - 1];
+  const antes = recordesDoGrupo(rounds.filter(r=> r.data !== ultima)), agora = recordesDoGrupo(rounds);
+  return ['presenca', 'titulosSeguidos', 'titulosNoMes', 'maisGente'].filter(k=> antes[k].valor > 0 && agora[k].valor > antes[k].valor)
+    .map(k=> ({ id: 'recorde:' + ultima + ':' + k, tipo: 'recorde', data: ultima, chave: k, valor: agora[k].valor, ids: agora[k].ids.slice() }));
+}
+// posts de recorde quebrado e de virada de rivalidade dos últimos dias de jogo (cada dia é comparado com o anterior)
+function postsSociais2027(rounds, quantosDias){
+  const out = [];
+  s27Datas(rounds).slice(-(quantosDias || 3)).forEach(d=>{
+    const ate = rounds.filter(r=> r.data && r.data <= d);
+    recordesQuebrados(ate).forEach(p=> out.push(p));
+    viradasDeRivais(ate, 5).slice(0, 2).forEach(v=>{
+      const naFrente = v.vb > v.va ? [v.b, v.a] : [v.a, v.b];
+      out.push({ id: 'rival:' + d + ':' + v.a + '|' + v.b, tipo: 'rival', data: d, ids: naFrente, virada: v.tipo,
+        placar: [Math.max(v.va, v.vb), Math.min(v.va, v.vb)] });
+    });
+  });
+  return out;
+}
+// junta os posts do mural com os sociais, do mais novo pro mais antigo (mesma ordem de tipos dentro do dia)
+function juntarPostsDoMural(a, b, limite){
+  const ordem = { aniversario: 0, enquete: 1, foto: 2, craque: 3, campeao: 4, recorde: 5, rival: 6, titulos: 7, jogos: 8, estreia: 9 };
+  return (a || []).concat(b || []).sort((x, y)=> y.data.localeCompare(x.data) || (ordem[x.tipo] || 0) - (ordem[y.tipo] || 0) || (y.peso || 0) - (x.peso || 0) || x.id.localeCompare(y.id))
+    .slice(0, limite || 12);
+}
+
+// 🎯 "tá por um": quem está a 1 jogo de uma marca de presença, a 1 título de uma marca, ou a 1 título de quem está logo acima no ranking do ano
+function faltaUm(rounds, ano, marcosJogos, marcosTitulos){
+  const dias = {}, tit = {}, titAno = {};
+  s27Datas(rounds).forEach(data=>{
+    const jogou = new Set(), campeao = new Set();
+    rounds.forEach(r=>{
+      if(r.data !== data) return;
+      (r.times || []).forEach((t, i)=> (t.playerIds || []).forEach(id=>{
+        if(!s27Jogador(id)) return;
+        jogou.add(id);
+        if(s27Campeao(r, i)){ campeao.add(id); if(data.startsWith(ano + '-')) titAno[id] = (titAno[id] || 0) + 1; }
+      }));
+    });
+    jogou.forEach(id=>{ dias[id] = (dias[id] || 0) + 1; });
+    campeao.forEach(id=>{ tit[id] = (tit[id] || 0) + 1; });
+  });
+  const ordem = ordemDoRanking2027((rounds || []).filter(r=> String(r.data || '').startsWith(ano + '-')));
+  const out = {};
+  Object.keys(dias).forEach(id=>{
+    if((marcosTitulos || []).includes((tit[id] || 0) + 1)) out[id] = { tipo: 'titulos', total: tit[id] + 1 };
+    else if((marcosJogos || []).includes(dias[id] + 1)) out[id] = { tipo: 'jogos', total: dias[id] + 1 };
+    else {
+      const i = ordem.indexOf(id);
+      if(i > 0 && (titAno[ordem[i - 1]] || 0) - (titAno[id] || 0) === 1) out[id] = { tipo: 'ranking', alvo: ordem[i - 1] };
+    }
+  });
+  return out;
+}
+
+// 🏆 temporada = trimestre. Pontos: 1 por dia de jogo + 3 por dia em que foi campeão. O nível zera a cada temporada.
+var S27_NIVEIS = [{ id: 'ouro', nome: 'Ouro', min: 18 }, { id: 'prata', nome: 'Prata', min: 10 }, { id: 'bronze', nome: 'Bronze', min: 4 }];
+function temporadaDe(dataIso){
+  const ano = Number(String(dataIso).slice(0, 4)), tri = Math.ceil(Number(String(dataIso).slice(5, 7)) / 3);
+  const dois = (n)=> String(n).padStart(2, '0'), m = (tri - 1) * 3 + 1;
+  return { ano, tri, inicio: ano + '-' + dois(m) + '-01', fim: ano + '-' + dois(m + 2) + '-31', rotulo: ['jan–mar', 'abr–jun', 'jul–set', 'out–dez'][tri - 1] };
+}
+function pontosDaTemporada(rounds, hojeIso){
+  const t = temporadaDe(hojeIso), out = {};
+  s27Datas(rounds).forEach(data=>{
+    if(data < t.inicio || data > t.fim) return;
+    const jogou = new Set(), campeao = new Set();
+    rounds.forEach(r=>{
+      if(r.data !== data) return;
+      (r.times || []).forEach((tm, i)=> (tm.playerIds || []).forEach(id=>{
+        if(!s27Jogador(id)) return;
+        jogou.add(id); if(s27Campeao(r, i)) campeao.add(id);
+      }));
+    });
+    jogou.forEach(id=>{ const o = out[id] = out[id] || { dias: 0, titulos: 0, pontos: 0 }; o.dias++; if(campeao.has(id)) o.titulos++; o.pontos = o.dias + 3 * o.titulos; });
+  });
+  return out;
+}
+function nivelDaTemporada(pontos){
+  const n = S27_NIVEIS.find(x=> pontos >= x.min) || null;
+  const acima = S27_NIVEIS.slice().reverse().find(x=> x.min > pontos) || null;
+  return { nivel: n ? n.id : '', nome: n ? n.nome : '', proximo: acima ? acima.nome : '', faltam: acima ? acima.min - pontos : 0 };
+}
+
+// 🔄 verso do cartão: o melhor mês (mais títulos; no empate, mais jogos; depois o mais recente) e o primeiro jogo no grupo
+function melhorMesDe(rounds, id){
+  const por = {};
+  (rounds || []).forEach(r=> (r.times || []).forEach((t, i)=>{
+    if(!(t.playerIds || []).includes(id) || !r.data) return;
+    const m = por[r.data.slice(0, 7)] = por[r.data.slice(0, 7)] || { mes: r.data.slice(0, 7), jogos: 0, titulos: 0 };
+    m.jogos++; if(s27Campeao(r, i)) m.titulos++;
+  }));
+  return Object.values(por).filter(m=> m.titulos > 0).sort((x, y)=> y.titulos - x.titulos || y.jogos - x.jogos || y.mes.localeCompare(x.mes))[0] || null;
+}
+function primeiroJogoDe(rounds, id){
+  return (rounds || []).filter(r=> r.data && (r.times || []).some(t=> (t.playerIds || []).includes(id))).map(r=> r.data).sort()[0] || '';
+}
+
+// 🤝 retrospecto de um time recém-sorteado: quantas rodadas 3 ou mais deles (ou a dupla, num time de 2) já jogaram no
+// mesmo time, quantos títulos saíram disso, e a dupla mais entrosada do time
+function entrosamentoDoTime(ids, rounds){
+  const meus = [...new Set((ids || []).filter(s27Jogador))], pares = {}, minimo = Math.max(2, Math.min(3, meus.length));
+  let juntos = 0, titulos = 0;
+  (rounds || []).forEach(r=> (r.times || []).forEach((t, i)=>{
+    const aqui = meus.filter(id=> (t.playerIds || []).includes(id)).sort();
+    if(aqui.length < 2) return;
+    const c = s27Campeao(r, i);
+    if(aqui.length >= minimo){ juntos++; if(c) titulos++; }
+    for(let x = 0; x < aqui.length; x++) for(let y = x + 1; y < aqui.length; y++){
+      const p = pares[aqui[x] + '|' + aqui[y]] = pares[aqui[x] + '|' + aqui[y]] || { a: aqui[x], b: aqui[y], jogos: 0, titulos: 0 };
+      p.jogos++; if(c) p.titulos++;
+    }
+  }));
+  const dupla = Object.values(pares).sort((x, y)=> y.jogos - x.jogos || y.titulos - x.titulos || (x.a + x.b).localeCompare(y.a + y.b))[0] || null;
+  return { juntos, titulos, minimo, dupla };
+}
+
+// 🖼️ o que entra no resumo da semana em imagem: o último dia de jogo, campeões, Craque, quem subiu no ranking e estreias
+function dadosDoResumoDaSemana(rounds, votacoes){
+  const datas = s27Datas(rounds), data = datas[datas.length - 1];
+  if(!data) return null;
+  const campeoes = [], naQuadra = new Set(), antes = new Set();
+  (rounds || []).forEach(r=> (r.times || []).forEach((t, i)=> (t.playerIds || []).forEach(id=>{
+    if(!id) return;
+    if(r.data < data){ antes.add(id); return; }
+    if(r.data !== data) return;
+    naQuadra.add(id);
+    if(s27Campeao(r, i) && !campeoes.includes(id)) campeoes.push(id);
+  })));
+  const v = (votacoes || []).find(x=> x && x.data === data && !x.aberta && x.resultado && x.resultado.craque && x.resultado.craque.ids.length);
+  const mov = movimentoNoRanking(rounds, data.slice(0, 4));
+  return { data, campeoes, craque: v ? v.resultado.craque.ids.slice() : [], jogaram: naQuadra.size,
+    subiram: Object.keys(mov).filter(id=> mov[id] > 0).sort((a, b)=> mov[b] - mov[a] || a.localeCompare(b)).slice(0, 3).map(id=> ({ id, n: mov[id] })),
+    estreias: datas.length > 1 ? [...naQuadra].filter(id=> s27Jogador(id) && !antes.has(id)).sort() : [] };
+}
+// </social-2027-puro>
+
 // <card-dados>
 /* Camada fina entre o app (DATA) e o cartão puro. contextoCards() é chamado UMA vez por render
    (e não uma vez por jogador): computeRanking e computeBadges percorrem todas as rodadas. */
@@ -8575,6 +8885,8 @@ function contextoCards(){
     const oficiais = roundsOficiais();
     ctx.movimento = movimentoNoRanking(oficiais, new Date().getFullYear().toString());
     ctx.ultimos = ultimosJogosDeTodos(oficiais, 5);
+    ctx.falta = faltaUm(oficiais, new Date().getFullYear().toString(), MURAL_MARCOS_JOGOS, MURAL_MARCOS_TITULOS);
+    ctx.pontos = pontosDaTemporada(oficiais, hojeLocalIso());
   }
   return ctx;
 }
@@ -8590,7 +8902,8 @@ function montarDadosCard(p, ctx, extras){
     estrelas: (ctx.mostrarEstrelas && nota > 0) ? nota : null, // null = oculta pelo admin ou sem nota
     estrelasHtml: (ctx.mostrarEstrelas && nota > 0) ? starsDisplay(p.estrelas) : '',
     ausenciaHtml: '', tagsExtraHtml: '', acoesHtml: '',
-    extra2027: ctx.ultimos ? { movimento: (ctx.movimento || {})[p.id] || 0, ultimos: ctx.ultimos[p.id] || ctx.ultimos.__vazio } : null
+    extra2027: ctx.ultimos ? { movimento: (ctx.movimento || {})[p.id] || 0, ultimos: ctx.ultimos[p.id] || ctx.ultimos.__vazio,
+      nivel: nivelDaTemporada(((ctx.pontos || {})[p.id] || { pontos: 0 }).pontos).nivel, falta: s27FaltaTexto((ctx.falta || {})[p.id]) } : null
   }, extras || {});
 }
 /* Versão BARATA de montarDadosCard, pro cartão reduzido (Check-in, Sorteio, Histórico, Nova Rodada):
@@ -9528,6 +9841,7 @@ function openPlayerProfile(id){
         }),
         { variante: 'perfil', tituloId: 'profile-fotos-clicavel' }
       )}
+      ${s27PerfilHtml(id)}
       <div class="profile-stats-grid" style="grid-template-columns:1fr;">
         <div class="profile-stat"><div class="profile-stat-num">${stats.vitoriasPartidas}</div><div class="profile-stat-cap"><span class="label-destacado chart-tooltip-trigger" title="Pontos acumulados pela soma de todas as partidas vencidas em cada rodada — mesmo que o time não tenha sido o campeão daquela rodada.">Vitórias</span></div></div>
       </div>
@@ -14587,6 +14901,7 @@ function renderDraftResult(opcoes){
           { variante: 'reduzido', classesExtra: 'draft-chip', atributos: `draggable="true" data-player-id="${p.id}" data-from-team="${ti}"` }
         )).join('')}
       </div>
+      ${s27EntrosamentoHtml(team)}
     </div>`;
   }).join('');
   wireDragAndDrop();
@@ -14797,6 +15112,11 @@ function muralHaQuanto(dataIso, hojeIso){
 
 var MURAL_REACOES = ['🔥', '😂', '👏', '🏐'];
 var MURAL_MOSTRAR = 4; // quantos posts aparecem antes do "Ver mais"
+/* v22.7: o mural compartilhado vem do servidor (bloco "mural" do GET: contagem das reações, fotos, enquetes, palpites).
+   MURAL null = este grupo ainda não tem as tabelas: as reações voltam a ficar só no aparelho, como na primeira prévia.
+   MEU_MURAL = o que é só da conta logada (ação meuMural): quais reações são minhas, meu voto em cada enquete, meus palpites. */
+var MURAL = null;
+var MEU_MURAL = { reacoes: {}, votos: {}, palpites: {} };
 function muralMinhasReacoes(){
   try{ return JSON.parse(localStorage.getItem('volei-mural-previa') || '{}') || {}; }catch(e){ return {}; }
 }
@@ -14804,6 +15124,48 @@ function muralNomes(ids){
   const nomes = ids.map(id=> escapeHtml(nomeNoCartao(getPlayer(id))));
   if(nomes.length <= 1) return '<strong>' + (nomes[0] || '?') + '</strong>';
   return '<strong>' + nomes.slice(0, -1).join(', ') + '</strong> e <strong>' + nomes[nomes.length - 1] + '</strong>';
+}
+// pode participar do mural compartilhado: conta logada e vinculada a um jogador (a mesma regra da votação do Craque)
+function muralPossoParticipar(){ return !!(AUTH.logado && AUTH.jogadorId); }
+// ação do mural sem a tela de "Salvando..." (reação, voto, palpite): devolve o JSON do servidor ou { error }
+async function muralEnviar(action, payload){
+  try{
+    const cred = await credencialLogada();
+    if(!cred) return { error: 'Seu login expirou. Entre de novo.' };
+    const res = await fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action, sessao: cred.sessao || '', idToken: cred.idToken || '' }, payload)) });
+    return (await res.json()) || { error: 'Sem resposta do servidor.' };
+  }catch(e){ return { error: 'Sem conexão. Tente de novo.' }; }
+}
+async function carregarMeuMural(){
+  MEU_MURAL = { reacoes: {}, votos: {}, palpites: {} };
+  if(!PREVIA_PRAIA || !sheetReady || !MURAL || !muralPossoParticipar()){ renderMural(); return; }
+  const json = await muralEnviar('meuMural', {});
+  if(json && json.meuMural) MEU_MURAL = Object.assign({ reacoes: {}, votos: {}, palpites: {} }, json.meuMural);
+  renderMural();
+}
+// busca de novo só o bloco do mural (depois de postar foto, criar enquete ou apagar um post)
+async function recarregarMural(){
+  try{
+    const json = await (await fetch(URL_API)).json();
+    if(json && !json.error) MURAL = (json.mural && typeof json.mural === 'object') ? json.mural : null;
+  }catch(e){ /* sem internet: fica o que já estava na tela */ }
+  renderMural();
+}
+// reações de um post: no mural compartilhado a contagem vem do servidor; sem ele, só a marca deste aparelho
+function muralReacoesDe(postId, locais){
+  if(!MURAL){ const meu = locais[postId] || {}; return MURAL_REACOES.map(e=> ({ e, n: meu[e] ? 1 : 0, minha: !!meu[e] })); }
+  const cont = (MURAL.reacoes || {})[postId] || {}, minhas = (MEU_MURAL.reacoes || {})[postId] || [];
+  return MURAL_REACOES.map(e=> ({ e, n: cont[e] || 0, minha: minhas.includes(e) }));
+}
+function muralTotalDeReacoes(postId){
+  const cont = (MURAL && (MURAL.reacoes || {})[postId]) || {};
+  return Object.values(cont).reduce((s, n)=> s + n, 0);
+}
+// posts gravados no servidor (📷 foto e 📊 enquete) no formato dos posts do mural; entre as fotos do dia, a mais reagida sobe
+function muralPostsDoServidor(){
+  return ((MURAL && MURAL.posts) || []).filter(p=> p && (p.tipo === 'foto' || p.tipo === 'enquete') && /^\d{4}-\d{2}-\d{2}$/.test(p.data || ''))
+    .map(p=> Object.assign({}, p, { ids: p.autorId && getPlayer(p.autorId) ? [p.autorId] : [], peso: muralTotalDeReacoes(p.id) }));
 }
 function muralPostHtml(p, minhas, hoje){
   const MODELOS = {
@@ -14814,51 +15176,561 @@ function muralPostHtml(p, minhas, hoje){
     titulos:     { icone: '👑', rotulo: 'Marca de títulos', cor: 'var(--ball-yellow)', texto: ()=> muralNomes(p.ids) + ' chegou a <strong>' + p.total + ' títulos</strong>.' },
     jogos:       { icone: '🏐', rotulo: 'Marca de presença', cor: 'var(--neon-purple)', texto: ()=> muralNomes(p.ids) + ' completou <strong>' + p.total + ' dias de vôlei</strong>.' },
     estreia:     { icone: '👋', rotulo: 'Estreia', cor: 'var(--neon-purple)', texto: ()=> muralNomes(p.ids) + ' jogou pela primeira vez. Bem-vindo(a) à quadra!' },
+    recorde:     { icone: '🏅', rotulo: 'Recorde do grupo', cor: 'var(--ball-yellow)', texto: ()=> ({
+                     presenca: ()=> muralNomes(p.ids) + ' bateu o recorde de presença: <strong>' + p.valor + ' dias de vôlei seguidos</strong>.',
+                     titulosSeguidos: ()=> muralNomes(p.ids) + ' bateu o recorde de <strong>' + p.valor + ' títulos seguidos</strong>.',
+                     titulosNoMes: ()=> muralNomes(p.ids) + ' bateu o recorde de títulos no mesmo mês: <strong>' + p.valor + '</strong>.',
+                     maisGente: ()=> 'Recorde de quadra cheia: <strong>' + p.valor + ' pessoas</strong> no mesmo dia.' })[p.chave]() },
+    rival:       { icone: '⚔️', rotulo: 'Rivalidade', cor: '#ff6b5e', texto: ()=> p.virada === 'empatou'
+                     ? muralNomes(p.ids) + ' empataram o confronto: <strong>' + p.placar[0] + ' × ' + p.placar[1] + '</strong>.'
+                     : '<strong>' + s27Nome(p.ids[0]) + '</strong> virou o confronto com <strong>' + s27Nome(p.ids[1]) + '</strong>: <strong>' + p.placar[0] + ' × ' + p.placar[1] + '</strong>.' },
     aniversario: { icone: '🎂', rotulo: 'Aniversário', cor: 'var(--accent)', texto: ()=> 'Hoje é dia de ' + muralNomes(p.ids) + '. Manda um parabéns! 🎉' },
+    foto:        { icone: '📷', rotulo: 'Foto do dia', cor: 'var(--accent)', texto: ()=> (p.ids.length ? muralNomes(p.ids) : '<strong>Alguém</strong>') + (p.texto ? ': ' + escapeHtml(p.texto) : ' postou uma foto.') },
+    enquete:     { icone: '📊', rotulo: 'Enquete', cor: 'var(--neon-purple)', texto: ()=> escapeHtml(p.texto) },
   };
   const m = MODELOS[p.tipo];
-  const fotos = p.ids.slice(0, 6).map(id=> avatarHtml(getPlayer(id), 'sm')).join('') + (p.ids.length > 6 ? '<span class="mural-mais">+' + (p.ids.length - 6) + '</span>' : '');
-  const meu = minhas[p.id] || {};
+  if(!m) return '';
+  const fotos = p.tipo === 'enquete' ? '' : p.ids.slice(0, 6).map(id=> avatarHtml(getPlayer(id), 'sm')).join('') + (p.ids.length > 6 ? '<span class="mural-mais">+' + (p.ids.length - 6) + '</span>' : '');
+  // 📷 a imagem só entra se o endereço for https limpo (mesma regra do logo: nada de aspas ou espaço vindos do banco)
+  const imagem = (p.tipo === 'foto' && logoValido(p.fotoUrl)) ? `<img class="mural-foto" src="${escapeHtml(p.fotoUrl)}" alt="Foto postada no mural" loading="lazy">` : '';
+  let enquete = '';
+  if(p.tipo === 'enquete'){
+    const meuVoto = (MEU_MURAL.votos || {})[p.id], total = p.total || 0;
+    enquete = `<div class="mural-enquete">${(p.opcoes || []).map((o, i)=>{
+      const n = (p.votos || [])[i] || 0, pct = total ? Math.round(n / total * 100) : 0;
+      return `<button type="button" class="mural-opcao${meuVoto === i ? ' minha' : ''}" data-mural-enquete="${escapeHtml(p.id)}" data-opcao="${i}" aria-pressed="${meuVoto === i ? 'true' : 'false'}">
+        <i style="width:${pct}%"></i><span>${escapeHtml(o)}</span><b>${n}${total ? ' · ' + pct + '%' : ''}</b></button>`;
+    }).join('')}<div class="mural-enquete-total">${total} ${total === 1 ? 'resposta' : 'respostas'}${meuVoto != null && meuVoto >= 0 ? ' · toque na sua opção de novo pra tirar' : ''}</div></div>`;
+  }
+  const meuPost = (p.tipo === 'foto' || p.tipo === 'enquete') && ((p.autorId && p.autorId === AUTH.jogadorId) || (AUTH.logado && (AUTH.perfil === 'organizador' || AUTH.perfil === 'admin')));
+  const apagar = meuPost ? `<button type="button" class="mural-apagar" data-mural-apagar="${escapeHtml(p.id)}" aria-label="Apagar este post" title="Apagar este post">🗑️</button>` : '';
   return `<article class="mural-post" style="--cor:${m.cor}">
     <div class="mural-post-cab">
       <div class="mural-post-icone" aria-hidden="true">${m.icone}</div>
       <div class="mural-post-quem"><div class="mural-post-rotulo">${m.rotulo}</div>
         <div class="mural-post-quando">${muralHaQuanto(p.data, hoje)} · ${formatDate(p.data).slice(0, 5)}</div></div>
+      ${apagar}
     </div>
     <p class="mural-post-texto">${m.texto()}</p>
-    <div class="mural-fotos">${fotos}</div>
-    <div class="mural-reacoes">${MURAL_REACOES.map(e=> `<button type="button" class="mural-reacao${meu[e] ? ' minha' : ''}" data-mural-post="${escapeHtml(p.id)}" data-mural-reacao="${e}" aria-pressed="${meu[e] ? 'true' : 'false'}"><span>${e}</span>${meu[e] ? '<span>1</span>' : ''}</button>`).join('')}</div>
+    ${imagem}${enquete}
+    ${fotos ? `<div class="mural-fotos">${fotos}</div>` : ''}
+    <div class="mural-reacoes">${muralReacoesDe(p.id, minhas).map(r=> `<button type="button" class="mural-reacao${r.minha ? ' minha' : ''}" data-mural-post="${escapeHtml(p.id)}" data-mural-reacao="${r.e}" aria-pressed="${r.minha ? 'true' : 'false'}"><span>${r.e}</span>${r.n ? '<span>' + r.n + '</span>' : ''}</button>`).join('')}</div>
   </article>`;
+}
+// 🔮 palpite: rodadas de hoje em diante que já têm os times e ainda não têm campeão
+function muralRodadasPraPalpite(hoje){
+  if(!MURAL) return [];
+  return DATA.rounds.filter(r=> r && r.data >= hoje && (r.times || []).filter(t=> (t.playerIds || []).some(Boolean)).length >= 2 && (r.rascunho || !(r.vencedores || []).length));
+}
+function muralPalpiteHtml(r){
+  const info = (MURAL.palpites || {})[r.id] || { total: 0 }, meu = (MEU_MURAL.palpites || {})[r.id];
+  return `<div class="mural-post mural-palpite" style="--cor:var(--neon-purple)">
+    <div class="mural-post-cab"><div class="mural-post-icone" aria-hidden="true">🔮</div>
+      <div class="mural-post-quem"><div class="mural-post-rotulo">Palpite: quem leva?</div>
+        <div class="mural-post-quando">${diaDaSemanaCurto(r.data)} · ${formatDate(r.data).slice(0, 5)}${r.horario ? ' · ' + escapeHtml(r.horario) : ''} · ${info.total || 0} ${info.total === 1 ? 'palpite' : 'palpites'}</div></div></div>
+    <div class="mural-enquete">${r.times.map((t, i)=> (t.playerIds || []).some(Boolean) ? `<button type="button" class="mural-opcao${meu === i ? ' minha' : ''}" data-mural-palpite="${escapeHtml(r.id)}" data-time="${i}" aria-pressed="${meu === i ? 'true' : 'false'}">
+        <span><strong>${escapeHtml(t.nome || 'Time ' + (i + 1))}</strong> ${t.playerIds.filter(Boolean).map(id=> escapeHtml(nomeNoCartao(getPlayer(id)))).join(', ')}</span>${meu === i ? '<b>meu palpite</b>' : ''}</button>` : '').join('')}
+      <div class="mural-enquete-total">É só brincadeira: palpite não dá ponto no ranking. O resultado aparece quando o campeão for lançado.</div></div>
+  </div>`;
 }
 function renderMural(){
   const el = document.getElementById('mural-card');
   if(!el) return;
-  if(!PREVIA_PRAIA){ el.style.display = 'none'; return; }
+  if(!PREVIA_PRAIA){ el.style.display = 'none'; renderSocial27(); return; }
   const hoje = hojeLocalIso();
-  const posts = postsDoMural(roundsOficiais(), VOTACOES, aniversariantesDoDia(DATA.players, hoje), hoje, 12);
+  const oficiais = roundsOficiais();
+  const posts = juntarPostsDoMural(postsDoMural(oficiais, VOTACOES, aniversariantesDoDia(DATA.players, hoje), hoje, 12), postsSociais2027(oficiais, 3).concat(muralPostsDoServidor()), 30);
   const minhas = muralMinhasReacoes();
   const eu = (typeof AUTH !== 'undefined' && AUTH && AUTH.jogadorId) ? getPlayer(AUTH.jogadorId) : null;
+  const palpites = muralRodadasPraPalpite(hoje).map(muralPalpiteHtml).join('');
   el.innerHTML = `<div class="mural-topo"><h2 class="mural-titulo">📣 Mural da galera</h2><span class="mural-previa">PRÉVIA</span></div>
-    <button type="button" class="mural-postar" data-mural-postar>${avatarHtml(eu, 'sm')}<span>Postar uma foto do jogo...</span><span aria-hidden="true">📷</span></button>
+    <div class="mural-postar-linha">
+      <button type="button" class="mural-postar" data-mural-postar>${avatarHtml(eu, 'sm')}<span>Postar uma foto do jogo...</span><span aria-hidden="true">📷</span></button>
+      ${MURAL && temPermissao('criarEnquete') ? '<button type="button" class="mural-enquete-btn" data-mural-nova-enquete title="Nova enquete" aria-label="Nova enquete">📊</button>' : ''}
+    </div>
+    ${palpites}
     ${posts.length ? posts.slice(0, MURAL_MOSTRAR).map(p=> muralPostHtml(p, minhas, hoje)).join('') : '<div class="mural-vazio">Assim que sair o primeiro resultado, ele aparece aqui.</div>'}
     ${posts.length > MURAL_MOSTRAR ? '<button type="button" class="mural-ver-mais" data-mural-mais>Ver mais novidades</button>' : ''}`;
   el.style.display = '';
+  renderSocial27();
 }
-document.addEventListener('click', (e)=>{
+// o que falta pra participar, em palavras (ou '' se pode)
+function muralMotivoDeNaoPoder(){
+  if(!AUTH.logado) return 'Entre com sua conta Google pra participar do mural.';
+  if(!AUTH.jogadorId) return 'Vincule sua conta a um jogador (em Meu Perfil) pra participar do mural.';
+  return '';
+}
+// 📷 reduz a foto até caber no limite do servidor (300 KB): tenta do maior pro menor
+async function muralFotoReduzida(file){
+  for(const [lado, q] of [[1280, 0.8], [1080, 0.72], [900, 0.65], [720, 0.6], [600, 0.5]]){
+    const b64 = await resizeImageToBase64(file, lado, q);
+    if(b64 && b64.length * 0.75 <= 290 * 1024) return b64;
+  }
+  return '';
+}
+function muralEscolherFoto(){
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.addEventListener('change', async ()=>{
+    const file = input.files && input.files[0];
+    if(!file) return;
+    let b64 = '';
+    try{ b64 = await muralFotoReduzida(file); }catch(e){ /* cai no aviso abaixo */ }
+    if(!b64){ mostrarToast('Não consegui preparar essa foto. Tente outra.', 'erro'); return; }
+    const legenda = prompt('Legenda da foto (opcional, até 140 letras):', '');
+    if(legenda === null) return; // cancelou
+    const cred = await credencialLogada();
+    if(!cred){ mostrarToast('Seu login expirou. Entre de novo pra postar.', 'erro'); return; }
+    if(!(await postAction('postarFoto', { base64: b64, legenda: legenda.slice(0, 140) }, cred))) return;
+    mostrarToast('Foto postada! 📷', 'sucesso');
+    recarregarMural();
+  });
+  input.click();
+}
+function muralAbrirNovaEnquete(){
+  const overlay = document.createElement('div');
+  overlay.className = 'profile-overlay';
+  overlay.innerHTML = `
+    <div class="profile-card">
+      <button class="profile-close" data-acao="fechar" aria-label="Fechar">✕</button>
+      <p class="profile-name" style="margin-bottom:10px;">📊 Nova enquete</p>
+      <div class="field-group"><label for="enquete-pergunta">Pergunta</label><input type="text" id="enquete-pergunta" maxlength="140" placeholder="Ex.: Churrasco dia 10?" style="width:100%;"></div>
+      ${[1, 2, 3, 4].map(i=> `<div class="field-group"><label for="enquete-op-${i}">Opção ${i}${i > 2 ? ' (opcional)' : ''}</label><input type="text" id="enquete-op-${i}" maxlength="40" style="width:100%;"></div>`).join('')}
+      <div class="acoes-linha"><button class="btn" data-acao="salvar">Publicar no mural</button><button class="btn secondary" data-acao="fechar">Cancelar</button></div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', async (e)=>{
+    if(e.target === overlay || e.target.closest('[data-acao="fechar"]')){ overlay.remove(); return; }
+    if(!e.target.closest('[data-acao="salvar"]')) return;
+    const pergunta = overlay.querySelector('#enquete-pergunta').value.trim();
+    const opcoes = [1, 2, 3, 4].map(i=> overlay.querySelector('#enquete-op-' + i).value.trim()).filter(Boolean);
+    if(!pergunta){ mostrarToast('Escreva a pergunta.', 'erro'); return; }
+    if(opcoes.length < 2){ mostrarToast('Coloque pelo menos 2 opções.', 'erro'); return; }
+    const cred = await requireAuth('criarEnquete');
+    if(!cred) return;
+    if(!(await postAction('criarEnquete', { enquete: { pergunta, opcoes } }, cred))) return;
+    overlay.remove();
+    mostrarToast('Enquete publicada! 📊', 'sucesso');
+    recarregarMural();
+  });
+}
+document.addEventListener('click', async (e)=>{
   const b = e.target.closest('[data-mural-reacao]');
   if(b){
-    const minhas = muralMinhasReacoes(), id = b.dataset.muralPost, em = b.dataset.muralReacao;
-    minhas[id] = minhas[id] || {};
-    if(minhas[id][em]) delete minhas[id][em]; else minhas[id][em] = true;
-    try{ localStorage.setItem('volei-mural-previa', JSON.stringify(minhas)); }catch(err){}
-    const ligou = !!minhas[id][em];
-    b.classList.toggle('minha', ligou); b.setAttribute('aria-pressed', ligou ? 'true' : 'false');
-    b.innerHTML = '<span>' + em + '</span>' + (ligou ? '<span>1</span>' : '');
-    if(ligou){ b.classList.add('pulo'); setTimeout(()=> b.classList.remove('pulo'), 400); }
+    const id = b.dataset.muralPost, em = b.dataset.muralReacao;
+    if(!MURAL){ // sem o mural compartilhado: a reação fica só neste aparelho
+      const minhas = muralMinhasReacoes();
+      minhas[id] = minhas[id] || {};
+      if(minhas[id][em]) delete minhas[id][em]; else minhas[id][em] = true;
+      try{ localStorage.setItem('volei-mural-previa', JSON.stringify(minhas)); }catch(err){}
+      const ligou = !!minhas[id][em];
+      b.classList.toggle('minha', ligou); b.setAttribute('aria-pressed', ligou ? 'true' : 'false');
+      b.innerHTML = '<span>' + em + '</span>' + (ligou ? '<span>1</span>' : '');
+      if(ligou){ b.classList.add('pulo'); setTimeout(()=> b.classList.remove('pulo'), 400); }
+      return;
+    }
+    const motivo = muralMotivoDeNaoPoder();
+    if(motivo){ mostrarToast(motivo, 'info'); return; }
+    if(b.disabled) return;
+    // muda na tela na hora e confirma com o servidor; se ele recusar, desfaz
+    const trocar = ()=>{
+      const minhas = MEU_MURAL.reacoes[id] = MEU_MURAL.reacoes[id] || [], cont = MURAL.reacoes[id] = MURAL.reacoes[id] || {};
+      const tinha = minhas.includes(em);
+      if(tinha){ minhas.splice(minhas.indexOf(em), 1); cont[em] = Math.max(0, (cont[em] || 0) - 1); }
+      else { minhas.push(em); cont[em] = (cont[em] || 0) + 1; }
+      b.classList.toggle('minha', !tinha); b.setAttribute('aria-pressed', !tinha ? 'true' : 'false');
+      b.innerHTML = '<span>' + em + '</span>' + (cont[em] ? '<span>' + cont[em] + '</span>' : '');
+      return !tinha;
+    };
+    MURAL.reacoes = MURAL.reacoes || {}; MEU_MURAL.reacoes = MEU_MURAL.reacoes || {};
+    if(trocar()){ b.classList.add('pulo'); setTimeout(()=> b.classList.remove('pulo'), 400); }
+    b.disabled = true;
+    const r = await muralEnviar('reagir', { postId: id, emoji: em });
+    b.disabled = false;
+    if(r.error){ trocar(); mostrarToast(r.error, 'erro'); }
     return;
   }
+  const op = e.target.closest('[data-mural-enquete]');
+  if(op){
+    const motivo = muralMotivoDeNaoPoder();
+    if(motivo){ mostrarToast(motivo, 'info'); return; }
+    const id = op.dataset.muralEnquete, i = Number(op.dataset.opcao), post = ((MURAL && MURAL.posts) || []).find(p=> p.id === id);
+    if(!post) return;
+    const antes = (MEU_MURAL.votos || {})[id], novo = antes === i ? -1 : i;
+    const r = await muralEnviar('votarEnquete', { postId: id, opcao: novo });
+    if(r.error){ mostrarToast(r.error, 'erro'); return; }
+    if(antes != null && antes >= 0 && post.votos[antes] > 0){ post.votos[antes]--; post.total--; }
+    if(novo >= 0){ post.votos[novo]++; post.total++; MEU_MURAL.votos[id] = novo; } else delete MEU_MURAL.votos[id];
+    renderMural();
+    return;
+  }
+  const pal = e.target.closest('[data-mural-palpite]');
+  if(pal){
+    const motivo = muralMotivoDeNaoPoder();
+    if(motivo){ mostrarToast(motivo, 'info'); return; }
+    const id = pal.dataset.muralPalpite, i = Number(pal.dataset.time);
+    const antes = (MEU_MURAL.palpites || {})[id], novo = antes === i ? -1 : i;
+    const r = await muralEnviar('palpitar', { roundId: id, time: novo });
+    if(r.error){ mostrarToast(r.error, 'erro'); return; }
+    const info = MURAL.palpites[id] = MURAL.palpites[id] || { aberto: true, total: 0 };
+    if(antes == null && novo >= 0) info.total++;
+    if(antes != null && novo < 0) info.total = Math.max(0, info.total - 1);
+    if(novo >= 0) MEU_MURAL.palpites[id] = novo; else delete MEU_MURAL.palpites[id];
+    renderMural();
+    if(novo >= 0) mostrarToast('Palpite anotado! 🔮', 'sucesso');
+    return;
+  }
+  const apagar = e.target.closest('[data-mural-apagar]');
+  if(apagar){
+    if(!confirm('Apagar este post do mural? Não dá pra desfazer.')) return;
+    const cred = await credencialLogada();
+    if(!cred){ mostrarToast('Seu login expirou. Entre de novo.', 'erro'); return; }
+    if(await postAction('removerPostMural', { postId: apagar.dataset.muralApagar }, cred)){ mostrarToast('Post apagado.', 'sucesso'); recarregarMural(); }
+    return;
+  }
+  const foto = e.target.closest('.mural-foto');
+  if(foto){ foto.classList.toggle('inteira'); return; }
   if(e.target.closest('[data-mural-mais]')){ MURAL_MOSTRAR += 4; renderMural(); return; }
-  if(e.target.closest('[data-mural-postar]')) mostrarToast('📷 Na prévia ainda não dá pra postar: as fotos do dia chegam na próxima fase.', 'info');
+  if(e.target.closest('[data-mural-nova-enquete]')){ muralAbrirNovaEnquete(); return; }
+  if(e.target.closest('[data-mural-postar]')){
+    if(!MURAL){ mostrarToast('📷 As fotos do dia ainda não foram ligadas neste grupo.', 'info'); return; }
+    const motivo = muralMotivoDeNaoPoder();
+    if(motivo){ mostrarToast(motivo, 'info'); return; }
+    muralEscolherFoto();
+  }
+});
+
+/* ---------- PRÉVIA 2027, parte social (v22.7): temporada com níveis, dupla do momento, rivalidades, recordes, "tá por um",
+   verso do cartão, figurinha, resumo da semana em imagem e retrospecto do time sorteado. Tudo sai dos dados que o app
+   já tem (contas no bloco <social-2027-puro>) e só aparece com a prévia ligada. ---------- */
+function s27Nome(id){ return escapeHtml(nomeNoCartao(getPlayer(id))); }
+function s27Eu(){ return (typeof AUTH !== 'undefined' && AUTH && AUTH.jogadorId) || ''; }
+function s27MesPorExtenso(mes){ return RETRO_MESES[Number(String(mes).slice(5, 7)) - 1] || ''; }
+// texto do "tá por um" no cartão (a conta devolve só o tipo; o nome de quem está acima sai daqui)
+function s27FaltaTexto(f){
+  if(!f) return '';
+  if(f.tipo === 'titulos') return 'falta 1 título pra chegar a ' + f.total;
+  if(f.tipo === 'jogos') return 'falta 1 jogo pra completar ' + f.total + ' dias de vôlei';
+  return 'a 1 título de alcançar ' + nomeNoCartao(getPlayer(f.alvo));
+}
+function renderSocial27(){
+  const el = document.getElementById('social27-card');
+  if(!el) return;
+  if(!PREVIA_PRAIA){ el.style.display = 'none'; return; }
+  const oficiais = roundsOficiais(), hoje = hojeLocalIso(), eu = s27Eu();
+  const blocos = [];
+  // 🏆 temporada
+  const temp = temporadaDe(hoje), pontos = pontosDaTemporada(oficiais, hoje);
+  const top = Object.keys(pontos).filter(id=> getPlayer(id)).sort((a, b)=> pontos[b].pontos - pontos[a].pontos || pontos[b].titulos - pontos[a].titulos || a.localeCompare(b)).slice(0, 3);
+  if(top.length){
+    const meus = pontos[eu] || { pontos: 0, dias: 0, titulos: 0 }, nv = nivelDaTemporada(meus.pontos);
+    const alvo = nv.faltam ? meus.pontos + nv.faltam : meus.pontos;
+    const meu = eu && getPlayer(eu) ? `<div class="s27-meu">
+        <span class="s27-nivel s27-nivel-${nv.nivel || 'nenhum'}">${nv.nome || 'Sem nível'}</span>
+        <span class="s27-meu-texto"><b>${meus.pontos}</b> ${meus.pontos === 1 ? 'ponto' : 'pontos'}${nv.faltam ? ` · faltam ${nv.faltam} pro ${nv.proximo}` : ' · nível máximo 👑'}</span>
+        <div class="s27-barra" role="img" aria-label="${meus.pontos} de ${alvo} pontos"><i style="width:${alvo ? Math.min(100, Math.round(meus.pontos / alvo * 100)) : 0}%"></i></div>
+      </div>` : '';
+    blocos.push(`<div class="mural-post" style="--cor:var(--ball-yellow)">
+      <div class="s27-cab"><span class="s27-icone" aria-hidden="true">🏆</span><div><div class="mural-post-rotulo">Temporada ${temp.rotulo} ${temp.ano}</div>
+        <div class="mural-post-quando">1 ponto por dia de jogo, 3 por título. A moldura do cartão zera a cada temporada.</div></div></div>
+      ${meu}
+      <div class="s27-top">${top.map((id, i)=> `<span class="s27-top-item" data-open-profile="${escapeHtml(id)}">${['🥇', '🥈', '🥉'][i]} ${avatarHtml(getPlayer(id), 'sm')} <b>${s27Nome(id)}</b> <small>${pontos[id].pontos} pts</small></span>`).join('')}</div>
+    </div>`);
+  }
+  // 🤝 dupla do momento (do mês; no começo do mês ainda vale a do mês passado)
+  const mesAtual = hoje.slice(0, 7), anterior = new Date(Number(hoje.slice(0, 4)), Number(hoje.slice(5, 7)) - 2, 1);
+  const mesPassado = anterior.getFullYear() + '-' + String(anterior.getMonth() + 1).padStart(2, '0');
+  let dupla = duplaDoMomento(oficiais, mesAtual), mesDaDupla = mesAtual;
+  if(!dupla){ dupla = duplaDoMomento(oficiais, mesPassado); mesDaDupla = mesPassado; }
+  if(dupla && getPlayer(dupla.a) && getPlayer(dupla.b)){
+    blocos.push(`<div class="mural-post" style="--cor:var(--accent)">
+      <div class="s27-cab"><span class="s27-icone" aria-hidden="true">🤝</span><div><div class="mural-post-rotulo">Dupla do momento</div>
+        <div class="mural-post-quando">quem mais levou título jogando junto em ${s27MesPorExtenso(mesDaDupla)}</div></div></div>
+      <div class="s27-dupla"><span data-open-profile="${escapeHtml(dupla.a)}">${avatarHtml(getPlayer(dupla.a), 'sm')}<b>${s27Nome(dupla.a)}</b></span><span class="s27-mais" aria-hidden="true">+</span>
+        <span data-open-profile="${escapeHtml(dupla.b)}">${avatarHtml(getPlayer(dupla.b), 'sm')}<b>${s27Nome(dupla.b)}</b></span>
+        <small>${dupla.titulos} títulos em ${dupla.jogos} ${dupla.jogos === 1 ? 'jogo' : 'jogos'} juntos</small></div>
+    </div>`);
+  }
+  // ⚔️ rivalidades
+  const rivais = rivalidades(oficiais, 5, 3).filter(r=> getPlayer(r.a) && getPlayer(r.b));
+  if(rivais.length){
+    blocos.push(`<div class="mural-post" style="--cor:#ff6b5e">
+      <div class="s27-cab"><span class="s27-icone" aria-hidden="true">⚔️</span><div><div class="mural-post-rotulo">Rivalidades</div>
+        <div class="mural-post-quando">em times diferentes, quantas vezes cada um foi campeão e o outro não</div></div></div>
+      ${rivais.map(r=> `<div class="s27-rival"><span class="s27-rival-lado" data-open-profile="${escapeHtml(r.a)}">${avatarHtml(getPlayer(r.a), 'sm')}<b>${s27Nome(r.a)}</b></span>
+        <span class="s27-placar">${r.va} × ${r.vb}</span>
+        <span class="s27-rival-lado s27-direita" data-open-profile="${escapeHtml(r.b)}"><b>${s27Nome(r.b)}</b>${avatarHtml(getPlayer(r.b), 'sm')}</span></div>`).join('')}
+    </div>`);
+  }
+  // 🏅 recordes do grupo
+  const rec = recordesDoGrupo(oficiais);
+  const donos = (r)=> r.ids.filter(id=> getPlayer(id)).slice(0, 3).map(s27Nome).join(', ') + (r.ids.length > 3 ? ' e mais ' + (r.ids.length - 3) : '');
+  const linhas = [
+    rec.presenca.valor >= 3 ? ['🔥', 'Presença seguida', rec.presenca.valor + ' dias', donos(rec.presenca)] : null,
+    rec.titulosSeguidos.valor >= 2 ? ['👑', 'Títulos seguidos', String(rec.titulosSeguidos.valor), donos(rec.titulosSeguidos)] : null,
+    rec.titulosNoMes.valor >= 2 ? ['📅', 'Títulos no mesmo mês', String(rec.titulosNoMes.valor), donos(rec.titulosNoMes) + (rec.titulosNoMes.ids.length === 1 ? ' (' + s27MesPorExtenso(rec.titulosNoMes.mes) + ')' : '')] : null,
+    rec.maisGente.valor ? ['👥', 'Quadra mais cheia', rec.maisGente.valor + ' pessoas', formatDate(rec.maisGente.data)] : null,
+  ].filter(Boolean);
+  if(linhas.length){
+    blocos.push(`<div class="mural-post" style="--cor:var(--neon-purple)">
+      <div class="s27-cab"><span class="s27-icone" aria-hidden="true">🏅</span><div><div class="mural-post-rotulo">Recordes do grupo</div>
+        <div class="mural-post-quando">quem bater um deles vira notícia no mural</div></div></div>
+      ${linhas.map(l=> `<div class="s27-recorde"><span aria-hidden="true">${l[0]}</span><span class="s27-recorde-nome">${l[1]}<small>${l[3]}</small></span><b>${l[2]}</b></div>`).join('')}
+    </div>`);
+  }
+  // 🔮 palpiteiros: quem mais acerta o time campeão (brincadeira à parte, não dá ponto no ranking)
+  const palpiteiros = ((MURAL && MURAL.placarPalpites) || []).filter(x=> getPlayer(x.id)).slice(0, 5);
+  if(palpiteiros.length){
+    blocos.push(`<div class="mural-post" style="--cor:var(--neon-purple)">
+      <div class="s27-cab"><span class="s27-icone" aria-hidden="true">🔮</span><div><div class="mural-post-rotulo">Palpiteiros</div>
+        <div class="mural-post-quando">quem mais acerta o time campeão (não vale ponto no ranking)</div></div></div>
+      ${palpiteiros.map(x=> `<div class="s27-recorde"><span data-open-profile="${escapeHtml(x.id)}">${avatarHtml(getPlayer(x.id), 'sm')}</span><span class="s27-recorde-nome">${s27Nome(x.id)}<small>${x.palpites} ${x.palpites === 1 ? 'palpite' : 'palpites'}</small></span><b>${x.acertos} ${x.acertos === 1 ? 'acerto' : 'acertos'}</b></div>`).join('')}
+    </div>`);
+  }
+  if(!blocos.length){ el.style.display = 'none'; return; }
+  el.innerHTML = `<div class="mural-topo"><h2 class="mural-titulo">🏐 O grupo em números</h2><span class="mural-previa">PRÉVIA</span></div>
+    ${blocos.join('')}
+    <button type="button" class="mural-ver-mais" data-s27-resumo>🖼️ Resumo da semana em imagem</button>`;
+  el.style.display = '';
+}
+
+// 🔄 verso do cartão + 🎴 figurinha, dentro do perfil do jogador (só com a prévia ligada)
+function s27PerfilHtml(id){
+  if(typeof PREVIA_PRAIA === 'undefined' || !PREVIA_PRAIA) return '';
+  const oficiais = roundsOficiais();
+  const sorte = computeMelhorPiorParceiroPorAproveitamento(id, 3).melhor;
+  const carrasco = computeCarrascoFregues(oficiais, id, 3).carrasco;
+  const mes = melhorMesDe(oficiais, id), primeiro = primeiroJogoDe(oficiais, id);
+  const item = (icone, rotulo, valor, sub)=> `<div class="s27-verso-item"><span aria-hidden="true">${icone}</span><div><small>${rotulo}</small><b>${valor}</b>${sub ? `<em>${sub}</em>` : ''}</div></div>`;
+  const itens = [
+    sorte && getPlayer(sorte.id) ? item('🍀', 'Parceiro da sorte', s27Nome(sorte.id), `${sorte.vitorias} títulos em ${sorte.jogos} jogos juntos`) : '',
+    carrasco && getPlayer(carrasco.id) ? item('😈', 'Carrasco', s27Nome(carrasco.id), `campeão em ${carrasco.derrotas} de ${carrasco.contra} rodadas contra`) : '',
+    mes ? item('📅', 'Melhor mês', s27MesPorExtenso(mes.mes) + ' de ' + mes.mes.slice(0, 4), `${mes.titulos} ${mes.titulos === 1 ? 'título' : 'títulos'} em ${mes.jogos} ${mes.jogos === 1 ? 'jogo' : 'jogos'}`) : '',
+    primeiro ? item('🏐', 'Primeiro jogo no grupo', formatDate(primeiro), muralHaQuanto(primeiro, hojeLocalIso())) : '',
+  ].join('');
+  return `<div class="s27-perfil-acoes">
+      <button type="button" class="btn secondary" data-s27-virar aria-expanded="false">🔄 Virar o cartão</button>
+      <button type="button" class="btn secondary" data-s27-figurinha="${escapeHtml(id)}">🎴 Figurinha</button>
+      ${MURAL && muralPossoParticipar() && id !== AUTH.jogadorId ? `<button type="button" class="btn secondary" data-s27-salve="${escapeHtml(id)}">🏐 Mandar um salve</button>` : ''}
+    </div>
+    <div class="s27-verso" hidden>${itens || '<div class="mural-vazio">O verso aparece depois dos primeiros jogos.</div>'}</div>`;
+}
+// 🤝 retrospecto do time sorteado (embaixo de cada time, no Sorteio)
+function s27EntrosamentoHtml(team){
+  if(typeof PREVIA_PRAIA === 'undefined' || !PREVIA_PRAIA) return '';
+  const e = entrosamentoDoTime((team || []).filter(p=> !p.isGuest).map(p=> p.id), roundsOficiais());
+  if(!e.dupla) return '<div class="s27-entrosamento">✨ Time inédito: ninguém aqui jogou junto ainda.</div>';
+  const partes = [];
+  if(e.juntos) partes.push(`${e.minimo === 2 ? 'Essa dupla' : e.minimo + ' ou mais deste time'} já ${e.minimo === 2 ? 'jogou junta' : 'jogaram juntos'} <b>${e.juntos}×</b> e ${e.minimo === 2 ? 'levou' : 'levaram'} <b>${e.titulos}</b> ${e.titulos === 1 ? 'título' : 'títulos'}.`);
+  partes.push(`Dupla mais entrosada: <b>${s27Nome(e.dupla.a)} + ${s27Nome(e.dupla.b)}</b> (${e.dupla.jogos}× juntos, ${e.dupla.titulos} ${e.dupla.titulos === 1 ? 'título' : 'títulos'}).`);
+  return `<div class="s27-entrosamento">🤝 ${partes.join(' ')}</div>`;
+}
+
+/* imagens 1080×1350 (feed e status), no mesmo desenho do 📸 cartão do campeão: cores fixas do tema escuro */
+async function s27Tela(){
+  const W = 1080, H = 1350, canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  try{
+    await Promise.all(["900 40px Orbitron", "40px Anton", "600 40px 'Work Sans'", "40px 'Space Mono'"].map(f=> document.fonts.load(f)));
+  }catch(e){ /* sem as fontes, o navegador usa a padrão */ }
+  const fundo = ctx.createLinearGradient(0, 0, 0, H);
+  fundo.addColorStop(0, '#16264a'); fundo.addColorStop(1, '#050a18');
+  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const OURO = (typeof GRUPO_ATUAL !== 'undefined' && GRUPO_ATUAL && /^#[0-9a-f]{6}$/i.test(GRUPO_ATUAL.cor || '')) ? GRUPO_ATUAL.cor : '#ffd700';
+  return { W, H, canvas, ctx, OURO, NEON: '#00f3ff', GIZ: '#f4f1e6', GIZ2: '#b9c0d6', APAGADO: '#7c88ac' };
+}
+function s27FotoRedonda(ctx, foto, p, cx, cy, raio, cor){
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, raio, 0, Math.PI * 2); ctx.closePath();
+  ctx.fillStyle = '#101b33'; ctx.fill();
+  if(foto){
+    ctx.clip();
+    const lado = Math.min(foto.width, foto.height);
+    ctx.drawImage(foto, (foto.width - lado) / 2, (foto.height - lado) / 2, lado, lado, cx - raio, cy - raio, raio * 2, raio * 2);
+  } else {
+    ctx.fillStyle = cor; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    ctx.font = Math.round(raio * 1.1) + "px Anton, sans-serif";
+    textoCentrado(ctx, nomeNoCartao(p).charAt(0).toUpperCase(), cx, cy + 4);
+  }
+  ctx.restore();
+  ctx.lineWidth = Math.max(6, Math.round(raio * 0.07)); ctx.strokeStyle = cor;
+  ctx.beginPath(); ctx.arc(cx, cy, raio + ctx.lineWidth / 2 + 1, 0, Math.PI * 2); ctx.stroke();
+}
+var S27_COR_NIVEL = { ouro: '#ffd700', prata: '#cfd8e6', bronze: '#d98a4e' };
+async function desenharFigurinha27(player){
+  const t = await s27Tela(), { W, H, ctx } = t;
+  const oficiais = roundsOficiais(), hoje = hojeLocalIso();
+  const s = computePlayerAllTimeStats(player.id);
+  const posicao = computeRanking(new Date().getFullYear().toString()).findIndex(r=> r.id === player.id) + 1;
+  const nv = nivelDaTemporada((pontosDaTemporada(oficiais, hoje)[player.id] || { pontos: 0 }).pontos), temp = temporadaDe(hoje);
+  const cor = S27_COR_NIVEL[nv.nivel] || t.NEON;
+  const foto = await retroCarregarImagem(player.foto);
+  const brilho = ctx.createRadialGradient(W / 2, 470, 60, W / 2, 470, 560);
+  brilho.addColorStop(0, 'rgba(0,243,255,0.20)'); brilho.addColorStop(1, 'rgba(0,243,255,0)');
+  ctx.fillStyle = brilho; ctx.fillRect(0, 0, W, H);
+  // moldura da figurinha, na cor do nível da temporada
+  ctx.strokeStyle = cor; ctx.lineWidth = 10;
+  ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(40, 40, W - 80, H - 80, 54); else ctx.rect(40, 40, W - 80, H - 80); ctx.stroke();
+  ctx.fillStyle = t.GIZ2;
+  retroTexto(ctx, nomeDoApp().toUpperCase(), W / 2, 140, 880, 40, "{t} Anton, sans-serif");
+  s27FotoRedonda(ctx, foto, player, W / 2, 470, 250, cor);
+  if(posicao > 0){ // posição no ranking do ano, na borda da foto
+    ctx.fillStyle = t.OURO; ctx.beginPath(); ctx.arc(W / 2 + 190, 660, 68, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0a1430';
+    retroTexto(ctx, posicao + 'º', W / 2 + 190, 684, 110, 66, "900 {t} Orbitron, sans-serif");
+  }
+  ctx.fillStyle = t.GIZ;
+  retroTexto(ctx, nomeNoCartao(player).toUpperCase(), W / 2, 860, 920, 118, "{t} Anton, sans-serif");
+  ctx.fillStyle = cor;
+  retroTexto(ctx, (nv.nome ? 'NÍVEL ' + nv.nome.toUpperCase() + ' · ' : '') + 'TEMPORADA ' + temp.rotulo.toUpperCase() + ' ' + temp.ano, W / 2, 925, 900, 34, "600 {t} 'Work Sans', sans-serif");
+  const pct = (indiceDe(player.id, 'geral') || { valor: 0 }).valor;
+  [[s.titulos, 'TÍTULOS'], [s.jogos, 'PARTIDAS'], [pct + '%', 'APROVEIT.']].forEach((c, i)=>{
+    const x = W / 2 + (i - 1) * 300;
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x - 135, 975, 270, 160, 26); else ctx.rect(x - 135, 975, 270, 160); ctx.fill();
+    ctx.fillStyle = t.GIZ;
+    retroTexto(ctx, String(c[0]), x, 1060, 240, 76, "900 {t} Orbitron, sans-serif");
+    ctx.fillStyle = t.APAGADO;
+    retroTexto(ctx, c[1], x, 1110, 240, 28, "600 {t} 'Work Sans', sans-serif");
+  });
+  // últimos 5 jogos em bolinhas (do mais antigo pro mais novo) + sequência de presença
+  const ult = ultimosJogosDeTodos(oficiais, 5), linha = ult[player.id] || ult.__vazio, seq = computeSequenciaAtualPresenca(player.id);
+  const x0 = W / 2 - (linha.length - 1) * 26 + (seq >= 3 ? 130 : 0);
+  linha.forEach((u, i)=>{
+    ctx.beginPath(); ctx.arc(x0 + i * 52, 1198, 17, 0, Math.PI * 2);
+    if(u === 'fora'){ ctx.strokeStyle = t.APAGADO; ctx.lineWidth = 4; ctx.stroke(); }
+    else { ctx.fillStyle = u === 'titulo' ? '#ffd700' : t.NEON; ctx.fill(); }
+  });
+  if(seq >= 3){
+    ctx.fillStyle = '#ff9d2e'; ctx.textAlign = 'right';
+    ctx.font = "600 38px 'Work Sans', sans-serif";
+    ctx.fillText('🔥 ' + seq + ' seguidas', x0 - 50, 1212);
+    ctx.textAlign = 'center';
+  }
+  ctx.fillStyle = t.APAGADO;
+  retroTexto(ctx, linkDoApp(CTX_GRUPO).replace('https://', ''), W / 2, 1280, 900, 30, "{t} 'Space Mono', monospace");
+  return t.canvas;
+}
+async function desenharResumoSemana27(){
+  const d = dadosDoResumoDaSemana(roundsOficiais(), VOTACOES);
+  if(!d) return null;
+  const t = await s27Tela(), { W, H, ctx } = t;
+  const campeoes = d.campeoes.slice(0, 6).map(id=> getPlayer(id) || { nome: '?' });
+  const fotos = await Promise.all(campeoes.map(p=> retroCarregarImagem(p.foto)));
+  const brilho = ctx.createRadialGradient(W / 2, 560, 60, W / 2, 560, 560);
+  brilho.addColorStop(0, 'rgba(255,215,0,0.14)'); brilho.addColorStop(1, 'rgba(255,215,0,0)');
+  ctx.fillStyle = brilho; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(244,241,230,0.06)'; ctx.lineWidth = 6; ctx.strokeRect(50, 50, W - 100, H - 100);
+  ctx.fillStyle = t.NEON;
+  retroTexto(ctx, '📣 RESUMO DA SEMANA', W / 2, 160, 940, 66, "{t} Anton, sans-serif");
+  ctx.fillStyle = t.OURO;
+  retroTexto(ctx, (diaDaSemanaCurto(d.data) + ' · ' + formatDate(d.data)).toUpperCase(), W / 2, 262, 940, 92, "{t} Anton, sans-serif");
+  ctx.fillStyle = t.GIZ2;
+  retroTexto(ctx, nomeDoApp() + ' · ' + d.jogaram + ' na quadra', W / 2, 320, 940, 36, "600 {t} 'Work Sans', sans-serif");
+  let y = 400;
+  if(campeoes.length){
+    ctx.fillStyle = t.OURO;
+    retroTexto(ctx, '🏆 CAMPEÕES', W / 2, y + 20, 900, 40, "{t} Anton, sans-serif");
+    const raio = campeoes.length <= 4 ? 84 : 66, passo = Math.min(230, (W - 160) / campeoes.length);
+    campeoes.forEach((p, i)=>{
+      const cx = W / 2 + (i - (campeoes.length - 1) / 2) * passo, cy = y + 70 + raio;
+      s27FotoRedonda(ctx, fotos[i], p, cx, cy, raio, t.OURO);
+      ctx.fillStyle = t.GIZ;
+      retroTexto(ctx, nomeNoCartao(p).toUpperCase(), cx, cy + raio + 50, passo - 16, 38, "{t} Anton, sans-serif");
+    });
+    y += 70 + raio * 2 + 90;
+  }
+  const dupla = duplaDoMomento(roundsOficiais(), d.data.slice(0, 7));
+  const maiorSeq = DATA.players.map(p=> ({ p, n: computeSequenciaAtualPresenca(p.id) })).sort((a, b)=> b.n - a.n)[0];
+  const linhas = [
+    d.craque.length ? '🏅 Craque do dia: ' + d.craque.map(id=> nomeNoCartao(getPlayer(id))).join(', ') : '',
+    d.subiram.length ? '📈 Subiram no ranking: ' + d.subiram.map(s=> nomeNoCartao(getPlayer(s.id)) + ' (+' + s.n + ')').join(', ') : '',
+    d.estreias.length ? '👋 ' + (d.estreias.length > 1 ? 'Estrearam: ' : 'Estreou: ') + d.estreias.slice(0, 4).map(id=> nomeNoCartao(getPlayer(id))).join(', ') : '',
+    dupla ? '🤝 Dupla do mês: ' + nomeNoCartao(getPlayer(dupla.a)) + ' + ' + nomeNoCartao(getPlayer(dupla.b)) + ' (' + dupla.titulos + ' títulos)' : '',
+    maiorSeq && maiorSeq.n >= 3 ? '🔥 Maior sequência: ' + nomeNoCartao(maiorSeq.p) + ' (' + maiorSeq.n + ' seguidas)' : '',
+  ].filter(Boolean).slice(0, Math.max(1, Math.floor((1210 - y) / 104)));
+  y += Math.max(0, (1215 - y - linhas.length * 104) / 2); // poucas linhas: ficam no meio do espaço que sobra
+  linhas.forEach((txt, i)=>{
+    const yy = y + i * 104;
+    ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.strokeStyle = 'rgba(0,243,255,0.22)'; ctx.lineWidth = 3;
+    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(90, yy, W - 180, 86, 24); else ctx.rect(90, yy, W - 180, 86);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = t.GIZ;
+    retroTexto(ctx, txt, W / 2, yy + 57, W - 240, 38, "600 {t} 'Work Sans', sans-serif");
+  });
+  ctx.fillStyle = t.APAGADO;
+  retroTexto(ctx, linkDoApp(CTX_GRUPO).replace('https://', ''), W / 2, 1280, 900, 30, "{t} 'Space Mono', monospace");
+  return t.canvas;
+}
+// janela com a imagem pronta (4:5), "Compartilhar" (menu do aparelho, com o arquivo) e "Baixar"
+async function abrirImagem27(desenhar, nomeArquivo, alt, texto){
+  mostrarCarregando('Montando a imagem...');
+  let canvas = null;
+  try{ canvas = await desenhar(); }
+  catch(e){ console.error('Falha ao montar a imagem', e); }
+  finally{ esconderCarregando(); }
+  const blob = canvas ? await new Promise((res)=> canvas.toBlob(res, 'image/png')) : null;
+  if(!blob){ mostrarToast('Não foi possível montar a imagem.', 'erro'); return; }
+  const arquivo = new File([blob], nomeArquivo, { type: 'image/png' });
+  const url = URL.createObjectURL(blob);
+  const podeCompartilhar = !!(navigator.canShare && navigator.canShare({ files: [arquivo] }));
+  const overlay = document.createElement('div');
+  overlay.className = 'profile-overlay s27-janela-imagem';
+  overlay.innerHTML = `
+    <div class="profile-card retro-card">
+      <button class="profile-close" data-acao="fechar" aria-label="Fechar">✕</button>
+      <img class="retro-imagem" style="aspect-ratio:4/5;" src="${url}" alt="${escapeHtml(alt)}">
+      <div class="retro-acoes">
+        ${podeCompartilhar ? '<button type="button" class="btn" data-acao="compartilhar">📤 Compartilhar</button>' : ''}
+        <button type="button" class="btn ${podeCompartilhar ? 'secondary' : ''}" data-acao="baixar">⬇️ Baixar imagem</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', (e)=>{
+    if(e.target === overlay || e.target.closest('[data-acao="fechar"]')){ overlay.remove(); URL.revokeObjectURL(url); return; }
+    if(e.target.closest('[data-acao="compartilhar"]')) navigator.share({ files: [arquivo], text: texto }).catch(()=>{}); // cancelado: ignora
+    if(e.target.closest('[data-acao="baixar"]')){
+      const a = document.createElement('a');
+      a.href = url; a.download = nomeArquivo;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+  });
+}
+document.addEventListener('click', (e)=>{
+  const virar = e.target.closest('[data-s27-virar]');
+  if(virar){
+    const verso = virar.closest('.profile-card').querySelector('.s27-verso');
+    if(!verso) return;
+    verso.hidden = !verso.hidden;
+    virar.setAttribute('aria-expanded', verso.hidden ? 'false' : 'true');
+    virar.textContent = verso.hidden ? '🔄 Virar o cartão' : '🔄 Voltar pra frente';
+    return;
+  }
+  const fig = e.target.closest('[data-s27-figurinha]');
+  if(fig){
+    const p = getPlayer(fig.dataset.s27Figurinha);
+    if(p) abrirImagem27(()=> desenharFigurinha27(p), 'figurinha-' + nomeNoCartao(p).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png',
+      'Figurinha de ' + nomeNoCartao(p), '🎴 Figurinha de ' + nomeNoCartao(p) + ' no ' + nomeDoApp() + ' 🏐 ' + linkDoApp(CTX_GRUPO));
+    return;
+  }
+  const salve = e.target.closest('[data-s27-salve]');
+  if(salve){
+    const p = getPlayer(salve.dataset.s27Salve);
+    if(!p || salve.disabled) return;
+    salve.disabled = true;
+    muralEnviar('mandarSalve', { para: p.id }).then((r)=>{
+      salve.disabled = false;
+      if(r.error){ mostrarToast(r.error, 'erro'); return; }
+      mostrarToast(r.entregue ? 'Salve enviado pra ' + nomeNoCartao(p) + '! 🏐' : 'Salve registrado, mas ' + nomeNoCartao(p) + ' ainda não ativou as notificações no celular.', r.entregue ? 'sucesso' : 'info');
+    });
+    return;
+  }
+  if(e.target.closest('[data-s27-resumo]')){
+    if(!dadosDoResumoDaSemana(roundsOficiais(), VOTACOES)){ mostrarToast('Ainda não tem jogo lançado pra resumir.', 'info'); return; }
+    abrirImagem27(desenharResumoSemana27, 'resumo-da-semana.png', 'Resumo da semana', '📣 Resumo da semana do ' + nomeDoApp() + ' 🏐 ' + linkDoApp(CTX_GRUPO));
+  }
 });
 
 /* ---------- PALETA DE COR (identidade visual, independente de claro/escuro) ---------- */
