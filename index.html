@@ -122,6 +122,56 @@
     --glass-borda:rgba(29,78,216,0.28); --glass-brilho:0 2px 10px rgba(29,78,216,0.16);
     --court-navy:#eef3fb; --court-navy-2:#ffffff; --court-navy-3:#e2ebf9;
   }
+  /* PRÉVIA 2027 (só liga com ?praia=1 no endereço, ver previaPraiaLigada): mural da galera + cartão do jogador com
+     foguinho, sobe-e-desce no ranking, resumo à vista e últimos jogos. As cores são as de sempre do app. */
+  .jc-fogo{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px;border-radius:999px;font:700 12px 'Work Sans',sans-serif;
+    color:#ff9d2e;background:rgba(255,157,46,0.14);border:1px solid rgba(255,157,46,0.45);box-shadow:0 0 10px rgba(255,157,46,0.25);}
+  body.light-mode .jc-fogo{color:#c2570a;box-shadow:none;}
+  .jc-mov{margin-left:6px;font:700 11px 'Work Sans',sans-serif;white-space:nowrap;}
+  .jc-mov-sobe{color:#3ddc84;} .jc-mov-desce{color:#ff6b5e;}
+  body.light-mode .jc-mov-sobe{color:#1a8f4d;} body.light-mode .jc-mov-desce{color:#c0392b;}
+  .jc-resumo{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:12px;color:var(--chalk-dim);}
+  .jc-resumo-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+  .jc-resumo-item b{font:700 13px 'Orbitron',sans-serif;color:var(--chalk);}
+  .jc-resumo-item .ti{font-size:14px;}
+  .jc-ultimos{display:inline-flex;align-items:center;gap:4px;margin-left:auto;}
+  .jc-bolinha{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);opacity:.55;}
+  .jc-bolinha.jogou{background:var(--accent);border-color:var(--accent);opacity:1;}
+  .jc-bolinha.titulo{background:var(--ball-yellow);border-color:var(--ball-yellow);opacity:1;box-shadow:0 0 6px rgba(255,215,0,0.6);}
+  body.light-mode .jc-bolinha.titulo{box-shadow:none;}
+  .jogador-card.aberto .jc-resumo-item{display:none;} /* aberto: o painel já mostra os números; ficam só as bolinhas */
+  /* 📣 mural da galera (prévia): o app posta sozinho o que acontece e a galera reage */
+  .mural{margin-bottom:14px;}
+  .mural-topo{display:flex;align-items:center;gap:8px;margin:4px 2px 10px;}
+  .mural-titulo{font-family:'Anton',sans-serif;font-size:19px;letter-spacing:.5px;text-transform:uppercase;margin:0;flex:1;}
+  .mural-previa{font-size:10px;font-weight:700;letter-spacing:.8px;padding:3px 8px;border-radius:999px;color:var(--accent);border:1px solid var(--glass-borda);}
+  .mural-postar{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-bottom:10px;border-radius:999px;cursor:pointer;
+    background:var(--glass-bg);border:1px dashed var(--glass-borda);color:var(--chalk-dim);font:500 14px 'Work Sans',sans-serif;text-align:left;}
+  .mural-postar .avatar, .mural-postar .avatar-fallback{flex:none;}
+  .mural-postar span:last-child{margin-left:auto;font-size:18px;}
+  .mural-post{padding:14px 16px;margin-bottom:10px;border-radius:18px;background:var(--glass-bg);border:1px solid var(--line);box-shadow:var(--glass-brilho);}
+  .mural-post-cab{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .mural-post-icone{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;
+    background:color-mix(in srgb, var(--cor, var(--accent)) 18%, transparent);border:1px solid color-mix(in srgb, var(--cor, var(--accent)) 45%, transparent);}
+  .mural-post-quem{flex:1;min-width:0;}
+  .mural-post-rotulo{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--cor, var(--accent));}
+  .mural-post-quando{font-size:12px;color:var(--muted);}
+  .mural-post-texto{font-size:15px;line-height:1.45;margin:0 0 10px;}
+  .mural-post-texto strong{font-weight:700;}
+  .mural-fotos{display:flex;align-items:center;margin:0 0 12px;padding-left:8px;}
+  .mural-fotos > *{margin-left:-8px;box-shadow:0 0 0 2px var(--court-navy-2);border-radius:50%;}
+  .mural-fotos .mural-mais{margin-left:8px;box-shadow:none;font-size:12px;color:var(--muted);}
+  .mural-reacoes{display:flex;gap:6px;flex-wrap:wrap;}
+  .mural-reacao{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:5px 11px;border-radius:999px;cursor:pointer;
+    background:transparent;border:1px solid var(--line);color:var(--chalk-dim);font:600 13px 'Work Sans',sans-serif;transition:transform .15s ease, background .15s ease;}
+  .mural-reacao:active{transform:scale(.92);}
+  .mural-reacao.minha{background:color-mix(in srgb, var(--accent) 16%, transparent);border-color:var(--accent);color:var(--chalk);}
+  .mural-reacao.pulo span:first-child{animation:mural-pulo .35s ease;}
+  @keyframes mural-pulo{0%{transform:scale(1);}50%{transform:scale(1.6) rotate(-10deg);}100%{transform:scale(1);}}
+  .mural-ver-mais{display:block;width:100%;padding:10px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--chalk-dim);
+    font:600 13px 'Work Sans',sans-serif;cursor:pointer;}
+  .mural-vazio{font-size:13px;color:var(--muted);padding:6px 2px 12px;}
+  @media (prefers-reduced-motion: reduce){ .mural-reacao, .mural-reacao.pulo span:first-child{transition:none;animation:none;} }
   *{box-sizing:border-box;}
   body{
     margin:0;
@@ -2521,6 +2571,8 @@
       <div id="inicio-hud"></div>
       <!-- 🗳️ votação do Craque/Bola Murcha (v19.1): aberta = convite pra votar; fechada há pouco = resultado (renderVotacaoCard) -->
       <div id="votacao-card" class="votacao-card" style="display:none;"></div>
+      <!-- 📣 mural da galera (PRÉVIA 2027, só com ?praia=1): renderMural -->
+      <div id="mural-card" class="mural" style="display:none;"></div>
       <!-- trilho (v22.0): os avisos abaixo deslizam de lado no celular em vez de empilhar (ajustarTrilho conta os visíveis) -->
       <div class="inicio-trilho" id="inicio-trilho" data-n="0">
       <!-- 🎄 árvore do grupo (v21.7): só no período de Natal, ver renderCartoesInicio -->
@@ -3778,7 +3830,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.5">v22.5</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.6">v22.6</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4845,7 +4897,7 @@ async function loginComGoogle(idToken){
     aplicarPermissoesUI();
     renderCheckinStatus();
     renderCheckinList();
-    renderCartoesInicio();
+    renderCartoesInicio(); if(typeof renderMural === 'function') renderMural();
     atualizarAvisoUsuariosPendentes();
     // sem jogador vinculado ainda (aprovado ou pendente): sempre pergunta "esse é você?" —
     // com um palpite de nome pronto (sugestao) OU, se não achou ninguém parecido, abrindo
@@ -5254,7 +5306,7 @@ function abrirPedidoEntrada(){
     AUTH.pedidoEntrada = nome;
     salvarSessaoAuth();
     fechar();
-    renderCartoesInicio();
+    renderCartoesInicio(); if(typeof renderMural === 'function') renderMural();
     mostrarToast('Pedido enviado! Assim que o organizador aprovar, você entra na lista do grupo. 🏐', 'sucesso');
   });
 }
@@ -7093,7 +7145,7 @@ async function renderMeuPerfil(){
     if(!ok) return;
     p.aniversario = aniversario;
     mostrarToast(aniversario ? '🎂 Aniversário salvo: ' + formatarAniversario(aniversario) + '.' : 'Aniversário apagado.', 'sucesso');
-    renderCartoesInicio();
+    renderCartoesInicio(); if(typeof renderMural === 'function') renderMural();
   });
   const titulosEl = document.getElementById('meuperfil-titulos-clicavel');
   if(titulosEl) titulosEl.addEventListener('click', ()=>{
@@ -8369,6 +8421,23 @@ function jogadorCardHtml(d, opcoes){
   // 'perfil' (Meu Perfil e o modal) aparece o nome completo, com o apelido embaixo
   const nomeExibido = (!perfil && apelidoTxt) ? apelidoTxt : nomeCompleto;
   const nome = `<span class="jc-nome"${abrePerfil ? ` data-open-profile="${escapeHtml(d.id)}"` : ''}>${nomeExibido}</span>`;
+  // prévia 2027: d.extra2027 = { movimento, ultimos } (só vem com a prévia ligada). Foguinho a partir de 3 presenças seguidas.
+  const x27 = (!reduzido && !perfil && d.extra2027) ? d.extra2027 : null;
+  const seq27 = x27 && d.metricas && d.metricas.sequencia >= 3 ? d.metricas.sequencia : 0;
+  const fogo = seq27 ? `<span class="jc-fogo" data-dica="${seq27} presenças seguidas" role="img" aria-label="${seq27} presenças seguidas">🔥 ${seq27}</span>` : '';
+  const mov = (x27 && x27.movimento) ? `<span class="jc-mov ${x27.movimento > 0 ? 'jc-mov-sobe' : 'jc-mov-desce'}" data-dica="${x27.movimento > 0 ? 'Subiu' : 'Desceu'} ${Math.abs(x27.movimento)} no ranking desde o jogo anterior" role="img" aria-label="${x27.movimento > 0 ? 'Subiu' : 'Desceu'} ${Math.abs(x27.movimento)} no ranking">${x27.movimento > 0 ? '▲' : '▼'}${Math.abs(x27.movimento)}</span>` : '';
+  let resumo = '';
+  if(x27 && d.metricas){
+    const ROT = { titulo: 'campeão', jogou: 'jogou', fora: 'não foi' };
+    const bolinhas = (x27.ultimos || []).map(u=> `<span class="jc-bolinha ${u}"></span>`).join('');
+    const dicaUlt = 'Últimos jogos (do mais antigo pro mais novo): ' + (x27.ultimos || []).map(u=> ROT[u] || u).join(', ');
+    resumo = `<div class="jc-resumo">
+      <span class="jc-resumo-item" data-dica="Títulos"><i class="ti ti-trophy jc-cor-ouro"></i><b>${d.metricas.titulos}</b></span>
+      <span class="jc-resumo-item" data-dica="Partidas"><i class="ti ti-calendar jc-cor-accent"></i><b>${d.metricas.partidas}</b></span>
+      <span class="jc-resumo-item" data-dica="Aproveitamento"><i class="ti ti-gauge jc-cor-roxo"></i><b>${d.metricas.pct}%</b></span>
+      ${bolinhas ? `<span class="jc-ultimos" data-dica="${dicaUlt}" role="img" aria-label="${dicaUlt}">${bolinhas}</span>` : ''}
+    </div>`;
+  }
 
   const partesIcones = [];
   if(d.sexo === 'M') partesIcones.push('<i class="ti ti-gender-male jc-sexo jc-sexo-M" data-dica="Masculino" role="img" aria-label="Masculino"></i>');
@@ -8439,8 +8508,8 @@ function jogadorCardHtml(d, opcoes){
     <div class="jc-topo">
       ${leading}<div class="jc-avatar-bloco"><div class="jc-anel">${foto}</div>${hex}${baloes}</div>
       <div class="jc-info">
-        <div class="jc-linha-nome">${nome}${icones}${estrelasInline}</div>
-        ${apelido}${tags}
+        <div class="jc-linha-nome">${nome}${fogo}${mov}${icones}${estrelasInline}</div>
+        ${apelido}${tags}${resumo}
       </div>
       ${acoes}
     </div>
@@ -8449,13 +8518,65 @@ function jogadorCardHtml(d, opcoes){
 }
 // </jogador-card-puro>
 
+// <cartao-2027-puro>
+/* Prévia 2027 do cartão: contas PURAS (testadas em tests/cartao-2027.test.js).
+   Rodadas no formato do app: { data:'aaaa-mm-dd', times:[{ playerIds, vitorias }], vencedores:[idx] }. */
+// ordem do ranking do ano (mesmos critérios do computeRanking: títulos, vitórias de partidas, títulos ÷ rodadas)
+function ordemDoRanking2027(rounds){
+  const st = {};
+  (rounds || []).forEach(r=> (r.times || []).forEach((t, i)=>{
+    const campeao = Array.isArray(r.vencedores) && r.vencedores.includes(i);
+    (t.playerIds || []).forEach(id=>{
+      if(typeof id !== 'string' || !id || id.startsWith('convidado:')) return;
+      const s = st[id] = st[id] || { id, jogos: 0, titulos: 0, vit: 0 };
+      s.jogos++; if(campeao) s.titulos++; s.vit += (Number(t.vitorias) || 0);
+    });
+  }));
+  return Object.values(st).sort((a, b)=> b.titulos - a.titulos || b.vit - a.vit
+    || Math.round(b.titulos / b.jogos * 100) - Math.round(a.titulos / a.jogos * 100)).map(s=> s.id);
+}
+// quanto cada um subiu (+) ou desceu (−) no ranking do ano por causa do último dia de jogo; quem entrou agora fica de fora
+function movimentoNoRanking(rounds, ano){
+  const doAno = (rounds || []).filter(r=> String(r.data || '').startsWith(ano + '-'));
+  const ultima = doAno.map(r=> r.data).sort().pop();
+  if(!ultima) return {};
+  const antes = ordemDoRanking2027(doAno.filter(r=> r.data !== ultima)), agora = ordemDoRanking2027(doAno);
+  const out = {};
+  agora.forEach((id, i)=>{ const j = antes.indexOf(id); if(j > -1 && j !== i) out[id] = j - i; });
+  return out;
+}
+// os últimos n dias de jogo do grupo, do mais antigo pro mais novo: 'titulo' | 'jogou' | 'fora', por jogador
+function ultimosJogosDeTodos(rounds, n){
+  const datas = [...new Set((rounds || []).map(r=> r.data).filter(Boolean))].sort().slice(-(n || 5));
+  const out = {};
+  datas.forEach((data, k)=>{
+    (rounds || []).filter(r=> r.data === data).forEach(r=> (r.times || []).forEach((t, i)=>{
+      const campeao = Array.isArray(r.vencedores) && r.vencedores.includes(i);
+      (t.playerIds || []).forEach(id=>{
+        if(!id) return;
+        const linha = out[id] = out[id] || datas.map(()=> 'fora');
+        if(campeao) linha[k] = 'titulo'; else if(linha[k] === 'fora') linha[k] = 'jogou';
+      });
+    }));
+  });
+  out.__vazio = datas.map(()=> 'fora'); // pra quem não jogou nenhum desses dias
+  return out;
+}
+// </cartao-2027-puro>
+
 // <card-dados>
 /* Camada fina entre o app (DATA) e o cartão puro. contextoCards() é chamado UMA vez por render
    (e não uma vez por jogador): computeRanking e computeBadges percorrem todas as rodadas. */
 function contextoCards(){
   const posicoes = {};
   computeRanking(new Date().getFullYear().toString()).forEach((r, i)=>{ posicoes[r.id] = i + 1; });
-  return { badges: computeBadges(), posicoes, mostrarEstrelas: starsVisibleNow() };
+  const ctx = { badges: computeBadges(), posicoes, mostrarEstrelas: starsVisibleNow() };
+  if(typeof PREVIA_PRAIA !== 'undefined' && PREVIA_PRAIA){ // prévia 2027: sobe-e-desce e últimos jogos, uma conta só por render
+    const oficiais = roundsOficiais();
+    ctx.movimento = movimentoNoRanking(oficiais, new Date().getFullYear().toString());
+    ctx.ultimos = ultimosJogosDeTodos(oficiais, 5);
+  }
+  return ctx;
 }
 function montarDadosCard(p, ctx, extras){
   const s = computePlayerAllTimeStats(p.id);
@@ -8468,7 +8589,8 @@ function montarDadosCard(p, ctx, extras){
     metricas: s.jogos > 0 ? { partidas: s.jogos, titulos: s.titulos, pct: (indiceDe(p.id, 'geral') || { valor: 0 }).valor, indicePeriodo: 'geral', vitorias: s.vitoriasPartidas, sequencia: computeSequenciaAtualPresenca(p.id) } : null,
     estrelas: (ctx.mostrarEstrelas && nota > 0) ? nota : null, // null = oculta pelo admin ou sem nota
     estrelasHtml: (ctx.mostrarEstrelas && nota > 0) ? starsDisplay(p.estrelas) : '',
-    ausenciaHtml: '', tagsExtraHtml: '', acoesHtml: ''
+    ausenciaHtml: '', tagsExtraHtml: '', acoesHtml: '',
+    extra2027: ctx.ultimos ? { movimento: (ctx.movimento || {})[p.id] || 0, ultimos: ctx.ultimos[p.id] || ctx.ultimos.__vazio } : null
   }, extras || {});
 }
 /* Versão BARATA de montarDadosCard, pro cartão reduzido (Check-in, Sorteio, Histórico, Nova Rodada):
@@ -11542,7 +11664,7 @@ function renderAll(){
   atualizarBadgeAoVivo();
   atualizarAlertaRascunhos();
   atualizarAvisosAmistosos();
-  renderCartoesInicio();
+  renderCartoesInicio(); if(typeof renderMural === 'function') renderMural();
   renderDestaqueAno();
   renderVotacaoCard();
   atualizarReplaysUI();
@@ -14602,6 +14724,142 @@ document.getElementById('theme-toggle-btn').addEventListener('click', ()=>{
   aplicarTema();
 });
 aplicarTema();
+
+/* ---------- PRÉVIA 2027: mural da galera + cartão do jogador novo (cores de sempre) ----------
+   Só liga com ?praia=1 no endereço (fica valendo enquanto a aba estiver aberta; ?praia=0 desliga). Nada é gravado no
+   servidor: os posts do mural saem dos dados que o app já tem e as reações ficam só neste aparelho. */
+function previaPraiaLigada(){
+  try{
+    const q = new URLSearchParams(location.search).get('praia');
+    if(q === '1') sessionStorage.setItem('volei-previa-praia', '1');
+    if(q === '0') sessionStorage.removeItem('volei-previa-praia');
+    return sessionStorage.getItem('volei-previa-praia') === '1';
+  }catch(e){ return false; }
+}
+var PREVIA_PRAIA = previaPraiaLigada(); // var: lido por renderAll, que pode rodar antes desta linha
+document.body.classList.toggle('praia', PREVIA_PRAIA);
+
+// <mural-puro>
+/* Posts do mural: o app "posta sozinho" o que aconteceu. Entrada: rodadas oficiais, votações, jogadores e a data de hoje.
+   Saída: lista do mais novo pro mais antigo, cada post com um id estável (as reações se penduram nele). */
+var MURAL_MARCOS_JOGOS = [10, 25, 50, 75, 100, 150, 200];
+var MURAL_MARCOS_TITULOS = [5, 10, 15, 20, 30, 40, 50];
+function postsDoMural(rounds, votacoes, aniversariantesHoje, hojeIso, limite){
+  const posts = [];
+  const ehJogador = (id)=> typeof id === 'string' && !!id && !id.startsWith('convidado:');
+  const porData = {};
+  (rounds || []).forEach(r=>{ if(r && r.data && !r.rascunho) (porData[r.data] = porData[r.data] || []).push(r); });
+  const datas = Object.keys(porData).sort();
+  const jogos = {}, titulos = {};
+  datas.forEach((data, i)=>{
+    const noDia = new Set(), campeoesDoDia = new Set();
+    porData[data].forEach(r=>{
+      (r.times || []).forEach(t=> (t.playerIds || []).forEach(id=>{ if(ehJogador(id)) noDia.add(id); }));
+      (r.vencedores || []).forEach(v=>{
+        const t = (r.times || [])[v];
+        if(!t) return;
+        const ids = (t.playerIds || []).filter(Boolean);
+        posts.push({ id: 'campeao:' + data + ':' + (r.id || v), tipo: 'campeao', data, time: t.nome || '', vitorias: Number(t.vitorias) || 0, ids });
+        ids.forEach(id=>{ if(ehJogador(id)) campeoesDoDia.add(id); });
+      });
+    });
+    noDia.forEach(id=>{
+      jogos[id] = (jogos[id] || 0) + 1;
+      if(jogos[id] === 1 && i > 0) posts.push({ id: 'estreia:' + data + ':' + id, tipo: 'estreia', data, ids: [id] });
+      if(MURAL_MARCOS_JOGOS.includes(jogos[id])) posts.push({ id: 'jogos:' + data + ':' + id, tipo: 'jogos', data, ids: [id], total: jogos[id] });
+    });
+    campeoesDoDia.forEach(id=>{
+      titulos[id] = (titulos[id] || 0) + 1;
+      if(MURAL_MARCOS_TITULOS.includes(titulos[id])) posts.push({ id: 'titulos:' + data + ':' + id, tipo: 'titulos', data, ids: [id], total: titulos[id] });
+    });
+  });
+  (votacoes || []).forEach(v=>{
+    const res = v && !v.aberta && v.resultado;
+    if(!res || !res.craque || !res.craque.ids.length) return;
+    posts.push({ id: 'craque:' + v.data, tipo: 'craque', data: v.data, ids: res.craque.ids.slice(), votos: res.craque.votos,
+      murcha: res.murcha && res.murcha.ids.length ? res.murcha.ids.slice() : [] });
+  });
+  (aniversariantesHoje || []).forEach(p=> posts.push({ id: 'aniversario:' + hojeIso + ':' + p.id, tipo: 'aniversario', data: hojeIso, ids: [p.id] }));
+  const ordem = { aniversario: 0, craque: 1, campeao: 2, titulos: 3, jogos: 4, estreia: 5 };
+  posts.sort((a, b)=> b.data.localeCompare(a.data) || ordem[a.tipo] - ordem[b.tipo] || a.id.localeCompare(b.id));
+  return posts.slice(0, limite || 12);
+}
+// "hoje", "ontem", "há 3 dias", "há 2 semanas"... a partir de duas datas aaaa-mm-dd
+function muralHaQuanto(dataIso, hojeIso){
+  const dias = Math.round((Date.parse(hojeIso + 'T12:00:00Z') - Date.parse(dataIso + 'T12:00:00Z')) / 86400000);
+  if(!(dias > 0)) return 'hoje';
+  if(dias === 1) return 'ontem';
+  if(dias < 7) return 'há ' + dias + ' dias';
+  if(dias < 60) return 'há ' + Math.floor(dias / 7) + (dias < 14 ? ' semana' : ' semanas');
+  return 'há ' + Math.floor(dias / 30) + ' meses';
+}
+// </mural-puro>
+
+var MURAL_REACOES = ['🔥', '😂', '👏', '🏐'];
+var MURAL_MOSTRAR = 4; // quantos posts aparecem antes do "Ver mais"
+function muralMinhasReacoes(){
+  try{ return JSON.parse(localStorage.getItem('volei-mural-previa') || '{}') || {}; }catch(e){ return {}; }
+}
+function muralNomes(ids){
+  const nomes = ids.map(id=> escapeHtml(nomeNoCartao(getPlayer(id))));
+  if(nomes.length <= 1) return '<strong>' + (nomes[0] || '?') + '</strong>';
+  return '<strong>' + nomes.slice(0, -1).join(', ') + '</strong> e <strong>' + nomes[nomes.length - 1] + '</strong>';
+}
+function muralPostHtml(p, minhas, hoje){
+  const MODELOS = {
+    campeao:     { icone: '🏆', rotulo: 'Campeões do dia', cor: 'var(--ball-yellow)',
+                   texto: ()=> (p.time ? escapeHtml(p.time) + ' levou' : 'Levaram') + (p.vitorias ? ' com ' + p.vitorias + (p.vitorias === 1 ? ' vitória' : ' vitórias') : '') + ': ' + muralNomes(p.ids) + '.' },
+    craque:      { icone: '🏅', rotulo: 'Craque do dia', cor: 'var(--ball-yellow)',
+                   texto: ()=> muralNomes(p.ids) + (p.ids.length > 1 ? ' foram eleitos Craque' : ' foi eleito(a) Craque') + ' pela galera.' + (p.murcha.length ? ' E o Bola Murcha (na zoeira): ' + muralNomes(p.murcha) + ' 😂' : '') },
+    titulos:     { icone: '👑', rotulo: 'Marca de títulos', cor: 'var(--ball-yellow)', texto: ()=> muralNomes(p.ids) + ' chegou a <strong>' + p.total + ' títulos</strong>.' },
+    jogos:       { icone: '🏐', rotulo: 'Marca de presença', cor: 'var(--neon-purple)', texto: ()=> muralNomes(p.ids) + ' completou <strong>' + p.total + ' dias de vôlei</strong>.' },
+    estreia:     { icone: '👋', rotulo: 'Estreia', cor: 'var(--neon-purple)', texto: ()=> muralNomes(p.ids) + ' jogou pela primeira vez. Bem-vindo(a) à quadra!' },
+    aniversario: { icone: '🎂', rotulo: 'Aniversário', cor: 'var(--accent)', texto: ()=> 'Hoje é dia de ' + muralNomes(p.ids) + '. Manda um parabéns! 🎉' },
+  };
+  const m = MODELOS[p.tipo];
+  const fotos = p.ids.slice(0, 6).map(id=> avatarHtml(getPlayer(id), 'sm')).join('') + (p.ids.length > 6 ? '<span class="mural-mais">+' + (p.ids.length - 6) + '</span>' : '');
+  const meu = minhas[p.id] || {};
+  return `<article class="mural-post" style="--cor:${m.cor}">
+    <div class="mural-post-cab">
+      <div class="mural-post-icone" aria-hidden="true">${m.icone}</div>
+      <div class="mural-post-quem"><div class="mural-post-rotulo">${m.rotulo}</div>
+        <div class="mural-post-quando">${muralHaQuanto(p.data, hoje)} · ${formatDate(p.data).slice(0, 5)}</div></div>
+    </div>
+    <p class="mural-post-texto">${m.texto()}</p>
+    <div class="mural-fotos">${fotos}</div>
+    <div class="mural-reacoes">${MURAL_REACOES.map(e=> `<button type="button" class="mural-reacao${meu[e] ? ' minha' : ''}" data-mural-post="${escapeHtml(p.id)}" data-mural-reacao="${e}" aria-pressed="${meu[e] ? 'true' : 'false'}"><span>${e}</span>${meu[e] ? '<span>1</span>' : ''}</button>`).join('')}</div>
+  </article>`;
+}
+function renderMural(){
+  const el = document.getElementById('mural-card');
+  if(!el) return;
+  if(!PREVIA_PRAIA){ el.style.display = 'none'; return; }
+  const hoje = hojeLocalIso();
+  const posts = postsDoMural(roundsOficiais(), VOTACOES, aniversariantesDoDia(DATA.players, hoje), hoje, 12);
+  const minhas = muralMinhasReacoes();
+  const eu = (typeof AUTH !== 'undefined' && AUTH && AUTH.jogadorId) ? getPlayer(AUTH.jogadorId) : null;
+  el.innerHTML = `<div class="mural-topo"><h2 class="mural-titulo">📣 Mural da galera</h2><span class="mural-previa">PRÉVIA</span></div>
+    <button type="button" class="mural-postar" data-mural-postar>${avatarHtml(eu, 'sm')}<span>Postar uma foto do jogo...</span><span aria-hidden="true">📷</span></button>
+    ${posts.length ? posts.slice(0, MURAL_MOSTRAR).map(p=> muralPostHtml(p, minhas, hoje)).join('') : '<div class="mural-vazio">Assim que sair o primeiro resultado, ele aparece aqui.</div>'}
+    ${posts.length > MURAL_MOSTRAR ? '<button type="button" class="mural-ver-mais" data-mural-mais>Ver mais novidades</button>' : ''}`;
+  el.style.display = '';
+}
+document.addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-mural-reacao]');
+  if(b){
+    const minhas = muralMinhasReacoes(), id = b.dataset.muralPost, em = b.dataset.muralReacao;
+    minhas[id] = minhas[id] || {};
+    if(minhas[id][em]) delete minhas[id][em]; else minhas[id][em] = true;
+    try{ localStorage.setItem('volei-mural-previa', JSON.stringify(minhas)); }catch(err){}
+    const ligou = !!minhas[id][em];
+    b.classList.toggle('minha', ligou); b.setAttribute('aria-pressed', ligou ? 'true' : 'false');
+    b.innerHTML = '<span>' + em + '</span>' + (ligou ? '<span>1</span>' : '');
+    if(ligou){ b.classList.add('pulo'); setTimeout(()=> b.classList.remove('pulo'), 400); }
+    return;
+  }
+  if(e.target.closest('[data-mural-mais]')){ MURAL_MOSTRAR += 4; renderMural(); return; }
+  if(e.target.closest('[data-mural-postar]')) mostrarToast('📷 Na prévia ainda não dá pra postar: as fotos do dia chegam na próxima fase.', 'info');
+});
 
 /* ---------- PALETA DE COR (identidade visual, independente de claro/escuro) ---------- */
 const PALETAS = [
