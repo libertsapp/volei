@@ -33,6 +33,7 @@ import {
 } from './amistosos.js';
 import { comTrava } from './trava.js';
 import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
+import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
 
 const naoDisponivel = (acao) => ({ error: 'Esta ação ainda não está disponível na versão Supabase (' + acao + ').' });
@@ -70,6 +71,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         // o bloco da liga nunca lança (schema ausente = bloco vazio), então pode correr em paralelo sem risco
         const [t, liga] = await Promise.all([repo.lerTudo(), lerBlocoLiga(deps)]);
         const votacoes = await lerBlocoVotacao(deps, t); // nunca lança: tabela ausente = lista vazia
+        const mural = await lerBlocoMural(deps, t); // idem: tabela ausente = null (o app segue sem o mural compartilhado)
         return {
           players: mapearJogadores(t.jogadores),
           removidos: mapearJogadoresRemovidos(t.jogadores), // arquivados: a aba Jogadores lista pra reativar; o resto do app ignora
@@ -80,7 +82,8 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           aoVivo: mapearAoVivo(t.ao_vivo, t.ao_vivo_log),
           financeiro: mapearFinanceiro(t),
           liga,
-          votacoes // Craque/Bola Murcha (v19.1): sem quem votou em quem; resultado só depois que fecha
+          votacoes, // Craque/Bola Murcha (v19.1): sem quem votou em quem; resultado só depois que fecha
+          mural // 📣 mural da galera (v22.7): reações, fotos, enquetes e palpites; sem quem reagiu nem quem votou em quê
         };
       } catch (erro) {
         return falhaInesperada(erro);
@@ -127,6 +130,15 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         // ⏰ lembrete do dia (v19.2): chamado pelo agendador (pg_cron), sem login; só age na janela e uma vez por jogo
         if (acao === 'lembreteDoDia') return await travar(() => lembreteDoDia(deps));
         if (acao === 'meusVotos') return await meusVotos(deps, b);
+        // 📣 mural da galera (v22.7): como a votação, só pede login com conta vinculada a um jogador (conferido lá dentro)
+        if (acao === 'meuMural') return await meuMural(deps, b);
+        if (acao === 'reagir') return await travar(() => reagir(deps, b));
+        if (acao === 'postarFoto') return await travar(() => postarFoto(deps, b));
+        if (acao === 'votarEnquete') return await travar(() => votarEnquete(deps, b));
+        if (acao === 'palpitar') return await travar(() => palpitar(deps, b));
+        if (acao === 'mandarSalve') return await travar(() => mandarSalve(deps, b));
+        // apagar post: o autor apaga o próprio; organizador/admin apagam qualquer um (a regra está dentro da ação)
+        if (acao === 'removerPostMural') return await travar(() => removerPostMural(deps, b));
 
         // inscrição de notificação push: igual ao check-in, livre, sem login (qualquer um que instalou o app). Com login
         // (sessão ou token), a inscrição fica ligada à conta para o aviso pessoal "você entrou na lista" (v18.7); login
@@ -189,6 +201,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           case 'addPendencia': return await travar(() => addPendencia(deps, b.pendencia, auth));
           case 'baixarPendencia': return await travar(() => baixarPendencia(deps, b.id, auth));
           case 'enviarNotificacao': return await enviarNotificacao(deps, b.mensagem, auth);
+          case 'criarEnquete': return await travar(() => criarEnquete(deps, b, auth)); // 📊 enquete rápida no mural (v22.7)
           // Ao Vivo (etapa 5): o .gs segurava a trava nas três
           case 'iniciarTransmissaoAoVivo': return await travar(() => iniciarTransmissaoAoVivo(deps, b.roundId, b.duracaoMinutos));
           case 'salvarParcialAoVivo': return await travar(() => salvarParcialAoVivo(deps, b.roundId, b.vitoriasPorTime));

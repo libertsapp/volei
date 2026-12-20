@@ -146,6 +146,34 @@ export function criarRepoSupabase(cliente, { esperar = esperarDeVerdade } = {}) 
       const { error } = await cliente.from('votos').delete().eq('data', data).eq('categoria', categoria).eq('eleitor_jogador_id', eleitorJogadorId);
       if (error) throw new Error('votos: ' + error.message);
     },
+    // mural da galera (ajuste 19): fora de TABELAS — tabela ausente derruba só o mural, nunca o GET
+    async lerMural() {
+      return comNovasTentativas(async () => {
+        const [p, m] = await Promise.all([cliente.from('mural_posts').select('*'), cliente.from('mural_marcas').select('*')]);
+        if (p.error) throw new Error('mural_posts: ' + p.error.message);
+        if (m.error) throw new Error('mural_marcas: ' + m.error.message);
+        return { posts: p.data, marcas: m.data };
+      }, esperar);
+    },
+    async inserirPostMural(linha) {
+      const { error } = await cliente.from('mural_posts').insert(linha);
+      if (error) throw new Error('mural_posts: ' + error.message);
+    },
+    // as marcas vão primeiro: se a segunda parte falhar, sobra um post sem reações (e não reações de um post que sumiu)
+    async removerPostMural(id) {
+      const m = await cliente.from('mural_marcas').delete().eq('post_id', id);
+      if (m.error) throw new Error('mural_marcas: ' + m.error.message);
+      const p = await cliente.from('mural_posts').delete().eq('id', id);
+      if (p.error) throw new Error('mural_posts: ' + p.error.message);
+    },
+    async gravarMarcaMural(linha) {
+      const { error } = await cliente.from('mural_marcas').upsert(linha, { onConflict: 'post_id,jogador_id,tipo,chave' });
+      if (error) throw new Error('mural_marcas: ' + error.message);
+    },
+    async removerMarcaMural(postId, jogadorId, tipo, chave) {
+      const { error } = await cliente.from('mural_marcas').delete().eq('post_id', postId).eq('jogador_id', jogadorId).eq('tipo', tipo).eq('chave', chave);
+      if (error) throw new Error('mural_marcas: ' + error.message);
+    },
     async inserirJogador(linha) {
       const { error } = await cliente.from('jogadores').insert(linha);
       if (error) throw new Error('jogadores: ' + error.message);

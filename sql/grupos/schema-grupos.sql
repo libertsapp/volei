@@ -178,6 +178,33 @@ create table votos (
   foreign key (grupo_id, data) references votacoes(grupo_id, data) on delete cascade
 );
 
+-- mural da galera (v22.7): o que as pessoas postam (foto, enquete) e o que cada jogador marcou (reação, voto, palpite, salve)
+create table mural_posts (
+  grupo_id uuid not null references grupos(id) on delete cascade,
+  id text not null,
+  tipo text not null check (tipo in ('foto', 'enquete')),
+  autor_jogador_id text not null default '',
+  autor_email text not null default '',
+  texto text not null default '',
+  foto_url text,
+  foto_arquivo text,
+  opcoes jsonb,
+  data date not null,
+  criado_em timestamptz not null default now(),
+  primary key (grupo_id, id)
+);
+create table mural_marcas (
+  grupo_id uuid not null references grupos(id) on delete cascade,
+  post_id text not null,
+  jogador_id text not null,
+  tipo text not null check (tipo in ('reacao', 'voto', 'palpite', 'salve')),
+  chave text not null default '',
+  valor text not null default '',
+  email text not null default '',
+  criado_em timestamptz not null default now(),
+  primary key (grupo_id, post_id, jogador_id, tipo, chave)
+);
+
 create table push_inscricoes (
   grupo_id uuid not null references grupos(id) on delete cascade,
   id text not null,
@@ -381,6 +408,8 @@ alter table sessoes enable row level security;
 alter table push_inscricoes enable row level security;
 alter table votacoes enable row level security;
 alter table votos enable row level security;
+alter table mural_posts enable row level security;
+alter table mural_marcas enable row level security;
 alter table fin_dias enable row level security;
 alter table fin_pagamentos enable row level security;
 alter table fin_creditos enable row level security;

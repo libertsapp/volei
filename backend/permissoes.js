@@ -64,5 +64,6 @@ export const PERMISSOES = {
   lancarPlacar:         ['organizador', 'admin'],
   confirmarPlacar:      ['organizador', 'admin'],
   contestarPlacar:      ['organizador', 'admin'],
-  enviarNotificacao:  ['organizador', 'admin']
+  enviarNotificacao:  ['organizador', 'admin'],
+  criarEnquete:       ['organizador', 'admin'] // 📊 enquete rápida no mural (v22.7); as outras ações do mural só pedem login
 };

@@ -20,6 +20,9 @@ export function criarRepoMemoria(dados = {}, opcoes = {}) {
   // votação do Craque/Bola Murcha (ajuste 17): fora de TABELAS — o GET lê à parte e engole a falta das tabelas
   const votacoes = (dados.votacoes || []).map((l) => ({ ...l }));
   let votos = (dados.votos || []).map((l) => ({ ...l }));
+  // mural da galera (ajuste 19): também fora de TABELAS — o GET lê à parte e engole a falta das tabelas
+  let muralPosts = (dados.mural_posts || []).map((l) => ({ ...l }));
+  let muralMarcas = (dados.mural_marcas || []).map((l) => ({ ...l }));
   const tabelas = {};
   for (const nome of TABELAS) tabelas[nome] = (dados[nome] || []).map((linha) => ({ ...linha }));
 
@@ -92,6 +95,25 @@ export function criarRepoMemoria(dados = {}, opcoes = {}) {
     },
     async removerVoto(data, categoria, eleitorJogadorId) {
       votos = votos.filter((v) => !(v.data === data && v.categoria === categoria && v.eleitor_jogador_id === eleitorJogadorId));
+    },
+    // mural da galera (ajuste 19)
+    async lerMural() { return { posts: structuredClone(muralPosts), marcas: structuredClone(muralMarcas) }; },
+    async inserirPostMural(linha) {
+      if (muralPosts.some((p) => p.id === linha.id)) throw new Error('duplicate key value violates unique constraint "mural_posts_pkey"');
+      muralPosts.push({ ...linha });
+    },
+    // apagar o post leva junto as reações e os votos dele
+    async removerPostMural(id) {
+      muralPosts = muralPosts.filter((p) => p.id !== id);
+      muralMarcas = muralMarcas.filter((m) => m.post_id !== id);
+    },
+    // uma marca por (post, jogador, tipo, chave): gravar de novo troca o valor
+    async gravarMarcaMural(linha) {
+      muralMarcas = muralMarcas.filter((m) => !(m.post_id === linha.post_id && m.jogador_id === linha.jogador_id && m.tipo === linha.tipo && m.chave === linha.chave));
+      muralMarcas.push({ ...linha });
+    },
+    async removerMarcaMural(postId, jogadorId, tipo, chave) {
+      muralMarcas = muralMarcas.filter((m) => !(m.post_id === postId && m.jogador_id === jogadorId && m.tipo === tipo && m.chave === chave));
     },
 
     async inserirJogador(linha) {

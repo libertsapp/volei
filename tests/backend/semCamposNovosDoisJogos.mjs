@@ -3,7 +3,8 @@
 // campos, em qualquer profundidade do objeto — eles aparecem dentro de arrays (checkins[], pagamentos[], creditos[]).
 // 'liga': bloco dos amistosos entre grupos (2026-10-12), só existe no backend novo (schema "liga")
 // 'votacoes': Craque/Bola Murcha (v19.1), só existe no backend novo
-const CAMPOS_NOVOS = new Set(['jogo', 'porJogo', 'jogoOrigem', 'jogos', 'checkinJogo2', 'horario', 'liga', 'votacoes']);
+// 'mural': mural da galera (v22.7), só existe no backend novo
+const CAMPOS_NOVOS = new Set(['jogo', 'porJogo', 'jogoOrigem', 'jogos', 'checkinJogo2', 'horario', 'liga', 'votacoes', 'mural']);
 
 export function semCamposNovos(valor) {
   if (Array.isArray(valor)) return valor.map(semCamposNovos);
