@@ -15503,7 +15503,7 @@ function s27PerfilHtml(id){
   const mes = melhorMesDe(oficiais, id), primeiro = primeiroJogoDe(oficiais, id);
   const item = (icone, rotulo, valor, sub)=> `<div class="s27-verso-item"><span aria-hidden="true">${icone}</span><div><small>${rotulo}</small><b>${valor}</b>${sub ? `<em>${sub}</em>` : ''}</div></div>`;
   const itens = [
-    sorte && getPlayer(sorte.id) ? item('🍀', 'Parceiro da sorte', s27Nome(sorte.id), `${sorte.vitorias} títulos em ${sorte.jogos} jogos juntos`) : '',
+    sorte && getPlayer(sorte.id) ? item('🍀', 'Parceiro da sorte', s27Nome(sorte.id), `${sorte.vitorias} ${sorte.vitorias === 1 ? 'título' : 'títulos'} em ${sorte.jogos} jogos juntos`) : '',
     carrasco && getPlayer(carrasco.id) ? item('😈', 'Carrasco', s27Nome(carrasco.id), `campeão em ${carrasco.derrotas} de ${carrasco.contra} rodadas contra`) : '',
     mes ? item('📅', 'Melhor mês', s27MesPorExtenso(mes.mes) + ' de ' + mes.mes.slice(0, 4), `${mes.titulos} ${mes.titulos === 1 ? 'título' : 'títulos'} em ${mes.jogos} ${mes.jogos === 1 ? 'jogo' : 'jogos'}`) : '',
     primeiro ? item('🏐', 'Primeiro jogo no grupo', formatDate(primeiro), muralHaQuanto(primeiro, hojeLocalIso())) : '',
