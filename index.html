@@ -179,6 +179,92 @@
   .jogador-card.jc-nivel-bronze .jc-anel{background:linear-gradient(135deg,#e6a06a,#9a5a2c 55%,#f0b98a);box-shadow:0 0 12px rgba(217,138,78,0.45);}
   .jc-falta{margin-top:6px;font:600 11.5px 'Work Sans',sans-serif;color:var(--ball-yellow);}
   body.light-mode .jc-falta{color:#9a6b00;}
+  /* 🏐 lances do jogo ao vivo (v23.0): painel "Jogo em quadra" dentro de cada transmissão, menu do jogador e resumo do jogo.
+     A cor de cada lado vem da classe time-cor-N (variável --ring), a mesma do anel das fotos do Ao Vivo. */
+  .lc-painel{margin:12px 0;padding:12px;border-radius:16px;background:var(--glass-bg);border:1px solid var(--glass-borda);}
+  .lc-topo{display:flex;align-items:baseline;gap:8px;font:600 13px 'Work Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:10px;}
+  .lc-topo small{font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;}
+  .lc-escolha{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;}
+  .lc-dica{font-size:12px;color:var(--muted);}
+  .lc-chip{font:600 12.5px 'Work Sans',sans-serif;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--chalk-dim);cursor:pointer;}
+  .lc-chip.on{background:color-mix(in srgb, var(--ring) 28%, transparent);border-color:var(--ring);color:var(--chalk);}
+  .lc-placar{display:flex;align-items:stretch;gap:8px;position:relative;margin-bottom:8px;}
+  .lc-lado{flex:1 1 0;min-width:0;border-radius:14px;padding:8px 6px 10px;text-align:center;position:relative;
+    background:color-mix(in srgb, var(--ring) 20%, var(--court-navy-2));border:1px solid color-mix(in srgb, var(--ring) 70%, transparent);}
+  .lc-nome{font:600 12px 'Work Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lc-num{display:block;width:100%;background:none;border:0;padding:0;color:var(--chalk);font:400 64px/1.05 'Anton',sans-serif;}
+  button.lc-num{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  button.lc-num:active{transform:scale(.94);}
+  .lc-menos{position:absolute;right:6px;bottom:6px;width:32px;height:28px;border-radius:9px;border:0;background:rgba(0,0,0,.28);color:var(--chalk);font:600 18px 'Work Sans',sans-serif;cursor:pointer;}
+  body.light-mode .lc-menos{background:rgba(0,0,0,.1);}
+  .lc-menos:disabled{opacity:.35;cursor:default;}
+  .lc-x{align-self:center;font:600 13px 'Work Sans',sans-serif;color:var(--muted);}
+  .lc-times{display:flex;gap:8px;margin-bottom:8px;}
+  .lc-time{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;}
+  .lc-jog{display:flex;align-items:center;gap:7px;width:100%;min-height:40px;padding:4px 6px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--chalk);text-align:left;font:500 13px 'Work Sans',sans-serif;}
+  button.lc-jog{cursor:pointer;}
+  button.lc-jog:active{background:color-mix(in srgb, var(--ring) 22%, transparent);}
+  .lc-jn{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lc-marcas{flex:none;font-size:12px;letter-spacing:1px;}
+  .lc-acoes{display:flex;gap:8px;margin:8px 0;}
+  .lc-acoes .btn{flex:1 1 0;padding:10px 6px;font-size:13px;}
+  .lc-feed{border-top:1px solid var(--line);padding-top:6px;}
+  .lc-lance{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0;color:var(--chalk-dim);}
+  .lc-lance b{color:var(--chalk);font-weight:600;}
+  .lc-ic{flex:none;width:22px;text-align:center;font-size:16px;}
+  .lc-pt{font-style:normal;font-weight:600;color:var(--ball-yellow);}
+  .lc-pt.adv{color:var(--danger);}
+  .lc-fins{display:flex;flex-direction:column;gap:5px;margin-top:8px;}
+  .lc-jogo-fim{text-align:left;font:500 12.5px 'Work Sans',sans-serif;padding:8px 10px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--chalk-dim);cursor:pointer;}
+  .lc-jogo-fim b{color:var(--chalk);}
+  .lc-jogo-fim span{float:right;color:var(--accent);font-weight:600;}
+  /* janelas (menu do jogador e resumo): por cima de qualquer modal do app (o mais alto é 300) */
+  .lc-veu{position:fixed;inset:0;z-index:400;background:rgba(4,8,18,.62);display:flex;align-items:center;justify-content:center;padding:16px;}
+  .lc-veu-baixo{align-items:flex-end;padding:0;}
+  .lc-menu{width:100%;max-width:520px;background:var(--court-navy-2);border-radius:22px 22px 0 0;border-top:2px solid var(--ring, var(--accent));padding:10px 14px calc(16px + env(safe-area-inset-bottom));animation:lc-sobe .22s cubic-bezier(.2,.8,.2,1);}
+  @keyframes lc-sobe{from{transform:translateY(100%);}to{transform:none;}}
+  @media (prefers-reduced-motion: reduce){ .lc-menu{animation:none;} }
+  .lc-alca{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px;}
+  .lc-quem{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--chalk);}
+  .lc-quem b{display:block;font-size:16px;}
+  .lc-quem small{color:var(--chalk-dim);font-size:12px;}
+  .lc-feitos{margin-left:auto;text-align:right;font-size:11px;color:var(--muted);}
+  .lc-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;}
+  .lc-botao{position:relative;background:var(--glass-bg);border:1px solid var(--line);border-radius:14px;padding:10px 2px 8px;text-align:center;cursor:pointer;color:var(--chalk);min-height:72px;}
+  .lc-botao.zoeira{border-style:dashed;}
+  .lc-botao:active{transform:scale(.94);}
+  .lc-e{font-size:26px;line-height:1.1;display:block;}
+  .lc-t{display:block;margin-top:4px;font:500 11px/1.15 'Work Sans',sans-serif;color:var(--chalk-dim);}
+  .lc-selo{position:absolute;top:-6px;right:-3px;font:600 10px 'Work Sans',sans-serif;padding:2px 6px;border-radius:999px;background:var(--ball-yellow);color:#101b33;}
+  .lc-selo.adv{background:var(--danger);color:#fff;}
+  .lc-explica{font-size:11.5px;line-height:1.4;color:var(--muted);}
+  .lc-resumo{width:100%;max-width:400px;max-height:88vh;overflow:auto;background:var(--court-navy-2);border:1px solid var(--glass-borda);border-radius:20px;padding:18px 16px;text-align:center;color:var(--chalk);}
+  .lc-resumo-rot{font:600 11px 'Work Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+  .lc-resumo-placar{font:400 52px/1.1 'Anton',sans-serif;}
+  .lc-resumo-placar span{color:var(--ring, var(--chalk));}
+  .lc-resumo-sub{font-size:13px;color:var(--chalk-dim);margin-bottom:12px;}
+  .lc-premio{display:flex;align-items:center;gap:10px;text-align:left;background:var(--glass-bg);border:1px solid color-mix(in srgb, var(--ball-yellow) 35%, transparent);border-radius:14px;padding:8px 10px;margin-bottom:7px;}
+  .lc-premio.zoeira{border:1px dashed var(--line);}
+  .lc-premio .lc-e{width:34px;text-align:center;flex:none;}
+  .lc-premio small{display:block;font:600 10.5px 'Work Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ball-yellow);}
+  .lc-premio.zoeira small{color:var(--chalk-dim);}
+  .lc-premio b{font-size:14px;}
+  .lc-q{margin-left:auto;font:700 13px 'Orbitron','Work Sans',sans-serif;}
+  .lc-resumo .btn{margin-top:8px;width:100%;}
+  /* cartão do jogador: os lances que ele mais fez no ano */
+  .jc-lances{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:6px;font-size:12px;color:var(--chalk-dim);}
+  .jc-lances span{white-space:nowrap;}
+  .jc-lances b{font-weight:600;color:var(--chalk);margin-left:2px;}
+  /* perfil do jogador */
+  .lc-perfil{margin-top:12px;}
+  .lc-perfil-titulo{font:600 12px 'Work Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:8px;}
+  .lc-perfil-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;}
+  .lc-perfil-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:12px;border:1px solid var(--line);background:var(--glass-bg);}
+  .lc-perfil-item.zoeira{border-style:dashed;}
+  .lc-perfil-item .lc-e{font-size:20px;flex:none;}
+  .lc-perfil-item small{display:block;font-size:11px;color:var(--chalk-dim);}
+  .lc-perfil-item b{font-size:16px;color:var(--chalk);}
+  .lc-perfil-item em{font-style:normal;font-size:10.5px;color:var(--muted);margin-left:6px;}
   .s27-cab{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
   .s27-icone{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;
     background:color-mix(in srgb, var(--cor, var(--accent)) 18%, transparent);border:1px solid color-mix(in srgb, var(--cor, var(--accent)) 45%, transparent);}
@@ -3204,6 +3290,14 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>27/12/2026 — v23.0: 🏐 Lances do jogo ao vivo</summary>
+          <div>
+            <p style="line-height:1.6;">No <strong>Ao Vivo</strong>, quem controla o placar agora escolhe os dois times que estão em quadra e marca o que cada jogador fez: toque no jogador e escolha o lance (🎯 ponto de saque, 💥 cortada, 🧱 bloqueio, 🦸 bola salva e também os de zoeira, como 🤕 levou bolada). Lance de ponto já soma no placar do jogo; erro dá o ponto pro adversário. Tocar no número soma um ponto sem dono e o − corrige.</p>
+            <p style="line-height:1.6;"><strong>🏁 Encerrar jogo</strong> dá +1 vitória ao time vencedor (as vitórias de cada time continuam como sempre) e mostra os destaques do jogo. Os lances de cada um aparecem no <strong>cartão do jogador</strong>, no perfil e no mural da galera.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>11/11/2026 — v22.0: 🚀 Visual novo no celular</summary>
           <div>
             <p style="line-height:1.6;">O app ganhou cara nova, pensada pro celular. No <strong>Início</strong>, um painel mostra o <strong>próximo jogo</strong>: dia, hora, contagem ("É hoje · faltam 3h"), o anel das vagas, quem já confirmou e o botão pra confirmar presença. Os avisos (replays, aniversários, "Quero jogar") agora deslizam de lado em vez de empilhar, e o cabeçalho ficou numa linha só — <strong>tema e som foram pro "Mais"</strong>.</p>
@@ -3896,7 +3990,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.8">v22.8</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 23.0">v23.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -3981,6 +4075,9 @@ const PERMISSOES_UI = {
   baixarPendencia:     ['organizador','admin'],
   enviarNotificacao:   ['organizador','admin'],
   criarEnquete:        ['organizador','admin'], // 📊 enquete no mural (v22.7)
+  marcarLance:         ['organizador','admin'], // 🏐 lances do jogo ao vivo (v23.0)
+  desfazerLance:       ['organizador','admin'],
+  encerrarJogoAoVivo:  ['organizador','admin'],
   moverCheckin:       ['organizador','admin'],
   salvarJogo2:        ['organizador','admin'],
   removerJogo2:       ['organizador','admin'],
@@ -4792,6 +4889,8 @@ function aplicarDados(json){
   LIGA = amiNormalizar(json.liga);
   VOTACOES = Array.isArray(json.votacoes) ? json.votacoes : [];
   MURAL = (json.mural && typeof json.mural === 'object') ? json.mural : null; // 📣 mural compartilhado (v22.7); null = grupo sem as tabelas
+  LANCES = (json.lances && typeof json.lances === 'object') ? json.lances : null; // 🏐 lances do jogo ao vivo (v23.0); null = grupo sem a tabela
+  LANCES_AOVIVO = (LANCES && Array.isArray(LANCES.aoVivo)) ? LANCES.aoVivo : [];
   if(json.grupo) aplicarIdentidade(json.grupo);
   aplicarLogo(SETTINGS.logoUrl); // depois da identidade do grupo: com logo, a imagem fica no lugar das iniciais
   reconstituirConvidadosDosCheckins();
@@ -8510,6 +8609,8 @@ function jogadorCardHtml(d, opcoes){
     </div>`;
   }
   const falta27 = (x27 && x27.falta) ? `<div class="jc-falta">🎯 ${escapeHtml(x27.falta)}</div>` : '';
+  // 🏐 lances em quadra no ano (v23.0): x27.lances = [{ e, t, n }], já ordenado por quem chama
+  const lances27 = (x27 && x27.lances && x27.lances.length) ? `<div class="jc-lances">${x27.lances.map(l=> `<span data-dica="${escapeHtml(l.t)} no ano" role="img" aria-label="${escapeHtml(l.t)}: ${l.n}">${l.e}<b>${l.n}</b></span>`).join('')}</div>` : '';
 
   const partesIcones = [];
   if(d.sexo === 'M') partesIcones.push('<i class="ti ti-gender-male jc-sexo jc-sexo-M" data-dica="Masculino" role="img" aria-label="Masculino"></i>');
@@ -8582,7 +8683,7 @@ function jogadorCardHtml(d, opcoes){
       ${leading}<div class="jc-avatar-bloco"><div class="jc-anel">${foto}</div>${hex}${baloes}</div>
       <div class="jc-info">
         <div class="jc-linha-nome">${nome}${fogo}${mov}${icones}${estrelasInline}</div>
-        ${apelido}${tags}${resumo}${falta27}
+        ${apelido}${tags}${resumo}${falta27}${lances27}
       </div>
       ${acoes}
     </div>
@@ -8758,7 +8859,7 @@ function postsSociais2027(rounds, quantosDias){
 }
 // junta os posts do mural com os sociais, do mais novo pro mais antigo (mesma ordem de tipos dentro do dia)
 function juntarPostsDoMural(a, b, limite){
-  const ordem = { aniversario: 0, enquete: 1, foto: 2, craque: 3, campeao: 4, recorde: 5, rival: 6, titulos: 7, jogos: 8, estreia: 9 };
+  const ordem = { aniversario: 0, enquete: 1, foto: 2, craque: 3, campeao: 4, lances: 4.5, recorde: 5, rival: 6, titulos: 7, jogos: 8, estreia: 9 };
   return (a || []).concat(b || []).sort((x, y)=> y.data.localeCompare(x.data) || (ordem[x.tipo] || 0) - (ordem[y.tipo] || 0) || (y.peso || 0) - (x.peso || 0) || x.id.localeCompare(y.id))
     .slice(0, limite || 12);
 }
@@ -8874,6 +8975,108 @@ function dadosDoResumoDaSemana(rounds, votacoes){
 }
 // </social-2027-puro>
 
+// <lances-puro>
+/* 🏐 LANCES DO JOGO AO VIVO (v23.0) — contas puras (sem DOM nem DATA), testadas em tests/lances.test.js.
+   Cada linha vinda do servidor: { id, roundId, jogo, timeA, timeB, time, jogadorId, tipo, em }.
+   efeito: 'ponto' = +1 pro time do jogador; 'erro' = +1 pro adversário; '' = só registra (z = zoeira).
+   "ponto"/"menos" (toque no número) e "fim" (jogo encerrado) são linhas sem jogador. A MESMA regra vive em backend/lances.js. */
+var LANCES_TIPOS = [
+  { id: 'saque',       e: '🎯', t: 'Ponto de saque',      efeito: 'ponto', premio: 'Rei do saque' },
+  { id: 'cortada',     e: '💥', t: 'Cortada',             efeito: 'ponto', premio: 'Braço de ouro' },
+  { id: 'bloqueio',    e: '🧱', t: 'Bloqueio',            efeito: 'ponto', premio: 'Paredão' },
+  { id: 'largada',     e: '👌', t: 'Largadinha',          efeito: 'ponto', premio: 'Mão de seda' },
+  { id: 'salvou',      e: '🦸', t: 'Bola salva',          efeito: '',      premio: 'Anjo da guarda' },
+  { id: 'levantou',    e: '🤲', t: 'Levantou na medida',  efeito: '',      premio: 'Garçom' },
+  { id: 'errou_saque', e: '🙈', t: 'Errou o saque',       efeito: 'erro',  premio: 'Saque pra fora' },
+  { id: 'rede',        e: '🕸️', t: 'Bola na rede',        efeito: 'erro',  premio: 'Amigo da rede' },
+  { id: 'bolada',      e: '🤕', t: 'Levou bolada',        efeito: '', z: 1, premio: 'Troféu bolada' },
+  { id: 'furou',       e: '👻', t: 'Furou a bola',        efeito: '', z: 1, premio: 'Caça-fantasma' },
+  { id: 'lua',         e: '🚀', t: 'Mandou pra lua',      efeito: '', z: 1, premio: 'Astronauta' },
+  { id: 'deixa',       e: '🤝', t: '"Deixa que eu deixo"', efeito: '', z: 1, premio: 'Deixa que eu deixo' },
+];
+function lanceTipo(id){ return LANCES_TIPOS.find(function(t){ return t.id === id; }) || null; }
+// placar de pontos de UM jogo: { a, b } na ordem timeA × timeB
+function lancesPlacarDoJogo(linhas){
+  var p = { a: 0, b: 0 };
+  (linhas || []).forEach(function(l){
+    var lado = l.time === l.timeA ? 'a' : 'b', outro = lado === 'a' ? 'b' : 'a';
+    var tipo = lanceTipo(l.tipo);
+    if(l.tipo === 'ponto' || (tipo && tipo.efeito === 'ponto')) p[lado]++;
+    else if(tipo && tipo.efeito === 'erro') p[outro]++;
+    else if(l.tipo === 'menos') p[lado] = Math.max(0, p[lado] - 1);
+  });
+  return p;
+}
+// separa as linhas de uma rodada em jogos: o que está em andamento (o último, se não tem "fim") e os encerrados
+function lancesJogos(linhasDaRodada){
+  var porJogo = {};
+  (linhasDaRodada || []).forEach(function(l){ (porJogo[l.jogo] || (porJogo[l.jogo] = [])).push(l); });
+  var numeros = Object.keys(porJogo).map(Number).sort(function(x, y){ return x - y; });
+  var aberto = null, encerrados = [];
+  numeros.forEach(function(n, i){
+    var linhas = porJogo[n], p = lancesPlacarDoJogo(linhas);
+    var fim = linhas.filter(function(l){ return l.tipo === 'fim'; })[0];
+    var jogo = { jogo: n, timeA: linhas[0].timeA, timeB: linhas[0].timeB, linhas: linhas, placar: [p.a, p.b] };
+    if(fim){ jogo.vencedor = fim.time; encerrados.push(jogo); }
+    else if(i === numeros.length - 1) aberto = jogo;
+    else encerrados.push(jogo); // jogo antigo sem "fim" (não deveria existir): não trava o próximo
+  });
+  return { aberto: aberto, encerrados: encerrados, proximo: (numeros.length ? numeros[numeros.length - 1] : 0) + 1 };
+}
+// { jogadorId: { tipo: quantas } } só dos lances de jogador
+function lancesTotais(linhas){
+  var t = {};
+  (linhas || []).forEach(function(l){
+    if(!l.jogadorId || !lanceTipo(l.tipo)) return;
+    var j = t[l.jogadorId] || (t[l.jogadorId] = {});
+    j[l.tipo] = (j[l.tipo] || 0) + 1;
+  });
+  return t;
+}
+// ícones do que cada jogador já fez no jogo, na ordem em que aconteceu: { jogadorId: ['🎯','💥'] }
+function lancesMarcas(linhas){
+  var m = {};
+  (linhas || []).forEach(function(l){
+    var tipo = lanceTipo(l.tipo);
+    if(l.jogadorId && tipo) (m[l.jogadorId] || (m[l.jogadorId] = [])).push(tipo.e);
+  });
+  return m;
+}
+// os "prêmios": pra cada tipo de lance, quem mais fez (empate divide). existe(id) tira quem saiu do grupo.
+function lancesDestaques(porJogador, existe){
+  var saida = [];
+  LANCES_TIPOS.forEach(function(tipo){
+    var maior = 0, ids = [];
+    Object.keys(porJogador || {}).forEach(function(id){
+      if(existe && !existe(id)) return;
+      var n = (porJogador[id] || {})[tipo.id] || 0;
+      if(n > maior){ maior = n; ids = [id]; }
+      else if(n === maior && n > 0) ids.push(id);
+    });
+    if(maior > 0) saida.push({ tipo: tipo.id, e: tipo.e, titulo: tipo.premio, ids: ids.sort(), n: maior, zoeira: !!tipo.z });
+  });
+  return saida;
+}
+// linha do cartão: os lances que o jogador mais fez (do maior pro menor; empate segue a ordem do menu)
+function lancesDoCartao(totais, limite){
+  return LANCES_TIPOS.map(function(tipo, i){ return { id: tipo.id, e: tipo.e, t: tipo.t, n: (totais || {})[tipo.id] || 0, ordem: i }; })
+    .filter(function(x){ return x.n > 0; })
+    .sort(function(x, y){ return y.n - x.n || x.ordem - y.ordem; })
+    .slice(0, limite || 5)
+    .map(function(x){ return { id: x.id, e: x.e, t: x.t, n: x.n }; });
+}
+// posts do mural "Destaques em quadra": um por dia com lance marcado (até 3 prêmios sérios + 2 de zoeira)
+function postsDeLances(dias, existe, quantos){
+  return (dias || []).slice(0, quantos || 3).map(function(d){
+    var todos = lancesDestaques(d.porJogador, existe);
+    var destaques = todos.filter(function(x){ return !x.zoeira; }).slice(0, 3).concat(todos.filter(function(x){ return x.zoeira; }).slice(0, 2));
+    var ids = [];
+    destaques.forEach(function(x){ x.ids.forEach(function(id){ if(ids.indexOf(id) < 0) ids.push(id); }); });
+    return { id: 'lances:' + d.data, tipo: 'lances', data: d.data, ids: ids, destaques: destaques };
+  }).filter(function(p){ return p.destaques.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(p.data); });
+}
+// </lances-puro>
+
 // <card-dados>
 /* Camada fina entre o app (DATA) e o cartão puro. contextoCards() é chamado UMA vez por render
    (e não uma vez por jogador): computeRanking e computeBadges percorrem todas as rodadas. */
@@ -8903,7 +9106,8 @@ function montarDadosCard(p, ctx, extras){
     estrelasHtml: (ctx.mostrarEstrelas && nota > 0) ? starsDisplay(p.estrelas) : '',
     ausenciaHtml: '', tagsExtraHtml: '', acoesHtml: '',
     extra2027: ctx.ultimos ? { movimento: (ctx.movimento || {})[p.id] || 0, ultimos: ctx.ultimos[p.id] || ctx.ultimos.__vazio,
-      nivel: nivelDaTemporada(((ctx.pontos || {})[p.id] || { pontos: 0 }).pontos).nivel, falta: s27FaltaTexto((ctx.falta || {})[p.id]) } : null
+      nivel: nivelDaTemporada(((ctx.pontos || {})[p.id] || { pontos: 0 }).pontos).nivel, falta: s27FaltaTexto((ctx.falta || {})[p.id]),
+      lances: typeof lancesDoJogadorNoCartao === 'function' ? lancesDoJogadorNoCartao(p.id) : [] } : null
   }, extras || {});
 }
 /* Versão BARATA de montarDadosCard, pro cartão reduzido (Check-in, Sorteio, Histórico, Nova Rodada):
@@ -10425,6 +10629,208 @@ function fecharEdicaoDeRodada(){
 }
 document.getElementById('cancel-edit-round-btn').addEventListener('click', fecharEdicaoDeRodada);
 
+/* ---------- 🏐 LANCES DO JOGO AO VIVO (v23.0) ----------
+   Dentro de cada transmissão do Ao Vivo entra o painel "Jogo em quadra": quem controla o placar escolhe os DOIS times
+   que estão jogando, toca no jogador pra abrir o menu de lances (ponto de saque, cortada, levou bolada...) e toca no
+   número pra somar um ponto sem dono (o − corrige). "Encerrar jogo" dá +1 VITÓRIA ao vencedor (as vitórias por time
+   continuam existindo e ajustáveis como sempre) e zera o placar de pontos. Quem só assiste vê o placar e o lance a lance.
+   As contas ficam no bloco <lances-puro>; o servidor é backend/lances.js. LANCES = bloco "lances" do GET (null = grupo
+   sem a tabela: o painel nem aparece). Sem valor inicial de propósito: aplicarDados pode rodar antes desta linha. */
+var LANCES, LANCES_AOVIVO;
+var LANCES_QUADRA = {};   // roundId -> [timeA, timeB] escolhidos neste aparelho enquanto o jogo não começou
+var LANCES_FILA = Promise.resolve(); // os toques saem em fila, na ordem em que foram dados
+var LANCES_ENVIANDO = 0, LANCES_SEQ = 0;
+function lancesLinhas(roundId){ return (LANCES_AOVIVO || []).filter(l=> l.roundId === roundId); }
+function lancesNomeCurto(id){ const p = getPlayer(id); return p ? escapeHtml(nomeNoCartao(p)) : '(removido)'; }
+// os dois times em quadra desta rodada: os do jogo em andamento; senão os escolhidos aqui; senão, com só 2 times, os dois
+function lancesPar(r, jogos){
+  if(jogos.aberto) return [jogos.aberto.timeA, jogos.aberto.timeB];
+  const q = LANCES_QUADRA[r.id];
+  if(q && q.length === 2 && r.times[q[0]] && r.times[q[1]]) return q;
+  return r.times.filter(Boolean).length === 2 ? [0, 1] : null;
+}
+function lancesLinhaDoFeed(r, l){
+  const tipo = lanceTipo(l.tipo), time = r.times[l.time] ? escapeHtml(r.times[l.time].nome) : 'Time';
+  if(tipo) return `<div class="lc-lance"><span class="lc-ic">${tipo.e}</span><span><b>${lancesNomeCurto(l.jogadorId)}</b> · ${tipo.t}${tipo.efeito === 'ponto' ? ' <i class="lc-pt">+1</i>' : tipo.efeito === 'erro' ? ' <i class="lc-pt adv">+1 adv</i>' : ''}</span></div>`;
+  if(l.tipo === 'ponto') return `<div class="lc-lance"><span class="lc-ic">➕</span><span>Ponto do <b>${time}</b></span></div>`;
+  if(l.tipo === 'menos') return `<div class="lc-lance"><span class="lc-ic">✏️</span><span>Placar corrigido: <b>${time}</b> −1</span></div>`;
+  return '';
+}
+function lancesPainelHtml(r, podeControlar){
+  if(!LANCES) return '';
+  const jogos = lancesJogos(lancesLinhas(r.id));
+  const par = lancesPar(r, jogos);
+  if(!podeControlar && !jogos.aberto && !jogos.encerrados.length) return ''; // quem assiste só vê quando há algo marcado
+  const nomeTime = (i)=> r.times[i] ? escapeHtml(r.times[i].nome) : 'Time';
+  let escolha = '';
+  if(podeControlar && !jogos.aberto && r.times.filter(Boolean).length > 2){
+    const q = LANCES_QUADRA[r.id] || [];
+    escolha = `<div class="lc-escolha"><span class="lc-dica">Quem está em quadra?</span>
+      ${r.times.map((t, i)=> t ? `<button type="button" class="lc-chip ${classeCorDoTime(i)} ${q.indexOf(i) >= 0 ? 'on' : ''}" data-lc-time="${i}" aria-pressed="${q.indexOf(i) >= 0}">${escapeHtml(t.nome)}</button>` : '').join('')}</div>`;
+  }
+  let quadra = '';
+  if(par){
+    const linhas = jogos.aberto ? jogos.aberto.linhas : [];
+    const p = lancesPlacarDoJogo(linhas), marcas = lancesMarcas(linhas);
+    const lado = (i, pontos)=> `<div class="lc-lado ${classeCorDoTime(i)}">
+        <div class="lc-nome">${nomeTime(i)}</div>
+        ${podeControlar ? `<button type="button" class="lc-num" data-lc-ponto="${i}" aria-label="Mais um ponto para ${nomeTime(i)} (hoje ${pontos})">${pontos}</button>
+          <button type="button" class="lc-menos" data-lc-menos="${i}" aria-label="Tirar um ponto de ${nomeTime(i)}" ${pontos <= 0 ? 'disabled' : ''}>−</button>`
+          : `<div class="lc-num">${pontos}</div>`}
+      </div>`;
+    const jogadores = (i)=> `<div class="lc-time ${classeCorDoTime(i)}">${(r.times[i].playerIds || []).map(pid=>{
+        const pl = getPlayer(pid);
+        if(!pl) return '';
+        const dentro = `${avatarHtml(pl, 'sm')}<span class="lc-jn">${escapeHtml(nomeNoCartao(pl))}</span><span class="lc-marcas">${(marcas[pid] || []).slice(-4).join('')}</span>`;
+        return podeControlar ? `<button type="button" class="lc-jog" data-lc-jog="${escapeHtml(pid)}" data-lc-do-time="${i}">${dentro}</button>` : `<div class="lc-jog">${dentro}</div>`;
+      }).join('')}</div>`;
+    quadra = `<div class="lc-placar">${lado(par[0], p.a)}<span class="lc-x" aria-hidden="true">×</span>${lado(par[1], p.b)}</div>
+      <div class="lc-times">${jogadores(par[0])}${jogadores(par[1])}</div>
+      ${podeControlar ? `<div class="lc-dica">👆 toque no jogador pra marcar um lance · toque no número pra +1 sem dono</div>
+        <div class="lc-acoes">
+          <button type="button" class="btn secondary" data-lc-desfazer ${linhas.length ? '' : 'disabled'}>↩ Desfazer</button>
+          <button type="button" class="btn" data-lc-encerrar ${linhas.length ? '' : 'disabled'}>🏁 Encerrar jogo</button>
+        </div>` : ''}
+      ${linhas.length ? `<div class="lc-feed">${linhas.slice(-5).reverse().map(l=> lancesLinhaDoFeed(r, l)).join('')}</div>` : ''}`;
+  }
+  const antigos = jogos.encerrados.slice().reverse().map(j=>
+    `<button type="button" class="lc-jogo-fim" data-lc-resumo="${j.jogo}">🏁 Jogo ${j.jogo}: <b>${nomeTime(j.timeA)}</b> ${j.placar[0]} × ${j.placar[1]} <b>${nomeTime(j.timeB)}</b> <span>ver destaques</span></button>`).join('');
+  return `<div class="lc-painel" data-lc-round="${escapeHtml(r.id)}" role="group" aria-label="Jogo em quadra">
+      <div class="lc-topo"><span>🏐 Jogo em quadra</span>${jogos.aberto ? `<small>jogo ${jogos.aberto.jogo}</small>` : ''}</div>
+      ${escolha}${quadra}${antigos ? `<div class="lc-fins">${antigos}</div>` : ''}
+    </div>`;
+}
+// envia uma ação dos lances em fila. "otimista" (opcional) é a linha que já aparece na tela antes da resposta.
+function lancesEnviar(roundId, action, payload, otimista){
+  if(otimista){ LANCES_AOVIVO = (LANCES_AOVIVO || []).concat([otimista]); renderAoVivo(); }
+  LANCES_ENVIANDO++;
+  LANCES_FILA = LANCES_FILA.then(async ()=>{
+    let json;
+    try{
+      const cred = await requireAuth(action);
+      if(!cred) json = { error: '' }; // o aviso já saiu no requireAuth
+      else{
+        const res = await fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action, roundId, sessao: cred.sessao || '', idToken: cred.idToken || '' }, payload || {})) });
+        json = (await res.json()) || { error: 'Sem resposta do servidor.' };
+      }
+    }catch(e){ json = { error: 'Sem conexão. Tente de novo.' }; }
+    LANCES_ENVIANDO--;
+    if(otimista) LANCES_AOVIVO = (LANCES_AOVIVO || []).filter(l=> l.id !== otimista.id);
+    if(json.error != null){
+      if(json.error && sessaoExpirou(json.error)) tratarSessaoExpirada();
+      else if(json.error) mostrarToast(json.error, 'erro');
+    } else if(Array.isArray(json.lances)){
+      // a resposta traz a rodada inteira: troca as linhas dela, mantendo os toques que ainda estão na fila
+      LANCES_AOVIVO = (LANCES_AOVIVO || []).filter(l=> l.roundId !== roundId || String(l.id).indexOf('tmp-') === 0).concat(json.lances);
+    }
+    renderAoVivo();
+    return json;
+  });
+  return LANCES_FILA;
+}
+function lancesMarcar(r, time, jogadorId, tipo){
+  const jogos = lancesJogos(lancesLinhas(r.id)), par = lancesPar(r, jogos);
+  if(!par){ mostrarToast('Escolha os dois times que estão em quadra.', 'erro'); return; }
+  if(tipo === 'menos' && (time === par[0] ? lancesPlacarDoJogo(jogos.aberto ? jogos.aberto.linhas : []).a : lancesPlacarDoJogo(jogos.aberto ? jogos.aberto.linhas : []).b) <= 0) return;
+  const otimista = { id: 'tmp-' + (++LANCES_SEQ), roundId: r.id, jogo: jogos.aberto ? jogos.aberto.jogo : jogos.proximo, timeA: par[0], timeB: par[1], time, jogadorId: jogadorId || '', tipo, em: new Date().toISOString() };
+  lancesEnviar(r.id, 'marcarLance', { timeA: par[0], timeB: par[1], time, jogadorId: jogadorId || '', tipo }, otimista);
+}
+// janela de baixo pra cima com os lances do jogador (z-index acima dos modais do app, que vão até 300)
+function lancesFecharJanela(){ const v = document.getElementById('lc-veu'); if(v) v.remove(); }
+function lancesAbrirJanela(html, classe){
+  lancesFecharJanela();
+  const veu = document.createElement('div');
+  veu.id = 'lc-veu'; veu.className = 'lc-veu ' + (classe || '');
+  veu.innerHTML = html;
+  veu.addEventListener('click', (e)=>{ if(e.target === veu || e.target.closest('[data-lc-fechar]')) lancesFecharJanela(); });
+  document.body.appendChild(veu);
+  return veu;
+}
+function lancesAbrirMenu(r, time, jogadorId){
+  const pl = getPlayer(jogadorId);
+  if(!pl || !r.times[time]) return;
+  const jogos = lancesJogos(lancesLinhas(r.id));
+  const feitos = (lancesMarcas(jogos.aberto ? jogos.aberto.linhas : [])[jogadorId] || []).join('');
+  const veu = lancesAbrirJanela(`<div class="lc-menu ${classeCorDoTime(time)}" role="dialog" aria-label="Lances de ${escapeHtml(nomeNoCartao(pl))}">
+      <div class="lc-alca" aria-hidden="true"></div>
+      <div class="lc-quem">${avatarHtml(pl, 'sm')}<div><b>${escapeHtml(nomeNoCartao(pl))}</b><small>${escapeHtml(r.times[time].nome)}</small></div>${feitos ? `<span class="lc-feitos">neste jogo<br>${feitos}</span>` : ''}</div>
+      <div class="lc-grade">${LANCES_TIPOS.map(t=> `<button type="button" class="lc-botao${t.z ? ' zoeira' : ''}" data-lc-tipo="${t.id}"><span class="lc-e">${t.e}</span><span class="lc-t">${escapeHtml(t.t)}</span>${t.efeito === 'ponto' ? '<span class="lc-selo">+1</span>' : t.efeito === 'erro' ? '<span class="lc-selo adv">+1 adv</span>' : ''}</button>`).join('')}</div>
+      <div class="lc-explica"><b class="lc-pt">+1</b> soma no placar do time · <b class="lc-pt adv">+1 adv</b> dá o ponto pro adversário · tracejado = só zoeira</div>
+    </div>`, 'lc-veu-baixo');
+  veu.querySelectorAll('[data-lc-tipo]').forEach(b=> b.addEventListener('click', ()=>{
+    const tipo = lanceTipo(b.dataset.lcTipo);
+    lancesFecharJanela();
+    lancesMarcar(r, time, jogadorId, tipo.id);
+    mostrarToast(tipo.e + ' ' + nomeNoCartao(pl) + ': ' + tipo.t, 'sucesso', 1400);
+  }));
+}
+// "Fim de jogo": os prêmios do jogo, montados com o que foi marcado
+function lancesAbrirResumo(r, numero){
+  const j = lancesJogos(lancesLinhas(r.id)).encerrados.find(x=> x.jogo === numero);
+  if(!j) return;
+  const nome = (i)=> r.times[i] ? escapeHtml(r.times[i].nome) : 'Time';
+  const premios = lancesDestaques(lancesTotais(j.linhas), id=> !!getPlayer(id));
+  lancesAbrirJanela(`<div class="lc-resumo" role="dialog" aria-label="Fim de jogo">
+      <div class="lc-resumo-rot">Fim de jogo ${j.jogo}</div>
+      <div class="lc-resumo-placar"><span class="${classeCorDoTime(j.timeA)}">${j.placar[0]}</span> × <span class="${classeCorDoTime(j.timeB)}">${j.placar[1]}</span></div>
+      <div class="lc-resumo-sub">${j.vencedor != null ? `<b>${nome(j.vencedor)}</b> venceu ${nome(j.vencedor === j.timeA ? j.timeB : j.timeA)}` : `${nome(j.timeA)} × ${nome(j.timeB)}`}</div>
+      ${premios.length ? premios.map(x=> `<div class="lc-premio${x.zoeira ? ' zoeira' : ''}"><span class="lc-e">${x.e}</span><div><small>${escapeHtml(x.titulo)}</small><b>${x.ids.map(lancesNomeCurto).join(', ')}</b></div><span class="lc-q">${x.n}×</span></div>`).join('')
+        : '<div class="mural-vazio">Nenhum lance de jogador foi marcado neste jogo.</div>'}
+      <button type="button" class="btn" data-lc-fechar>Fechar</button>
+    </div>`);
+}
+async function lancesEncerrar(r){
+  const jogos = lancesJogos(lancesLinhas(r.id));
+  if(!jogos.aberto) return;
+  const j = jogos.aberto, nome = (i)=> r.times[i] ? r.times[i].nome : 'Time';
+  if(j.placar[0] === j.placar[1]){ mostrarToast('O placar está empatado: ajuste antes de encerrar o jogo.', 'erro'); return; }
+  const vencedor = j.placar[0] > j.placar[1] ? j.timeA : j.timeB;
+  if(!confirm(`Encerrar o jogo?\n\n${nome(j.timeA)} ${j.placar[0]} × ${j.placar[1]} ${nome(j.timeB)}\n\n+1 vitória para ${nome(vencedor)}.`)) return;
+  const json = await lancesEnviar(r.id, 'encerrarJogoAoVivo', {});
+  if(!json || json.error != null) return;
+  // se havia vitórias ainda não salvas neste aparelho, a vitória nova entra nelas também (senão o "Salvar parcial" a apagaria)
+  if(AOVIVO_PENDENTE.has(r.id) && AOVIVO_VITORIAS_LOCAIS.has(r.id)) AOVIVO_VITORIAS_LOCAIS.get(r.id)[json.vencedor]++;
+  delete LANCES_QUADRA[r.id];
+  mostrarToast('🏆 +1 vitória para ' + nome(json.vencedor), 'sucesso');
+  await recarregarAoVivo();
+  lancesAbrirResumo(r, j.jogo);
+}
+document.addEventListener('click', (e)=>{
+  const painel = e.target.closest ? e.target.closest('.lc-painel') : null;
+  if(!painel) return;
+  const r = DATA.aoVivo.rounds.find(x=> x.id === painel.dataset.lcRound);
+  if(!r) return;
+  const alvo = (attr)=> e.target.closest('[' + attr + ']');
+  let b;
+  if((b = alvo('data-lc-resumo'))){ lancesAbrirResumo(r, Number(b.dataset.lcResumo)); return; }
+  if(!temPermissao('marcarLance')) return;
+  if((b = alvo('data-lc-time'))){
+    // escolhe os dois times em quadra: o terceiro toque troca o mais antigo; tocar de novo num escolhido tira
+    const i = Number(b.dataset.lcTime), q = (LANCES_QUADRA[r.id] || []).slice();
+    const onde = q.indexOf(i);
+    if(onde >= 0) q.splice(onde, 1); else { q.push(i); if(q.length > 2) q.shift(); }
+    LANCES_QUADRA[r.id] = q;
+    renderAoVivo();
+  }
+  else if((b = alvo('data-lc-jog'))) lancesAbrirMenu(r, Number(b.dataset.lcDoTime), b.dataset.lcJog);
+  else if((b = alvo('data-lc-menos'))) lancesMarcar(r, Number(b.dataset.lcMenos), '', 'menos');
+  else if((b = alvo('data-lc-ponto'))) lancesMarcar(r, Number(b.dataset.lcPonto), '', 'ponto');
+  else if(alvo('data-lc-desfazer')) lancesEnviar(r.id, 'desfazerLance', {});
+  else if(alvo('data-lc-encerrar')) lancesEncerrar(r);
+});
+// linha do cartão do jogador e bloco do perfil (totais do ano corrente; "de sempre" no perfil)
+function lancesDoJogadorNoCartao(id){
+  return (typeof LANCES !== 'undefined' && LANCES && LANCES.porJogador) ? lancesDoCartao(LANCES.porJogador[id], 5) : [];
+}
+function lancesPerfilHtml(id){
+  if(typeof LANCES === 'undefined' || !LANCES) return '';
+  const ano = (LANCES.porJogador || {})[id] || {}, geral = (LANCES.geral || {})[id] || {};
+  const itens = LANCES_TIPOS.filter(t=> geral[t.id]).map(t=>
+    `<div class="lc-perfil-item${t.z ? ' zoeira' : ''}"><span class="lc-e">${t.e}</span><div><small>${escapeHtml(t.t)}</small><b>${ano[t.id] || 0}</b><em>${geral[t.id]} no total</em></div></div>`).join('');
+  return itens ? `<div class="lc-perfil"><div class="lc-perfil-titulo">🏐 Lances em quadra · ${escapeHtml(LANCES.ano || '')}</div><div class="lc-perfil-grade">${itens}</div></div>` : '';
+}
+
 /* ---------- AO VIVO ---------- */
 let AOVIVO_POLL_TIMER = null;
 let AOVIVO_CRONOMETRO_TIMER = null;
@@ -10448,6 +10854,8 @@ async function recarregarAoVivo(){
     const json = await res.json();
     if(!json || json.error) return;
     DATA.aoVivo = { rounds: json.rounds || [], log: json.log || [] };
+    // 🏐 lances das rodadas ao vivo (v23.0); com toque ainda na fila, quem manda é a resposta dele (senão a tela piscaria)
+    if(!LANCES_ENVIANDO) LANCES_AOVIVO = Array.isArray(json.lances) ? json.lances : [];
   }catch(e){
     console.error('Falha ao atualizar o Ao Vivo', e);
     return;
@@ -10658,6 +11066,7 @@ function renderAoVivo(){
         <span class="history-date">${formatDate(r.data)} — início ${new Date(r.iniciadoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>
         <span class="aovivo-timer" data-aovivo-timer="${r.id}"></span>
       </div>
+      ${lancesPainelHtml(r, podeControlar)}
       ${AOVIVO_REDUZIDO ? `<div class="rz-times">${r.times.map((t, idx)=> aoVivoTimeReduzidoHtml(r, t, idx, vitoriasAtuais[idx], vitoriasAtuais[idx] > 0 && vitoriasAtuais[idx] === maiorPontuacao, podeControlar)).join('')}</div>` : `
       <div class="history-teams">
         ${r.times.map((t, idx)=>`
@@ -15189,6 +15598,7 @@ function muralPostHtml(p, minhas, hoje){
     aniversario: { icone: '🎂', rotulo: 'Aniversário', cor: 'var(--accent)', texto: ()=> 'Hoje é dia de ' + muralNomes(p.ids) + '. Manda um parabéns! 🎉' },
     foto:        { icone: '📷', rotulo: 'Foto do dia', cor: 'var(--accent)', texto: ()=> (p.ids.length ? muralNomes(p.ids) : '<strong>Alguém</strong>') + (p.texto ? ': ' + escapeHtml(p.texto) : ' postou uma foto.') },
     enquete:     { icone: '📊', rotulo: 'Enquete', cor: 'var(--neon-purple)', texto: ()=> escapeHtml(p.texto) },
+    lances:      { icone: '🏐', rotulo: 'Destaques em quadra', cor: 'var(--accent)', texto: ()=> p.destaques.map(d=> d.e + ' ' + escapeHtml(d.titulo) + ': ' + muralNomes(d.ids) + ' (' + d.n + ')').join(' · ') },
   };
   const m = MODELOS[p.tipo];
   if(!m) return '';
@@ -15241,7 +15651,8 @@ function renderMural(){
   if(!PREVIA_PRAIA){ el.style.display = 'none'; renderSocial27(); return; }
   const hoje = hojeLocalIso();
   const oficiais = roundsOficiais();
-  const posts = juntarPostsDoMural(postsDoMural(oficiais, VOTACOES, aniversariantesDoDia(DATA.players, hoje), hoje, 12), postsSociais2027(oficiais, 3).concat(muralPostsDoServidor()), 30);
+  const posts = juntarPostsDoMural(postsDoMural(oficiais, VOTACOES, aniversariantesDoDia(DATA.players, hoje), hoje, 12), postsSociais2027(oficiais, 3).concat(muralPostsDoServidor())
+    .concat(postsDeLances((LANCES && LANCES.dias) || [], id=> !!getPlayer(id), 3).map(p=> Object.assign(p, { peso: muralTotalDeReacoes(p.id) }))), 30);
   const minhas = muralMinhasReacoes();
   const eu = (typeof AUTH !== 'undefined' && AUTH && AUTH.jogadorId) ? getPlayer(AUTH.jogadorId) : null;
   const palpites = muralRodadasPraPalpite(hoje).map(muralPalpiteHtml).join('');
@@ -15515,7 +15926,7 @@ function s27PerfilHtml(id){
       <button type="button" class="btn secondary" data-s27-figurinha="${escapeHtml(id)}">🎴 Figurinha</button>
       ${MURAL && muralPossoParticipar() && id !== AUTH.jogadorId ? `<button type="button" class="btn secondary" data-s27-salve="${escapeHtml(id)}">🏐 Mandar um salve</button>` : ''}
     </div>
-    <div class="s27-verso" hidden>${itens || '<div class="mural-vazio">O verso aparece depois dos primeiros jogos.</div>'}</div>`;
+    <div class="s27-verso" hidden>${itens || '<div class="mural-vazio">O verso aparece depois dos primeiros jogos.</div>'}</div>${lancesPerfilHtml(id)}`;
 }
 // 🤝 retrospecto do time sorteado (embaixo de cada time, no Sorteio)
 function s27EntrosamentoHtml(team){
