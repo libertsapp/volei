@@ -65,5 +65,9 @@ export const PERMISSOES = {
   confirmarPlacar:      ['organizador', 'admin'],
   contestarPlacar:      ['organizador', 'admin'],
   enviarNotificacao:  ['organizador', 'admin'],
-  criarEnquete:       ['organizador', 'admin'] // 📊 enquete rápida no mural (v22.7); as outras ações do mural só pedem login
+  criarEnquete:       ['organizador', 'admin'], // 📊 enquete rápida no mural (v22.7); as outras ações do mural só pedem login
+  // 🏐 lances do jogo ao vivo (v23.0): mesmos perfis que já controlam o placar ao vivo
+  marcarLance:        ['organizador', 'admin'],
+  desfazerLance:      ['organizador', 'admin'],
+  encerrarJogoAoVivo: ['organizador', 'admin']
 };

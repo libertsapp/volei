@@ -23,6 +23,8 @@ export function criarRepoMemoria(dados = {}, opcoes = {}) {
   // mural da galera (ajuste 19): também fora de TABELAS — o GET lê à parte e engole a falta das tabelas
   let muralPosts = (dados.mural_posts || []).map((l) => ({ ...l }));
   let muralMarcas = (dados.mural_marcas || []).map((l) => ({ ...l }));
+  // lances do jogo ao vivo (ajuste 20): também fora de TABELAS; "ordem" faz o papel da sequência do banco
+  let lances = (dados.lances || []).map((l, i) => ({ ordem: i + 1, ...l }));
   const tabelas = {};
   for (const nome of TABELAS) tabelas[nome] = (dados[nome] || []).map((linha) => ({ ...linha }));
 
@@ -96,6 +98,14 @@ export function criarRepoMemoria(dados = {}, opcoes = {}) {
     async removerVoto(data, categoria, eleitorJogadorId) {
       votos = votos.filter((v) => !(v.data === data && v.categoria === categoria && v.eleitor_jogador_id === eleitorJogadorId));
     },
+    // lances do jogo ao vivo (ajuste 20)
+    async lerLances() { return structuredClone(lances); },
+    async lerLancesDaRodada(roundId) { return structuredClone(lances.filter((l) => l.round_id === roundId)); },
+    async inserirLance(linha) {
+      if (lances.some((l) => l.id === linha.id)) throw new Error('duplicate key value violates unique constraint "lances_pkey"');
+      lances.push({ ...linha, ordem: lances.reduce((m, l) => Math.max(m, l.ordem ?? 0), 0) + 1 });
+    },
+    async removerLance(id) { lances = lances.filter((l) => l.id !== id); },
     // mural da galera (ajuste 19)
     async lerMural() { return { posts: structuredClone(muralPosts), marcas: structuredClone(muralMarcas) }; },
     async inserirPostMural(linha) {

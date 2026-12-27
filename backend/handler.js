@@ -33,6 +33,7 @@ import {
 } from './amistosos.js';
 import { comTrava } from './trava.js';
 import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
+import { lerBlocoLances, lerLancesAoVivo, marcarLance, desfazerLance, encerrarJogo } from './lances.js';
 import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
 
@@ -72,6 +73,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         const [t, liga] = await Promise.all([repo.lerTudo(), lerBlocoLiga(deps)]);
         const votacoes = await lerBlocoVotacao(deps, t); // nunca lança: tabela ausente = lista vazia
         const mural = await lerBlocoMural(deps, t); // idem: tabela ausente = null (o app segue sem o mural compartilhado)
+        const lances = await lerBlocoLances(deps, t); // idem: sem a tabela (ajuste 20) vem null e o Ao Vivo segue só com as vitórias
         return {
           players: mapearJogadores(t.jogadores),
           removidos: mapearJogadoresRemovidos(t.jogadores), // arquivados: a aba Jogadores lista pra reativar; o resto do app ignora
@@ -83,7 +85,8 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           financeiro: mapearFinanceiro(t),
           liga,
           votacoes, // Craque/Bola Murcha (v19.1): sem quem votou em quem; resultado só depois que fecha
-          mural // 📣 mural da galera (v22.7): reações, fotos, enquetes e palpites; sem quem reagiu nem quem votou em quê
+          mural, // 📣 mural da galera (v22.7): reações, fotos, enquetes e palpites; sem quem reagiu nem quem votou em quê
+          lances // 🏐 lances do jogo ao vivo (v23.0): linhas das rodadas ao vivo + totais por jogador (cartão) e por dia (mural)
         };
       } catch (erro) {
         return falhaInesperada(erro);
@@ -100,7 +103,14 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         // contador de acessos (público): soma atômica no banco, por isso NÃO usa a trava 'gravacao' (é chamado a cada abertura do app)
         if (acao === 'incrementarAcesso') return await incrementarAcesso(deps);
         // leitura pública do placar ao vivo (polling): sem senha, sem login e sem trava
-        if (acao === 'lerAoVivo') return await lerAoVivo(deps);
+        // (v23.0) junto vão os lances das rodadas transmitidas, pra quem assiste ver o placar do jogo e o lance a lance.
+        // A chave "lances" só aparece quando há lance marcado: sem nenhum, a resposta é idêntica à de sempre.
+        if (acao === 'lerAoVivo') {
+          const aoVivo = await lerAoVivo(deps);
+          if (!aoVivo.rounds.length) return aoVivo; // sem transmissão: resposta de sempre, sem consulta a mais
+          const lances = await lerLancesAoVivo(deps, aoVivo.rounds.map((r) => r.id));
+          return lances && lances.length ? { ...aoVivo, lances } : aoVivo;
+        }
         if (acao === 'loginGoogle') return await loginGoogle(deps, b);
         if (acao === 'bootstrapAdmin') return await bootstrapAdmin(deps, b, contexto);
 
@@ -206,6 +216,10 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           case 'iniciarTransmissaoAoVivo': return await travar(() => iniciarTransmissaoAoVivo(deps, b.roundId, b.duracaoMinutos));
           case 'salvarParcialAoVivo': return await travar(() => salvarParcialAoVivo(deps, b.roundId, b.vitoriasPorTime));
           case 'cancelarTransmissaoAoVivo': return await travar(() => cancelarTransmissaoAoVivo(deps, b.roundId));
+          // 🏐 lances do jogo ao vivo (v23.0): quem marca é quem já controla o placar ao vivo
+          case 'marcarLance': return await travar(() => marcarLance(deps, b, auth));
+          case 'desfazerLance': return await travar(() => desfazerLance(deps, b));
+          case 'encerrarJogoAoVivo': return await travar(() => encerrarJogo(deps, b, auth));
           // amistosos entre grupos (2026-10-12): toda gravação sob a trava, como o resto
           case 'convidarGrupo': return await travar(() => convidarGrupo(deps, b.convite, auth));
           case 'responderConvite': return await travar(() => responderConvite(deps, b, auth));

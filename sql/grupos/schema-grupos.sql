@@ -178,6 +178,25 @@ create table votos (
   foreign key (grupo_id, data) references votacoes(grupo_id, data) on delete cascade
 );
 
+-- lances do jogo ao vivo (v23.0): cada toque é uma linha (lance de jogador, +1/−1 no número, fim de jogo)
+create table lances (
+  grupo_id uuid not null references grupos(id) on delete cascade,
+  id          text not null,
+  ordem       bigint generated always as identity,
+  round_id    text not null,
+  data        date not null,
+  jogo        integer not null,
+  time_a      integer not null,
+  time_b      integer not null,
+  time_index  integer not null,
+  jogador_id  text not null default '',
+  tipo        text not null,
+  autor_email text not null default '',
+  criado_em   timestamptz not null default now(),
+  primary key (grupo_id, id)
+);
+create index lances_grupo_round_idx on lances (grupo_id, round_id);
+
 -- mural da galera (v22.7): o que as pessoas postam (foto, enquete) e o que cada jogador marcou (reação, voto, palpite, salve)
 create table mural_posts (
   grupo_id uuid not null references grupos(id) on delete cascade,
@@ -410,6 +429,7 @@ alter table votacoes enable row level security;
 alter table votos enable row level security;
 alter table mural_posts enable row level security;
 alter table mural_marcas enable row level security;
+alter table lances enable row level security;
 alter table fin_dias enable row level security;
 alter table fin_pagamentos enable row level security;
 alter table fin_creditos enable row level security;

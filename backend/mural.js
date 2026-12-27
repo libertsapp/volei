@@ -21,7 +21,7 @@ export const MAX_LEGENDA = 140;
 export const MAX_SALVES_POR_DIA = 10;
 export const MAX_POSTS_NO_GET = 40;
 // posts que podem receber reação: os automáticos do app e os gravados aqui
-const PREFIXOS = ['campeao', 'craque', 'titulos', 'jogos', 'estreia', 'aniversario', 'recorde', 'rival', 'foto', 'enquete'];
+const PREFIXOS = ['campeao', 'craque', 'titulos', 'jogos', 'estreia', 'aniversario', 'recorde', 'rival', 'foto', 'enquete', 'lances'];
 const ID_DE_POST = /^[A-Za-z0-9:|._-]{3,160}$/;
 
 const agoraDe = (deps) => (deps.relogio ? deps.relogio() : new Date());

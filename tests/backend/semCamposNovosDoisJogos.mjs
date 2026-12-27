@@ -4,7 +4,7 @@
 // 'liga': bloco dos amistosos entre grupos (2026-10-12), só existe no backend novo (schema "liga")
 // 'votacoes': Craque/Bola Murcha (v19.1), só existe no backend novo
 // 'mural': mural da galera (v22.7), só existe no backend novo
-const CAMPOS_NOVOS = new Set(['jogo', 'porJogo', 'jogoOrigem', 'jogos', 'checkinJogo2', 'horario', 'liga', 'votacoes', 'mural']);
+const CAMPOS_NOVOS = new Set(['jogo', 'porJogo', 'jogoOrigem', 'jogos', 'checkinJogo2', 'horario', 'liga', 'votacoes', 'mural', 'lances']); // 'lances': lances do jogo ao vivo (v23.0), também só no backend novo
 
 export function semCamposNovos(valor) {
   if (Array.isArray(valor)) return valor.map(semCamposNovos);

@@ -146,6 +146,31 @@ export function criarRepoSupabase(cliente, { esperar = esperarDeVerdade } = {}) 
       const { error } = await cliente.from('votos').delete().eq('data', data).eq('categoria', categoria).eq('eleitor_jogador_id', eleitorJogadorId);
       if (error) throw new Error('votos: ' + error.message);
     },
+    // lances do jogo ao vivo (ajuste 20): fora de TABELAS — tabela ausente derruba só os lances, nunca o GET.
+    // Lê em páginas (a tabela cresce a cada jogo) na ordem em que os lances aconteceram.
+    async lerLances() {
+      let saida = [];
+      for (let de = 0; ; de += PAGINA) {
+        const { data, error } = await cliente.from('lances').select('*').order('ordem').range(de, de + PAGINA - 1);
+        if (error) throw new Error('lances: ' + error.message);
+        saida = saida.concat(data);
+        if (data.length < PAGINA) break;
+      }
+      return saida;
+    },
+    async lerLancesDaRodada(roundId) {
+      const { data, error } = await cliente.from('lances').select('*').eq('round_id', roundId).order('ordem');
+      if (error) throw new Error('lances: ' + error.message);
+      return data;
+    },
+    async inserirLance(linha) {
+      const { error } = await cliente.from('lances').insert(linha);
+      if (error) throw new Error('lances: ' + error.message);
+    },
+    async removerLance(id) {
+      const { error } = await cliente.from('lances').delete().eq('id', id);
+      if (error) throw new Error('lances: ' + error.message);
+    },
     // mural da galera (ajuste 19): fora de TABELAS — tabela ausente derruba só o mural, nunca o GET
     async lerMural() {
       return comNovasTentativas(async () => {
