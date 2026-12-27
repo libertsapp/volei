@@ -3896,7 +3896,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.7">v22.7</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 22.8">v22.8</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -15046,10 +15046,12 @@ aplicarTema();
 function previaPraiaLigada(){
   try{
     const q = new URLSearchParams(location.search).get('praia');
-    if(q === '1') sessionStorage.setItem('volei-previa-praia', '1');
-    if(q === '0') sessionStorage.removeItem('volei-previa-praia');
-    return sessionStorage.getItem('volei-previa-praia') === '1';
-  }catch(e){ return false; }
+    // v22.8: as novidades de 2027 valem pra todo mundo. ?praia=0 desliga só nesta aba (saída de emergência se algo der
+    // errado num aparelho); ?praia=1 liga de novo.
+    if(q === '0') sessionStorage.setItem('volei-previa-praia', '0');
+    if(q === '1') sessionStorage.removeItem('volei-previa-praia');
+    return sessionStorage.getItem('volei-previa-praia') !== '0';
+  }catch(e){ return true; }
 }
 var PREVIA_PRAIA = previaPraiaLigada(); // var: lido por renderAll, que pode rodar antes desta linha
 document.body.classList.toggle('praia', PREVIA_PRAIA);
@@ -15243,7 +15245,7 @@ function renderMural(){
   const minhas = muralMinhasReacoes();
   const eu = (typeof AUTH !== 'undefined' && AUTH && AUTH.jogadorId) ? getPlayer(AUTH.jogadorId) : null;
   const palpites = muralRodadasPraPalpite(hoje).map(muralPalpiteHtml).join('');
-  el.innerHTML = `<div class="mural-topo"><h2 class="mural-titulo">📣 Mural da galera</h2><span class="mural-previa">PRÉVIA</span></div>
+  el.innerHTML = `<div class="mural-topo"><h2 class="mural-titulo">📣 Mural da galera</h2></div>
     <div class="mural-postar-linha">
       <button type="button" class="mural-postar" data-mural-postar>${avatarHtml(eu, 'sm')}<span>Postar uma foto do jogo...</span><span aria-hidden="true">📷</span></button>
       ${MURAL && temPermissao('criarEnquete') ? '<button type="button" class="mural-enquete-btn" data-mural-nova-enquete title="Nova enquete" aria-label="Nova enquete">📊</button>' : ''}
@@ -15488,7 +15490,7 @@ function renderSocial27(){
     </div>`);
   }
   if(!blocos.length){ el.style.display = 'none'; return; }
-  el.innerHTML = `<div class="mural-topo"><h2 class="mural-titulo">🏐 O grupo em números</h2><span class="mural-previa">PRÉVIA</span></div>
+  el.innerHTML = `<div class="mural-topo"><h2 class="mural-titulo">🏐 O grupo em números</h2></div>
     ${blocos.join('')}
     <button type="button" class="mural-ver-mais" data-s27-resumo>🖼️ Resumo da semana em imagem</button>`;
   el.style.display = '';
