@@ -251,6 +251,18 @@
   .lc-premio b{font-size:14px;}
   .lc-q{margin-left:auto;font:700 13px 'Orbitron','Work Sans',sans-serif;}
   .lc-resumo .btn{margin-top:8px;width:100%;}
+  /* 🏆 jogos e destaques salvos (v23.1): fim da tela Ao Vivo */
+  .ls-area{margin-top:26px;}
+  .ls-desc{color:var(--muted);font-size:13px;margin:-8px 0 12px;}
+  .ls-sub{font:600 11px 'Work Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;}
+  .ls-rodada{margin:10px 0;padding:12px;border-radius:16px;background:var(--glass-bg);border:1px solid var(--line);}
+  .ls-cab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px;}
+  .ls-data{font:600 13.5px 'Work Sans',sans-serif;color:var(--chalk);margin-right:auto;}
+  .ls-vit{font:600 11.5px 'Work Sans',sans-serif;padding:3px 9px;border-radius:999px;border:1px solid var(--ring, var(--line));color:var(--chalk);white-space:nowrap;}
+  .ls-jogos{display:grid;gap:6px;}
+  .ls-jogos .lc-jogo-fim{width:100%;}
+  .ls-mais{display:block;margin:12px auto 0;}
+  body.aovivo-fs #lances-salvos{display:none !important;}
   /* cartão do jogador: os lances que ele mais fez no ano */
   .jc-lances{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:6px;font-size:12px;color:var(--chalk-dim);}
   .jc-lances span{white-space:nowrap;}
@@ -3262,6 +3274,7 @@
       </div>
       <div id="aovivo-empty" class="empty"><i class="ti ti-broadcast"></i>Nenhuma transmissão ao vivo agora.</div>
       <div id="aovivo-list"></div>
+      <div id="lances-salvos"></div>
     </section>
 
     <section id="view-replays">
@@ -3290,6 +3303,13 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>27/12/2026 — v23.1: 🏆 Jogos e destaques salvos</summary>
+          <div>
+            <p style="line-height:1.6;">Os jogos marcados no <strong>Ao Vivo</strong> agora ficam guardados. No fim da tela Ao Vivo apareceu a área <strong>🏆 Jogos e destaques salvos</strong>: cada rodada com os jogos que teve, o placar, quem venceu e as <strong>vitórias de cada time</strong>. Toque num jogo pra rever os destaques dele (Rei do saque, Paredão, Troféu bolada…), mesmo depois que a transmissão acabou. No topo ficam os destaques do ano.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>27/12/2026 — v23.0: 🏐 Lances do jogo ao vivo</summary>
           <div>
             <p style="line-height:1.6;">No <strong>Ao Vivo</strong>, quem controla o placar agora escolhe os dois times que estão em quadra e marca o que cada jogador fez: toque no jogador e escolha o lance (🎯 ponto de saque, 💥 cortada, 🧱 bloqueio, 🦸 bola salva e também os de zoeira, como 🤕 levou bolada). Lance de ponto já soma no placar do jogo; erro dá o ponto pro adversário. Tocar no número soma um ponto sem dono e o − corrige.</p>
@@ -3990,7 +4010,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 23.0">v23.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 23.1">v23.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -9075,6 +9095,22 @@ function postsDeLances(dias, existe, quantos){
     return { id: 'lances:' + d.data, tipo: 'lances', data: d.data, ids: ids, destaques: destaques };
   }).filter(function(p){ return p.destaques.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(p.data); });
 }
+// 🏆 área "Jogos e destaques salvos" (v23.1): junta os jogos encerrados por rodada (a mais recente primeiro, jogos na ordem
+// em que aconteceram) e conta quantas vitórias cada time teve nesses jogos: { roundId, data, jogos, vitorias: { time: n } }
+function lancesSalvos(jogos){
+  var grupos = [], porRodada = {};
+  (jogos || []).forEach(function(j){
+    if(!j || !j.roundId || !/^\d{4}-\d{2}-\d{2}$/.test(j.data || '')) return;
+    var g = porRodada[j.roundId];
+    if(!g){ g = porRodada[j.roundId] = { roundId: j.roundId, data: j.data, jogos: [], vitorias: {} }; grupos.push(g); }
+    g.jogos.push(j);
+    if(j.vencedor != null) g.vitorias[j.vencedor] = (g.vitorias[j.vencedor] || 0) + 1;
+  });
+  grupos.forEach(function(g){ g.jogos.sort(function(x, y){ return x.jogo - y.jogo; }); });
+  return grupos.map(function(g, i){ return { g: g, i: i }; })
+    .sort(function(x, y){ return y.g.data.localeCompare(x.g.data) || x.i - y.i; })
+    .map(function(x){ return x.g; });
+}
 // </lances-puro>
 
 // <card-dados>
@@ -10765,20 +10801,81 @@ function lancesAbrirMenu(r, time, jogadorId){
     mostrarToast(tipo.e + ' ' + nomeNoCartao(pl) + ': ' + tipo.t, 'sucesso', 1400);
   }));
 }
-// "Fim de jogo": os prêmios do jogo, montados com o que foi marcado
-function lancesAbrirResumo(r, numero){
-  const j = lancesJogos(lancesLinhas(r.id)).encerrados.find(x=> x.jogo === numero);
-  if(!j) return;
-  const nome = (i)=> r.times[i] ? escapeHtml(r.times[i].nome) : 'Time';
-  const premios = lancesDestaques(lancesTotais(j.linhas), id=> !!getPlayer(id));
+// "Fim de jogo": os prêmios do jogo, montados com o que foi marcado. j = { jogo, timeA, timeB, placar, vencedor, porJogador };
+// nome(i) devolve o nome do time já escapado. Serve pro jogo recém-encerrado e pro jogo salvo (v23.1).
+function lancesJanelaDoJogo(j, nome, quando){
+  const premios = lancesDestaques(j.porJogador, id=> !!getPlayer(id));
   lancesAbrirJanela(`<div class="lc-resumo" role="dialog" aria-label="Fim de jogo">
-      <div class="lc-resumo-rot">Fim de jogo ${j.jogo}</div>
+      <div class="lc-resumo-rot">Fim de jogo ${j.jogo}${quando ? ' · ' + quando : ''}</div>
       <div class="lc-resumo-placar"><span class="${classeCorDoTime(j.timeA)}">${j.placar[0]}</span> × <span class="${classeCorDoTime(j.timeB)}">${j.placar[1]}</span></div>
       <div class="lc-resumo-sub">${j.vencedor != null ? `<b>${nome(j.vencedor)}</b> venceu ${nome(j.vencedor === j.timeA ? j.timeB : j.timeA)}` : `${nome(j.timeA)} × ${nome(j.timeB)}`}</div>
       ${premios.length ? premios.map(x=> `<div class="lc-premio${x.zoeira ? ' zoeira' : ''}"><span class="lc-e">${x.e}</span><div><small>${escapeHtml(x.titulo)}</small><b>${x.ids.map(lancesNomeCurto).join(', ')}</b></div><span class="lc-q">${x.n}×</span></div>`).join('')
         : '<div class="mural-vazio">Nenhum lance de jogador foi marcado neste jogo.</div>'}
       <button type="button" class="btn" data-lc-fechar>Fechar</button>
     </div>`);
+}
+function lancesAbrirResumo(r, numero){
+  const j = lancesJogos(lancesLinhas(r.id)).encerrados.find(x=> x.jogo === numero);
+  if(!j) return;
+  lancesJanelaDoJogo({ jogo: j.jogo, timeA: j.timeA, timeB: j.timeB, placar: j.placar, vencedor: j.vencedor, porJogador: lancesTotais(j.linhas) },
+    (i)=> r.times[i] ? escapeHtml(r.times[i].nome) : 'Time');
+}
+// 🏆 Jogos e destaques salvos (v23.1): todo jogo encerrado fica guardado (placar, vencedor, destaques) e aparece no fim da
+// tela Ao Vivo, mesmo sem transmissão. Os jogos da rodada que está ao vivo saem das linhas que já estão na tela (aparecem
+// na hora); os das outras rodadas vêm prontos do servidor (LANCES.jogos).
+let LANCES_SALVOS_QTD = 5; // quantas rodadas a área mostra; "ver mais antigas" soma 10
+function lancesRodadaSalva(roundId){
+  return DATA.aoVivo.rounds.find(x=> x.id === roundId) || DATA.rounds.find(x=> x.id === roundId) || null;
+}
+function lancesTodosOsSalvos(){
+  if(!LANCES) return [];
+  const aoVivo = DATA.aoVivo.rounds.map(r=> r.id);
+  const daqui = [];
+  DATA.aoVivo.rounds.forEach(r=>{
+    lancesJogos(lancesLinhas(r.id)).encerrados.forEach(j=>{
+      if(j.vencedor == null) return;
+      daqui.push({ roundId: r.id, data: String(r.data || '').slice(0, 10), jogo: j.jogo, timeA: j.timeA, timeB: j.timeB, placar: j.placar, vencedor: j.vencedor, porJogador: lancesTotais(j.linhas) });
+    });
+  });
+  return daqui.concat((LANCES.jogos || []).filter(j=> aoVivo.indexOf(j.roundId) < 0));
+}
+function lancesNomeDoTimeSalvo(r, i){ return r && r.times && r.times[i] ? escapeHtml(r.times[i].nome) : 'Time ' + (Number(i) + 1); }
+function lancesSalvosHtml(){
+  const grupos = lancesSalvos(lancesTodosOsSalvos());
+  if(!grupos.length) return '';
+  const premios = lancesDestaques(LANCES.porJogador || {}, id=> !!getPlayer(id));
+  const rodadas = grupos.slice(0, LANCES_SALVOS_QTD).map(g=>{
+    const r = lancesRodadaSalva(g.roundId);
+    // vitórias de cada time: as da rodada (placar oficial, que também aceita +1 à mão) ou, se maiores, as dos jogos salvos
+    const indices = r && r.times ? r.times.map((t, i)=> t ? i : -1).filter(i=> i >= 0) : Object.keys(g.vitorias).map(Number);
+    const vit = indices.map(i=> ({ i, n: Math.max(Number(r && r.times && r.times[i] && r.times[i].vitorias) || 0, g.vitorias[i] || 0) }))
+      .sort((x, y)=> y.n - x.n || x.i - y.i);
+    const maior = vit.length ? vit[0].n : 0;
+    return `<div class="ls-rodada">
+        <div class="ls-cab"><span class="ls-data">${formatDate(g.data)} · ${g.jogos.length} ${g.jogos.length === 1 ? 'jogo' : 'jogos'}</span>
+          ${vit.map(v=> `<span class="ls-vit ${classeCorDoTime(v.i)}">${v.n > 0 && v.n === maior ? '🏆 ' : ''}${lancesNomeDoTimeSalvo(r, v.i)} · ${v.n} ${v.n === 1 ? 'vitória' : 'vitórias'}</span>`).join('')}</div>
+        <div class="ls-jogos">${g.jogos.map(j=>
+          `<button type="button" class="lc-jogo-fim" data-ls-jogo="${j.jogo}" data-ls-round="${escapeHtml(g.roundId)}">🏁 Jogo ${j.jogo}: <b>${lancesNomeDoTimeSalvo(r, j.timeA)}</b> ${j.placar[0]} × ${j.placar[1]} <b>${lancesNomeDoTimeSalvo(r, j.timeB)}</b> <span>ver destaques</span></button>`).join('')}</div>
+      </div>`;
+  }).join('');
+  return `<div class="ls-area" role="group" aria-label="Jogos e destaques salvos">
+      <h2 class="section-title">🏆 Jogos e destaques salvos</h2>
+      <p class="ls-desc">Todo jogo encerrado fica guardado aqui: placar, quem venceu, as vitórias de cada time e os destaques. Toque num jogo pra rever.</p>
+      ${premios.length ? `<div class="ls-sub">Destaques de ${escapeHtml(LANCES.ano || '')}</div>${premios.map(x=> `<div class="lc-premio${x.zoeira ? ' zoeira' : ''}"><span class="lc-e">${x.e}</span><div><small>${escapeHtml(x.titulo)}</small><b>${x.ids.map(lancesNomeCurto).join(', ')}</b></div><span class="lc-q">${x.n}×</span></div>`).join('')}` : ''}
+      <div class="ls-sub">Jogos por rodada</div>
+      ${rodadas}
+      ${grupos.length > LANCES_SALVOS_QTD ? '<button type="button" class="btn secondary ls-mais" data-ls-mais>Ver rodadas mais antigas</button>' : ''}
+    </div>`;
+}
+function renderLancesSalvos(){
+  const el = document.getElementById('lances-salvos');
+  if(el) el.innerHTML = lancesSalvosHtml();
+}
+function lancesAbrirSalvo(roundId, numero){
+  const j = lancesTodosOsSalvos().find(x=> x.roundId === roundId && x.jogo === numero);
+  if(!j) return;
+  const r = lancesRodadaSalva(roundId);
+  lancesJanelaDoJogo(j, (i)=> lancesNomeDoTimeSalvo(r, i), formatDate(j.data));
 }
 async function lancesEncerrar(r){
   const jogos = lancesJogos(lancesLinhas(r.id));
@@ -10797,6 +10894,9 @@ async function lancesEncerrar(r){
   lancesAbrirResumo(r, j.jogo);
 }
 document.addEventListener('click', (e)=>{
+  const salvo = e.target.closest ? e.target.closest('[data-ls-jogo]') : null;
+  if(salvo){ lancesAbrirSalvo(salvo.dataset.lsRound, Number(salvo.dataset.lsJogo)); return; }
+  if(e.target.closest && e.target.closest('[data-ls-mais]')){ LANCES_SALVOS_QTD += 10; renderLancesSalvos(); return; }
   const painel = e.target.closest ? e.target.closest('.lc-painel') : null;
   if(!painel) return;
   const r = DATA.aoVivo.rounds.find(x=> x.id === painel.dataset.lcRound);
@@ -11050,6 +11150,7 @@ function renderAoVivo(){
   const empty = document.getElementById('aovivo-empty');
   const rounds = DATA.aoVivo.rounds;
   empty.style.display = rounds.length === 0 ? 'block' : 'none';
+  renderLancesSalvos(); // 🏆 jogos e destaques salvos (v23.1), no fim da tela
   const podeControlar = temPermissao('salvarParcialAoVivo');
 
   container.innerHTML = rounds.map(r=>{
