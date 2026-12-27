@@ -15,7 +15,8 @@ import { texto } from './mapeadores.js';
 export const TIPOS = {
   saque: 'ponto', cortada: 'ponto', bloqueio: 'ponto', largada: 'ponto',
   salvou: '', levantou: '', errou_saque: 'erro', rede: 'erro',
-  bolada: '', furou: '', lua: '', deixa: ''
+  bolada: '', furou: '', lua: '', deixa: '',
+  centavos: '', nao_move: '', isolou: '', roubar: '' // zoeira nova (v23.3): nenhuma mexe no placar
 };
 export const DIAS_NO_GET = 30;
 // quantos jogos encerrados (os mais recentes) vão no GET, pra área "Jogos e destaques salvos" (v23.1)
@@ -85,6 +86,7 @@ export function mapearLances(linhas, idsDeRodadas, idsAoVivo, agora) {
   const ano = hoje.slice(0, 4);
   const desde = new Date(agora.getTime() - 3 * 3600000 - DIAS_NO_GET * 86400000).toISOString().slice(0, 10);
   const porJogador = {}, geral = {}, porDia = {};
+  const porAno = {}; // { '2026': { jogadorId: { tipo: n } } } — o Ranking mostra os destaques do ano escolhido (v23.3)
   const linhasAoVivo = [];
   const porJogo = new Map();
   for (const l of linhas.slice().sort(naOrdem)) {
@@ -97,6 +99,7 @@ export function mapearLances(linhas, idsDeRodadas, idsAoVivo, agora) {
     if (!Object.hasOwn(TIPOS, texto(l.tipo)) || !l.jogador_id) continue; // toque no número e fim de jogo não são de ninguém
     const data = texto(l.data).slice(0, 10);
     somar(geral, l.jogador_id, l.tipo);
+    if (/^\d{4}$/.test(data.slice(0, 4))) somar(porAno[data.slice(0, 4)] || (porAno[data.slice(0, 4)] = {}), l.jogador_id, l.tipo);
     if (data.slice(0, 4) === ano) somar(porJogador, l.jogador_id, l.tipo);
     if (data >= desde) somar(porDia[data] || (porDia[data] = {}), l.jogador_id, l.tipo);
   }
@@ -113,7 +116,7 @@ export function mapearLances(linhas, idsDeRodadas, idsAoVivo, agora) {
     });
   }
   jogos.sort((x, y) => y.data.localeCompare(x.data) || y.em.localeCompare(x.em));
-  return { ano, aoVivo: linhasAoVivo, porJogador, geral, dias, jogos: jogos.slice(0, JOGOS_NO_GET) };
+  return { ano, aoVivo: linhasAoVivo, porJogador, geral, porAno, dias, jogos: jogos.slice(0, JOGOS_NO_GET) };
 }
 
 export async function lerBlocoLances(deps, tudo) {

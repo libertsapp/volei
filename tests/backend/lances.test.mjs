@@ -36,7 +36,7 @@ async function ambiente({ transmitir = true } = {}) {
 await ta('GET traz o bloco de lances vazio; repositório sem a tabela devolve null e não derruba o GET nem o Ao Vivo', async () => {
   const { h, d, como } = await ambiente();
   const g = await h.get();
-  assert.deepEqual(g.lances, { ano: '2026', aoVivo: [], porJogador: {}, geral: {}, dias: [], jogos: [] });
+  assert.deepEqual(g.lances, { ano: '2026', aoVivo: [], porJogador: {}, geral: {}, porAno: {}, dias: [], jogos: [] });
   assert.ok(!('lances' in await h.post({ action: 'lerAoVivo' }))); // sem lance marcado, a resposta do Ao Vivo é a de sempre
   const sem = { ...d.repo }; delete sem.lerLances;
   const hSem = criarHandler({ ...d, repo: sem });
@@ -155,6 +155,8 @@ await ta('totais pro cartão: por jogador no ano e de sempre, por dia; toque no 
   let g = (await h.get()).lances;
   assert.deepEqual(g.porJogador, { ana: { saque: 2, bolada: 1 }, eva: { bloqueio: 1 } });
   assert.deepEqual(g.geral, { ana: { saque: 3, bolada: 1 }, eva: { bloqueio: 1 } });
+  // totais de cada ano, pro Ranking do ano escolhido (v23.3)
+  assert.deepEqual(g.porAno, { 2025: { ana: { saque: 1 } }, 2026: { ana: { saque: 2, bolada: 1 }, eva: { bloqueio: 1 } } });
   assert.deepEqual(g.dias, [{ data: DATA, porJogador: { ana: { saque: 2, bolada: 1 }, eva: { bloqueio: 1 } } }]);
   assert.equal(g.aoVivo.length, 6); // r1 ainda ao vivo: 4 lances + ponto + fim
   // jogo encerrado fica salvo (v23.1): placar, vencedor e o que cada um marcou nele; o lance solto da rodada velha (sem "fim") não vira jogo

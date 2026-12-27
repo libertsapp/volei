@@ -10,7 +10,7 @@ const arquivo = process.env.HTML_ARQUIVO ? path.resolve(process.env.HTML_ARQUIVO
 const html = fs.readFileSync(arquivo, 'utf8').replace(/\r/g, '');
 const bloco = (nome) => { const i = html.indexOf('// <' + nome + '>'), f = html.indexOf('// </' + nome + '>'); return i < 0 ? null : html.slice(i, f); };
 if(!bloco('lances-puro')){ console.log('pulado - este arquivo ainda não tem o bloco <lances-puro>'); process.exit(0); }
-const L = new Function(bloco('lances-puro') + 'return { LANCES_TIPOS, lanceTipo, lancesPlacarDoJogo, lancesJogos, lancesTotais, lancesMarcas, lancesDestaques, lancesDoCartao, postsDeLances, lancesSalvos };')();
+const L = new Function(bloco('lances-puro') + 'return { LANCES_TIPOS, lanceTipo, lancesPlacarDoJogo, lancesJogos, lancesTotais, lancesMarcas, lancesDestaques, lancesDoCartao, postsDeLances, lancesSalvos, lancesRanking };')();
 
 let falhas = 0;
 const pendentes = [];
@@ -28,12 +28,13 @@ t('sem dados: nada quebra', () => {
   assert.deepEqual(L.postsDeLances(null), []);
 });
 
-t('12 lances: 4 de ponto, 2 de erro, 4 de zoeira; todos com ícone, nome e prêmio', () => {
-  assert.equal(L.LANCES_TIPOS.length, 12);
-  assert.equal(new Set(L.LANCES_TIPOS.map(x => x.id)).size, 12);
+t('16 lances: 4 de ponto, 2 de erro, 8 de zoeira; todos com ícone, nome e prêmio', () => {
+  assert.equal(L.LANCES_TIPOS.length, 16);
+  assert.equal(new Set(L.LANCES_TIPOS.map(x => x.id)).size, 16);
   assert.equal(L.LANCES_TIPOS.filter(x => x.efeito === 'ponto').length, 4);
   assert.equal(L.LANCES_TIPOS.filter(x => x.efeito === 'erro').length, 2);
-  assert.equal(L.LANCES_TIPOS.filter(x => x.z).length, 4);
+  assert.equal(L.LANCES_TIPOS.filter(x => x.z).length, 8);
+  assert.deepEqual(L.LANCES_TIPOS.slice(-4).map(x => x.t), ['Levantamento de centavos', 'Não se move', 'Isolou a bola', 'Tentou roubar']); // v23.3
   assert.ok(L.LANCES_TIPOS.every(x => x.e && x.t && x.premio && /^[a-z_]+$/.test(x.id)));
   assert.ok(L.LANCES_TIPOS.filter(x => x.z).every(x => x.efeito === '')); // zoeira nunca mexe no placar
 });
@@ -105,6 +106,18 @@ t('jogos salvos: agrupa por rodada (a mais recente primeiro), jogos na ordem e v
   assert.deepEqual(L.lancesSalvos([j('b', '2026-12-29', 1, 0), j('a', '2026-12-29', 1, 1)]).map(g => g.roundId), ['b', 'a']);
   assert.deepEqual(L.lancesSalvos([]), []);
   assert.deepEqual(L.lancesSalvos(null), []);
+});
+
+t('ranking dos destaques: até 3 por lance, do maior pro menor, empatados na mesma posição, sem quem saiu do grupo', () => {
+  const porJogador = { ana: { saque: 3, bolada: 1 }, bia: { saque: 3 }, caio: { saque: 2 }, duda: { saque: 1 }, saiu: { saque: 9, cortada: 4 }, eva: { bolada: 0 } };
+  const r = L.lancesRanking(porJogador, (id) => id !== 'saiu', 3);
+  assert.deepEqual(r.map((c) => c.tipo), ['saque', 'bolada']); // cortada só tinha quem saiu: some
+  assert.deepEqual(r[0].top, [{ id: 'ana', n: 3, pos: 1 }, { id: 'bia', n: 3, pos: 1 }, { id: 'caio', n: 2, pos: 3 }]);
+  assert.equal(r[0].total, 4);
+  assert.equal(r[0].titulo, 'Rei do saque');
+  assert.deepEqual([r[1].top, r[1].zoeira], [[{ id: 'ana', n: 1, pos: 1 }], true]);
+  assert.deepEqual(L.lancesRanking({}, null, 3), []);
+  assert.deepEqual(L.lancesRanking(null, null, 3), []);
 });
 
 t('app e servidor: mesma lista de lances, mesmo efeito, e o mesmo placar em 300 jogos sorteados', async () => {

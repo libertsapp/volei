@@ -251,6 +251,20 @@
   .lc-premio b{font-size:14px;}
   .lc-q{margin-left:auto;font:700 13px 'Orbitron','Work Sans',sans-serif;}
   .lc-resumo .btn{margin-top:8px;width:100%;}
+  /* 🏐 ranking dos destaques em quadra (v23.3): fim da tela Ranking */
+  .rd-area{margin-top:28px;}
+  .rd-desc{color:var(--muted);font-size:13px;margin:-8px 0 12px;}
+  .rd-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;}
+  .rd-card{background:var(--glass-bg);border:1px solid color-mix(in srgb, var(--ball-yellow) 35%, transparent);border-radius:14px;padding:10px 12px;}
+  .rd-card.zoeira{border:1px dashed var(--line);}
+  .rd-tit{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .rd-tit .rd-e{font-size:22px;line-height:1;}
+  .rd-tit small{font:600 10.5px 'Work Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ball-yellow);}
+  .rd-card.zoeira .rd-tit small{color:var(--chalk-dim);}
+  .rd-linha{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13.5px;color:var(--chalk);}
+  .rd-linha .rd-pos{width:22px;text-align:center;flex:none;font-size:12px;color:var(--muted);}
+  .rd-linha .rd-nome{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .rd-linha b{font:400 13px 'Anton',sans-serif;letter-spacing:.04em;}
   /* 🏆 jogos e destaques da rodada (v23.2): botão no Histórico de partidas + janela da rodada */
   .ls-botao{display:block;width:100%;margin:0 0 10px;}
   .ls-janela{max-width:440px;}
@@ -3201,6 +3215,7 @@
         <button class="btn secondary" id="export-csv-btn" style="margin-left:auto;">📥 Exportar temporada (CSV)</button>
       </div>
       <div id="ranking-table"></div>
+      <div id="ranking-destaques"></div>
     </section>
 
     <section id="view-historico">
@@ -3302,6 +3317,14 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>27/12/2026 — v23.3: 🏐 Destaques em quadra no Ranking + 4 lances novos</summary>
+          <div>
+            <p style="line-height:1.6;">No fim da tela <strong>Ranking</strong> apareceu o bloco <strong>🏐 Destaques em quadra</strong>: os três que mais fizeram cada lance marcado no Ao Vivo no ano escolhido (Rei do saque, Braço de ouro, Paredão… e também os de zoeira, como Troféu bolada).</p>
+            <p style="line-height:1.6;">E o menu de lances do <strong>Ao Vivo</strong> ganhou quatro de zoeira, que não mexem no placar: 💰 <strong>Levantamento de centavos</strong>, 🗿 <strong>Não se move</strong>, 🏝️ <strong>Isolou a bola</strong> e 🦹 <strong>Tentou roubar</strong>.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>27/12/2026 — v23.2: 🏆 Jogos e destaques no Histórico</summary>
           <div>
             <p style="line-height:1.6;">Os jogos marcados no <strong>Ao Vivo</strong> ficam guardados no <strong>Histórico</strong>: a rodada que teve jogo marcado ganha o botão <strong>🏐 jogos marcados</strong>. Toque nele pra abrir a janela da rodada, com as <strong>vitórias de cada time</strong>, os destaques da rodada (Rei do saque, Paredão, Troféu bolada…) e cada jogo com o placar, quem venceu e quem se destacou.</p>
@@ -4009,7 +4032,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 23.2">v23.2</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 23.3">v23.3</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -9012,6 +9035,10 @@ var LANCES_TIPOS = [
   { id: 'furou',       e: '👻', t: 'Furou a bola',        efeito: '', z: 1, premio: 'Caça-fantasma' },
   { id: 'lua',         e: '🚀', t: 'Mandou pra lua',      efeito: '', z: 1, premio: 'Astronauta' },
   { id: 'deixa',       e: '🤝', t: '"Deixa que eu deixo"', efeito: '', z: 1, premio: 'Deixa que eu deixo' },
+  { id: 'centavos',    e: '💰', t: 'Levantamento de centavos', efeito: '', z: 1, premio: 'Levantador de centavos' },
+  { id: 'nao_move',    e: '🗿', t: 'Não se move',         efeito: '', z: 1, premio: 'Estátua' },
+  { id: 'isolou',      e: '🏝️', t: 'Isolou a bola',       efeito: '', z: 1, premio: 'Isolador' },
+  { id: 'roubar',      e: '🦹', t: 'Tentou roubar',       efeito: '', z: 1, premio: 'Mão leve' },
 ];
 function lanceTipo(id){ return LANCES_TIPOS.find(function(t){ return t.id === id; }) || null; }
 // placar de pontos de UM jogo: { a, b } na ordem timeA × timeB
@@ -9093,6 +9120,22 @@ function postsDeLances(dias, existe, quantos){
     destaques.forEach(function(x){ x.ids.forEach(function(id){ if(ids.indexOf(id) < 0) ids.push(id); }); });
     return { id: 'lances:' + d.data, tipo: 'lances', data: d.data, ids: ids, destaques: destaques };
   }).filter(function(p){ return p.destaques.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(p.data); });
+}
+// 🏐 ranking dos destaques (v23.3): pra cada lance, quem mais fez, do maior pro menor (até "quantos" nomes).
+// Empatados dividem a mesma posição (1º, 1º, 3º). existe(id) tira quem saiu do grupo.
+function lancesRanking(porJogador, existe, quantos){
+  var saida = [];
+  LANCES_TIPOS.forEach(function(tipo){
+    var lista = Object.keys(porJogador || {})
+      .filter(function(id){ return !existe || existe(id); })
+      .map(function(id){ return { id: id, n: (porJogador[id] || {})[tipo.id] || 0 }; })
+      .filter(function(x){ return x.n > 0; })
+      .sort(function(x, y){ return y.n - x.n || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0); });
+    if(!lista.length) return;
+    lista.forEach(function(x){ x.pos = 1 + lista.filter(function(y){ return y.n > x.n; }).length; });
+    saida.push({ tipo: tipo.id, e: tipo.e, titulo: tipo.premio, zoeira: !!tipo.z, top: lista.slice(0, quantos || 3), total: lista.length });
+  });
+  return saida;
 }
 // 🏆 área "Jogos e destaques salvos" (v23.1): junta os jogos encerrados por rodada (a mais recente primeiro, jogos na ordem
 // em que aconteceram) e conta quantas vitórias cada time teve nesses jogos: { roundId, data, jogos, vitorias: { time: n } }
@@ -12247,9 +12290,26 @@ function populateYearSelect(){
   sel.innerHTML = sorted.map(y=>`<option value="${y}" ${y===current?'selected':''}>${y}</option>`).join('');
 }
 
+// 🏐 Destaques em quadra do ano escolhido (v23.3): os três primeiros de cada lance marcado no Ao Vivo
+function rankingDestaquesHtml(year){
+  if(!LANCES) return '';
+  const doAno = (LANCES.porAno && LANCES.porAno[year]) || (String(year) === String(LANCES.ano) ? LANCES.porJogador : null);
+  const ranking = lancesRanking(doAno || {}, id=> !!getPlayer(id), 3);
+  if(!ranking.length) return '';
+  const medalha = { 1: '🥇', 2: '🥈', 3: '🥉' };
+  return `<div class="rd-area" role="group" aria-label="Destaques em quadra">
+      <h2 class="section-title">🏐 Destaques em quadra · ${escapeHtml(year)}</h2>
+      <p class="rd-desc">Quem mais fez cada lance marcado no Ao Vivo neste ano.</p>
+      <div class="rd-grade">${ranking.map(c=> `<div class="rd-card${c.zoeira ? ' zoeira' : ''}">
+          <div class="rd-tit"><span class="rd-e">${c.e}</span><small>${escapeHtml(c.titulo)}</small></div>
+          ${c.top.map(x=> `<div class="rd-linha"><span class="rd-pos">${medalha[x.pos] || x.pos + 'º'}</span><span class="rd-nome">${lancesNomeCurto(x.id)}</span><b>${x.n}×</b></div>`).join('')}
+        </div>`).join('')}</div>
+    </div>`;
+}
 function renderRanking(){
   populateYearSelect();
   const year = document.getElementById('ranking-year').value;
+  document.getElementById('ranking-destaques').innerHTML = rankingDestaquesHtml(year);
   const rows = computeRanking(year);
   const container = document.getElementById('ranking-table');
   if(rows.length===0){
