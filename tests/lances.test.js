@@ -10,7 +10,7 @@ const arquivo = process.env.HTML_ARQUIVO ? path.resolve(process.env.HTML_ARQUIVO
 const html = fs.readFileSync(arquivo, 'utf8').replace(/\r/g, '');
 const bloco = (nome) => { const i = html.indexOf('// <' + nome + '>'), f = html.indexOf('// </' + nome + '>'); return i < 0 ? null : html.slice(i, f); };
 if(!bloco('lances-puro')){ console.log('pulado - este arquivo ainda não tem o bloco <lances-puro>'); process.exit(0); }
-const L = new Function(bloco('lances-puro') + 'return { LANCES_TIPOS, lanceTipo, lancesPlacarDoJogo, lancesJogos, lancesTotais, lancesMarcas, lancesDestaques, lancesDoCartao, postsDeLances };')();
+const L = new Function(bloco('lances-puro') + 'return { LANCES_TIPOS, lanceTipo, lancesPlacarDoJogo, lancesJogos, lancesTotais, lancesMarcas, lancesDestaques, lancesDoCartao, postsDeLances, lancesSalvos };')();
 
 let falhas = 0;
 const pendentes = [];
@@ -91,6 +91,20 @@ t('post do mural: um por dia com lance, até 3 prêmios sérios e 2 de zoeira; d
   assert.deepEqual(posts[0].destaques.map(x => x.tipo), ['saque', 'cortada', 'bloqueio', 'bolada', 'furou']);
   assert.deepEqual(posts[0].ids, ['ana', 'eva']);
   assert.equal(posts[0].tipo, 'lances');
+});
+
+t('jogos salvos: agrupa por rodada (a mais recente primeiro), jogos na ordem e vitórias contadas por time', () => {
+  const j = (roundId, data, jogo, vencedor, par) => ({ roundId, data, jogo, timeA: (par || [0, 1])[0], timeB: (par || [0, 1])[1], placar: [3, 1], vencedor, porJogador: {} });
+  const grupos = L.lancesSalvos([j('nova', '2026-12-29', 3, 2, [0, 2]), j('nova', '2026-12-29', 1, 0), j('velha', '2026-12-22', 1, 1), j('nova', '2026-12-29', 2, 0, [0, 2]),
+    j('torta', '29/12/2026', 1, 0), null, j('', '2026-12-29', 1, 0)]);
+  assert.deepEqual(grupos.map(g => g.roundId), ['nova', 'velha']);
+  assert.deepEqual(grupos[0].jogos.map(x => x.jogo), [1, 2, 3]);
+  assert.deepEqual(grupos[0].vitorias, { 0: 2, 2: 1 });
+  assert.deepEqual(grupos[1].vitorias, { 1: 1 });
+  // duas rodadas no mesmo dia: fica a ordem em que chegaram (o servidor manda a mais recente primeiro)
+  assert.deepEqual(L.lancesSalvos([j('b', '2026-12-29', 1, 0), j('a', '2026-12-29', 1, 1)]).map(g => g.roundId), ['b', 'a']);
+  assert.deepEqual(L.lancesSalvos([]), []);
+  assert.deepEqual(L.lancesSalvos(null), []);
 });
 
 t('app e servidor: mesma lista de lances, mesmo efeito, e o mesmo placar em 300 jogos sorteados', async () => {

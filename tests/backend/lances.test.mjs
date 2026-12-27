@@ -36,7 +36,7 @@ async function ambiente({ transmitir = true } = {}) {
 await ta('GET traz o bloco de lances vazio; repositório sem a tabela devolve null e não derruba o GET nem o Ao Vivo', async () => {
   const { h, d, como } = await ambiente();
   const g = await h.get();
-  assert.deepEqual(g.lances, { ano: '2026', aoVivo: [], porJogador: {}, geral: {}, dias: [] });
+  assert.deepEqual(g.lances, { ano: '2026', aoVivo: [], porJogador: {}, geral: {}, dias: [], jogos: [] });
   assert.ok(!('lances' in await h.post({ action: 'lerAoVivo' }))); // sem lance marcado, a resposta do Ao Vivo é a de sempre
   const sem = { ...d.repo }; delete sem.lerLances;
   const hSem = criarHandler({ ...d, repo: sem });
@@ -157,17 +157,22 @@ await ta('totais pro cartão: por jogador no ano e de sempre, por dia; toque no 
   assert.deepEqual(g.geral, { ana: { saque: 3, bolada: 1 }, eva: { bloqueio: 1 } });
   assert.deepEqual(g.dias, [{ data: DATA, porJogador: { ana: { saque: 2, bolada: 1 }, eva: { bloqueio: 1 } } }]);
   assert.equal(g.aoVivo.length, 6); // r1 ainda ao vivo: 4 lances + ponto + fim
+  // jogo encerrado fica salvo (v23.1): placar, vencedor e o que cada um marcou nele; o lance solto da rodada velha (sem "fim") não vira jogo
+  assert.deepEqual(g.jogos, [{ roundId: 'r1', data: DATA, jogo: 1, timeA: 0, timeB: 2, placar: [3, 1], vencedor: 0, em: g.jogos[0].em,
+    porJogador: { ana: { saque: 2, bolada: 1 }, eva: { bloqueio: 1 } } }]);
   assert.ok(!JSON.stringify(g).includes('@'));
   // transmissão encerrada: as linhas ao vivo saem do GET, os totais ficam
   await como('org@x.com', 'cancelarTransmissaoAoVivo', { roundId: 'r1' });
   g = (await h.get()).lances;
   assert.equal(g.aoVivo.length, 0);
   assert.deepEqual(g.porJogador.ana, { saque: 2, bolada: 1 });
+  assert.equal(g.jogos.length, 1); // o jogo salvo continua lá depois da transmissão
   // rodada removida: os lances dela param de contar
   await removeRound(d, 'r1');
   g = (await h.get()).lances;
   assert.deepEqual(g.porJogador, {});
   assert.deepEqual(g.geral, { ana: { saque: 1 } });
+  assert.deepEqual(g.jogos, []);
 });
 
 await ta('placarDoJogo bate com a conta feita na mão em 300 jogos sorteados (nunca negativo)', async () => {

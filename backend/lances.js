@@ -18,6 +18,8 @@ export const TIPOS = {
   bolada: '', furou: '', lua: '', deixa: ''
 };
 export const DIAS_NO_GET = 30;
+// quantos jogos encerrados (os mais recentes) vão no GET, pra área "Jogos e destaques salvos" (v23.1)
+export const JOGOS_NO_GET = 300;
 
 const INDISPONIVEL = { error: 'Os lances do jogo ainda não estão ligados neste grupo.' };
 const NAO_ACHOU_TRANSMISSAO = 'Essa transmissão não foi encontrada (pode já ter sido encerrada).';
@@ -74,6 +76,8 @@ function somar(mapa, jogadorId, tipo) {
 // bloco público do GET: os lances das rodadas que estão ao vivo (linha a linha, pro placar e o "lance a lance") e os
 // totais por jogador (do ano corrente e de sempre, pro cartão), mais os totais por dia dos últimos DIAS_NO_GET dias (mural).
 // Lance de rodada que não existe mais (removida) não conta.
+// "jogos" (v23.1): cada jogo encerrado (tem "fim") fica guardado com placar, vencedor e o que cada jogador marcou nele,
+// do mais recente pro mais antigo — é o que o app mostra depois que a transmissão acaba.
 export function mapearLances(linhas, idsDeRodadas, idsAoVivo, agora) {
   const validas = new Set(idsDeRodadas.map(String));
   const aoVivo = new Set(idsAoVivo.map(String));
@@ -82,10 +86,14 @@ export function mapearLances(linhas, idsDeRodadas, idsAoVivo, agora) {
   const desde = new Date(agora.getTime() - 3 * 3600000 - DIAS_NO_GET * 86400000).toISOString().slice(0, 10);
   const porJogador = {}, geral = {}, porDia = {};
   const linhasAoVivo = [];
+  const porJogo = new Map();
   for (const l of linhas.slice().sort(naOrdem)) {
     const rid = texto(l.round_id);
     if (!validas.has(rid)) continue;
     if (aoVivo.has(rid)) linhasAoVivo.push(paraOApp(l));
+    const chave = rid + '|' + (Number(l.jogo) || 0);
+    if (!porJogo.has(chave)) porJogo.set(chave, []);
+    porJogo.get(chave).push(l);
     if (!Object.hasOwn(TIPOS, texto(l.tipo)) || !l.jogador_id) continue; // toque no número e fim de jogo não são de ninguém
     const data = texto(l.data).slice(0, 10);
     somar(geral, l.jogador_id, l.tipo);
@@ -93,7 +101,19 @@ export function mapearLances(linhas, idsDeRodadas, idsAoVivo, agora) {
     if (data >= desde) somar(porDia[data] || (porDia[data] = {}), l.jogador_id, l.tipo);
   }
   const dias = Object.keys(porDia).sort().reverse().map((data) => ({ data, porJogador: porDia[data] }));
-  return { ano, aoVivo: linhasAoVivo, porJogador, geral, dias };
+  const jogos = [];
+  for (const doJogo of porJogo.values()) {
+    const fim = doJogo.find((l) => l.tipo === 'fim');
+    if (!fim) continue; // jogo em andamento (ou largado sem encerrar) não é resultado
+    const p = placarDoJogo(doJogo), marcas = {};
+    for (const l of doJogo) if (Object.hasOwn(TIPOS, texto(l.tipo)) && l.jogador_id) somar(marcas, l.jogador_id, l.tipo);
+    jogos.push({
+      roundId: texto(fim.round_id), data: texto(fim.data).slice(0, 10), jogo: Number(fim.jogo) || 0, timeA: Number(fim.time_a), timeB: Number(fim.time_b),
+      placar: [p.a, p.b], vencedor: Number(fim.time_index), em: iso(fim.criado_em), porJogador: marcas
+    });
+  }
+  jogos.sort((x, y) => y.data.localeCompare(x.data) || y.em.localeCompare(x.em));
+  return { ano, aoVivo: linhasAoVivo, porJogador, geral, dias, jogos: jogos.slice(0, JOGOS_NO_GET) };
 }
 
 export async function lerBlocoLances(deps, tudo) {
