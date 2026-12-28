@@ -3461,11 +3461,12 @@
             <p class="mens-resumo-config" id="mens-resumo-config" style="flex:1;margin:0;"></p>
             <button type="button" class="btn secondary" id="mens-config-btn" aria-expanded="false" aria-controls="mens-config" title="Configurações dos mensalistas" aria-label="Configurações dos mensalistas" style="flex:none;padding:6px 10px;"><i class="ti ti-settings" aria-hidden="true"></i></button>
           </div>
-          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (até o dobro das vagas do jogo, pensando em dia com dois horários; em dia de um horário só, quem passar das vagas fica na espera). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Para lançar alguém que só começa num mês que vem, escolha o mês em “Quem for lançado começa”. O mensalista pode anexar o comprovante (foto ou PDF) pelo Meu Perfil, do mês atual ou do próximo: aparece aqui o selo 📎, o admin abre, confere e dá baixa.</p>
+          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (até o dobro das vagas do jogo, pensando em dia com dois horários; em dia de um horário só, quem passar das vagas fica na espera). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Para lançar alguém que só começa num mês que vem, escolha o mês em “Quem for lançado começa”. Para receber antes de o mês começar, escolha em “Vence” a opção “No mês anterior”: a mensalidade de janeiro passa a vencer em dezembro, no dia escolhido, e no dia seguinte já conta como atrasada. O mensalista pode anexar o comprovante (foto ou PDF) pelo Meu Perfil, do mês atual ou do próximo: aparece aqui o selo 📎, o admin abre, confere e dá baixa.</p>
           <div class="mens-config" id="mens-config">
             <label class="fin-campo">Valor mensal (R$)<input type="text" inputmode="decimal" id="mens-valor" placeholder="0,00" autocomplete="off"></label>
             <label class="fin-campo">Esse valor vale<select id="mens-apartir"></select></label>
             <label class="fin-campo">Dia do pagamento<select id="mens-dia"></select></label>
+            <label class="fin-campo">Vence<select id="mens-antecipado"><option value="0">No próprio mês</option><option value="1">No mês anterior (antecipado)</option></select></label>
             <label class="fin-campo">Nº de mensalistas<input type="text" inputmode="numeric" id="mens-limite" placeholder="igual às vagas" autocomplete="off"></label>
             <label class="fin-campo">PIX da mensalidade<input type="text" id="mens-pix" maxlength="80" placeholder="chave para a cobrança" autocomplete="off"></label>
             <button type="button" class="btn" id="mens-salvar-btn">Salvar</button>
@@ -3840,6 +3841,14 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v27.1: 🗓️ Mensalidade com vencimento antecipado</summary>
+          <div>
+            <p style="line-height:1.6;">O admin agora escolhe, na engrenagem dos mensalistas, se a mensalidade <strong>vence no próprio mês</strong> (como sempre foi) ou <strong>no mês anterior</strong>. No antecipado, a mensalidade de janeiro vence, por exemplo, em <strong>30 de dezembro</strong>; em 31/12 ou 1º/01 já aparece como atrasada, e quem não pagou não entra sozinho no check-in de janeiro.</p>
+            <p style="line-height:1.6;">No antecipado o dia pode ir até 31 (em mês mais curto vale o último dia). O cartão do Meu Perfil, os lembretes (3 dias antes, no dia e no dia seguinte), a cobrança no WhatsApp e as pendências passam a usar essa data.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>28/12/2026 — v27.0: 📎 Comprovante da mensalidade e pagamento adiantado</summary>
           <div>
             <p style="line-height:1.6;"><strong>Para o mensalista:</strong> no <strong>Meu Perfil</strong>, o cartão da mensalidade agora mostra a <strong>chave PIX</strong> sempre à vista (com botão de copiar) e o botão <strong>📎 Enviar comprovante</strong>: escolha a foto ou o PDF do comprovante e pronto, quem organiza é avisado. Dá para trocar, ver ou apagar o arquivo enquanto o mês não foi baixado.</p>
@@ -4667,7 +4676,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.0">v27.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.1">v27.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4881,7 +4890,8 @@ function mensNormalizar(bruto){
     const id = txt(x);
     if(id && !ausentes.includes(id) && lista.some((l)=> l.id === id && !l.ate)) ausentes.push(id);
   }
-  return { valor: Number.isFinite(valor) && valor >= 0 ? Math.round(valor * 100) / 100 : 0, dia: dia >= 1 && dia <= 28 ? dia : 10,
+  return { valor: Number.isFinite(valor) && valor >= 0 ? Math.round(valor * 100) / 100 : 0, dia: dia >= 1 && dia <= (o.antecipado === true ? 31 : 28) ? dia : 10,
+    antecipado: o.antecipado === true, // v27.1: vence no mês anterior (cobrança antes do mês começar)
     limite: limite >= 1 && limite <= 999 ? limite : 0, // máximo de mensalistas que o admin definiu; 0 = igual às vagas do jogo
     pix: txt(o.pix).trim().slice(0, 80),
     valores, lista, espera, pagos, avisos, ausentes, comprovantes };
@@ -4904,10 +4914,21 @@ function mensEhMensalista(m, id, data){
   return (m.lista || []).some((x)=> x.id === String(id) && x.desde <= data && (!x.ate || data <= x.ate));
 }
 function mensPago(m, mes, id){ return !!(m.pagos && m.pagos[mes] && m.pagos[mes][String(id)]); }
+// dia em que vence a mensalidade de um mês ('aaaa-mm-dd'): no próprio mês ou, com "antecipado" (v27.1), no mês anterior.
+// Dia que o mês não tem (30 de fevereiro) vira o último dia dele. Use SEMPRE esta função; nunca monte a data com m.dia.
+function mensVencimento(m, mes){
+  let ano = Number(String(mes).slice(0, 4)), n = Number(String(mes).slice(5, 7));
+  if(m && m.antecipado){ n -= 1; if(n < 1){ n = 12; ano -= 1; } }
+  const ultimo = new Date(Date.UTC(ano, n, 0)).getUTCDate();
+  return ano + '-' + String(n).padStart(2, '0') + '-' + String(Math.min(Number(m && m.dia) || 10, ultimo)).padStart(2, '0');
+}
+// "30/12" do vencimento de um mês, e a regra em palavras ("até o dia 10 de cada mês" / "até o dia 30 do mês anterior")
+function mensVencCurto(m, mes){ const v = mensVencimento(m, mes); return v.slice(8) + '/' + v.slice(5, 7); }
+function mensRegraDia(m){ return 'até o dia ' + m.dia + (m.antecipado ? ' do mês anterior' : ' de cada mês'); }
 // o jogo dessa data está coberto pela mensalidade dessa pessoa?
 function mensCoberto(m, data, id){
   if(!m || !/^\d{4}-\d{2}-\d{2}$/.test(String(data || '')) || !id || !mensEhMensalista(m, id, data)) return false;
-  return mensPago(m, mensMesDe(data), id) || Number(String(data).slice(8, 10)) <= m.dia;
+  return mensPago(m, mensMesDe(data), id) || String(data) <= mensVencimento(m, mensMesDe(data));
 }
 // quem é mensalista hoje (sem "ate"), na ordem em que foi lançado
 function mensAtivos(m){ return (m.lista || []).filter((x)=> !x.ate); }
@@ -4924,7 +4945,7 @@ function mensDoMes(m, mes){
 // situação da mensalidade de um mês, olhando de hoje: 'pago', 'prazo' (ainda não venceu) ou 'atrasado'
 function mensSituacao(m, id, mes, hojeIso){
   if(mensPago(m, mes, id)) return 'pago';
-  return String(hojeIso || '') <= mes + '-' + String(m.dia).padStart(2, '0') ? 'prazo' : 'atrasado';
+  return String(hojeIso || '') <= mensVencimento(m, mes) ? 'prazo' : 'atrasado';
 }
 function mensMesVizinho(mes, passo){
   const total = Number(mes.slice(0, 4)) * 12 + (Number(mes.slice(5, 7)) - 1) + passo;
@@ -4947,7 +4968,7 @@ function mensHistorico(m, id, mesFinal, hojeIso, n){
 function mensTextoCobranca(m, mes, nomes, fmt){
   let t = '🗓️ *Mensalidade de ' + mensRotuloMes(mes) + '*\n';
   if(mensValorDoMes(m, mes) > 0) t += '💰 Valor: ' + fmt(mensValorDoMes(m, mes)) + '\n';
-  t += '📅 Vencimento: dia ' + m.dia + '\n';
+  t += '📅 Vencimento: ' + (m.antecipado ? mensVencCurto(m, mes) + '/' + mensVencimento(m, mes).slice(0, 4) : 'dia ' + m.dia) + '\n';
   if(m.pix) t += '📌 PIX:\n' + m.pix + '\n';
   t += '\nFalta pagar:\n' + (nomes || []).map((n, i)=> (i + 1) + '- ' + n).join('\n') + '\n';
   t += '\nQuem está em dia entra sozinho no check-in. Depois do vencimento, quem não pagou joga como avulso até acertar.';
@@ -9736,7 +9757,8 @@ function renderPendenciasDoOrganizador(){
       dividas: finPendenciasAtivas(FINANCEIRO).length,
       // 🗓️ só o admin acerta mensalidade, então só ele vê esta pendência
       mensalidades: temPermissao('marcarMensalidade')
-        ? mensVigentes(MENSALISTAS, hoje).filter(x=> getPlayer(x.id) && mensSituacao(MENSALISTAS, x.id, hoje.slice(0, 7), hoje) === 'atrasado').length : 0,
+        ? mensVigentes(MENSALISTAS, hoje).filter(x=> getPlayer(x.id) && (mensSituacao(MENSALISTAS, x.id, hoje.slice(0, 7), hoje) === 'atrasado'
+            || (MENSALISTAS.antecipado && mensSituacao(MENSALISTAS, x.id, mensMesVizinho(hoje.slice(0, 7), 1), hoje) === 'atrasado'))).length : 0, // antecipado: o mês que vem já pode ter vencido
       // 💬 "já paguei" esperando a baixa e ⚠️ mensalista faltoso: também só o admin resolve
       jaPaguei: temPermissao('marcarMensalidade')
         ? Object.keys(MENSALISTAS.avisos).reduce((s, mes)=> s + Object.keys(MENSALISTAS.avisos[mes]).filter(id=> getPlayer(id)).length, 0) : 0,
@@ -9761,6 +9783,10 @@ document.getElementById('inicio-pendencias').addEventListener('click', (e)=>{
   else if(id === 'checkin') pergunta('abrircheckin');
   else if(id === 'dividas') buscaIr('financeiro', '#fin-pendencias-sec');
   else if(id === 'mensalidades' || id === 'japaguei' || id === 'faltasmens'){
+    if(id === 'mensalidades'){ // vencimento antecipado: se ninguém deve o mês atual, o atraso é do mês que vem
+      const hj = hojeLocalIso(), mesHj = hj.slice(0, 7), deveAtual = mensVigentes(MENSALISTAS, hj).some(x=> getPlayer(x.id) && mensSituacao(MENSALISTAS, x.id, mesHj, hj) === 'atrasado');
+      MENS_MES = MENSALISTAS.antecipado && !deveAtual ? mensMesVizinho(mesHj, 1) : '';
+    }
     if(id === 'japaguei'){ // o aviso pode ser do mês que vem (pagamento adiantado): abre a lista no mês certo
       const comAviso = Object.keys(MENSALISTAS.avisos).sort(), mesHoje = hojeLocalIso().slice(0, 7);
       MENS_MES = comAviso.length && !comAviso.includes(mesHoje) ? comAviso[0] : '';
@@ -10926,7 +10952,8 @@ function renderMensalistas(){
   document.getElementById('mensalistas-titulo').textContent = '🗓️ Mensalistas (' + ativos.length + ' de ' + cabem + ')';
   // valor, dia, número e Pix (só admin edita; os outros leem a linha de resumo)
   const selDia = document.getElementById('mens-dia'), campoValor = document.getElementById('mens-valor');
-  if(!selDia.options.length) selDia.innerHTML = Array.from({ length: 28 }, (_, i)=> `<option value="${i + 1}">Dia ${i + 1}</option>`).join('');
+  // dias 29 a 31 só valem no vencimento antecipado (em mês mais curto, vale o último dia)
+  if(!selDia.options.length) selDia.innerHTML = Array.from({ length: 31 }, (_, i)=> `<option value="${i + 1}">Dia ${i + 1}</option>`).join('');
   // ⚙️ v25.4: valor, dia, número, PIX, reajustes e a explicação ficam recolhidos atrás da engrenagem, pra tela começar na lista
   const configurado = !!(m.lista.length || mensValorDoMes(m, hoje.slice(0, 7)) || m.valores.length);
   const cfgAberta = MENS_CONFIG_ABERTA === null ? (admin && !configurado) : MENS_CONFIG_ABERTA;
@@ -10948,6 +10975,7 @@ function renderMensalistas(){
     campoValor.value = valorHoje ? mensValorTexto(valorHoje) : '';
     selApartir.value = '';
     selDia.value = String(m.dia);
+    document.getElementById('mens-antecipado').value = m.antecipado ? '1' : '0';
     document.getElementById('mens-limite').value = m.limite ? String(m.limite) : '';
     document.getElementById('mens-pix').value = m.pix || '';
   }
@@ -10964,7 +10992,7 @@ function renderMensalistas(){
     `<span class="mens-chip prazo">💲 ${finFormatar(finCentavos(v.valor))} a partir de ${mensRotuloMes(v.desde)}${admin ? ` <button type="button" class="mens-nome" data-mens-reajuste="${v.desde}" title="Desfazer este reajuste" aria-label="Desfazer o reajuste de ${mensRotuloMes(v.desde)}">✕</button>` : ''}</span>`).join(' '));
   const reajustes = m.valores.filter(v=> v.desde > mesHoje).map(v=> ' (' + finFormatar(finCentavos(v.valor)) + ' a partir de ' + mensRotuloMes(v.desde) + ')').join('');
   document.getElementById('mens-resumo-config').textContent = m.lista.length || valorHoje || m.valores.length
-    ? 'Mensalidade de ' + finFormatar(finCentavos(valorHoje)) + reajustes + ' · pagamento até o dia ' + m.dia + ' de cada mês · '
+    ? 'Mensalidade de ' + finFormatar(finCentavos(valorHoje)) + reajustes + ' · pagamento ' + mensRegraDia(m) + ' · '
       + (m.limite ? 'até ' + cabem + (cabem === 1 ? ' mensalista' : ' mensalistas') + (cabem > vagas
           ? ' (' + vagas + ' vagas por horário: passa disso contando os dois horários — ' + ativos.filter(x=> x.jogo !== 2).length + ' no 1º e ' + ativos.filter(x=> x.jogo === 2).length + ' no 2º).'
           : ', de ' + vagas + ' vagas do jogo.') : 'até ' + vagas + ' mensalistas (as vagas do jogo).')
@@ -11029,7 +11057,8 @@ function renderMensalistas(){
     const diferente = pg && Math.round(pg.valor * 100) !== Math.round(mensValorDoMes(m, mes) * 100);
     const nFaltas = ativo ? (faltasNaJanela[id] || 0) : 0; // 🚫 confirmou (ou entrou sozinho) e não apareceu, nos últimos 90 dias
     const detalhe = (pg ? 'pago em ' + finQuando(pg.em) + (diferente ? ' · ' + finFormatar(finCentavos(pg.valor)) : '') + (pg.por ? ' · marcado por ' + escapeHtml(pg.por) : '')
-      : (sit === 'prazo' ? 'vence dia ' + m.dia + ': até lá entra sozinho no check-in' : 'venceu dia ' + m.dia + ': paga o valor do dia até acertar'))
+      : (sit === 'prazo' ? 'vence ' + (m.antecipado ? 'em ' + mensVencCurto(m, mes) : 'dia ' + m.dia) + (m.antecipado ? '' : ': até lá entra sozinho no check-in')
+        : 'venceu ' + (m.antecipado ? 'em ' + mensVencCurto(m, mes) : 'dia ' + m.dia) + ': paga o valor do dia até acertar'))
       + (ativo && !admin && ativo.jogo === 2 ? ' · prefere o 2º horário' : '')
       + (nFaltas ? ` · <span style="color:var(--danger);">🚫 ${nFaltas} ${nFaltas === 1 ? 'falta' : 'faltas'} em ${FALTAS_JANELA_DIAS} dias</span>` : '');
     const avisou = !pg && m.avisos[mes] && m.avisos[mes][id];
@@ -11106,8 +11135,11 @@ function mensPagamentoPerfilHtml(m, id, mes, adiantado){
     if(!adiantado && !comp) return ''; // mês atual pago e sem arquivo: o texto de cima já diz tudo
     return `<div class="mens-pagar-mes"><p>✅ <strong>${rot}</strong>${adiantado ? ' já está pago (adiantado).' : ': comprovante guardado.'}</p>${ver ? `<div class="acoes-linha">${ver}</div>` : ''}</div>`;
   }
-  const titulo = adiantado ? `⏩ Pagar adiantado: <strong>${rot}</strong>${valor ? ' · ' + finFormatar(finCentavos(valor)) : ''} <small>(vence dia ${m.dia})</small>`
-    : `💳 Pagar <strong>${rot}</strong>${valor ? ' · ' + finFormatar(finCentavos(valor)) : ''}`;
+  // com vencimento antecipado o próximo mês não é "adiantado": é a cobrança normal, e pode já estar vencida
+  const venceu = hojeLocalIso() > mensVencimento(m, mes);
+  const quando = `<small>(${venceu ? '⚠️ venceu' : 'vence'} ${m.antecipado ? 'em ' + mensVencCurto(m, mes) : 'dia ' + m.dia})</small>`;
+  const titulo = adiantado && !m.antecipado ? `⏩ Pagar adiantado: <strong>${rot}</strong>${valor ? ' · ' + finFormatar(finCentavos(valor)) : ''} ${quando}`
+    : `💳 Pagar <strong>${rot}</strong>${valor ? ' · ' + finFormatar(finCentavos(valor)) : ''}${adiantado || venceu ? ' ' + quando : ''}`;
   const estado = comp ? `<p>📎 Comprovante enviado em ${finQuando(comp.em)}. Falta o admin conferir e dar baixa.</p>`
     : (avisou ? `<p>💬 Você avisou em ${finQuando(avisou)} que pagou. Falta o admin conferir e dar baixa. Anexar o comprovante ajuda na conferência.</p>` : '');
   const botoes = (comp ? ver + `<button type="button" class="btn secondary" data-mens-comp="enviar" data-mes="${mes}">🔁 Trocar</button><button type="button" class="btn secondary" data-mens-comp="apagar" data-mes="${mes}">🗑️ Apagar</button>`
@@ -11191,7 +11223,7 @@ function mensCartaoPerfilHtml(id){
   if(ativo && ativo.desde > hoje){ // já lançado, mas só começa num mês que vem
     return `<div class="mens-perfil" role="group" aria-label="Minha mensalidade">
       <h3>🗓️ Minha mensalidade</h3>
-      <p>Você será mensalista a partir de <strong>${mensRotuloMes(ativo.desde.slice(0, 7))}</strong>${mensValorDoMes(m, ativo.desde.slice(0, 7)) ? ' (' + finFormatar(finCentavos(mensValorDoMes(m, ativo.desde.slice(0, 7)))) + ' por mês, até o dia ' + m.dia + ')' : ''}. Sua vaga já está guardada; até lá você joga como avulso.</p>
+      <p>Você será mensalista a partir de <strong>${mensRotuloMes(ativo.desde.slice(0, 7))}</strong>${mensValorDoMes(m, ativo.desde.slice(0, 7)) ? ' (' + finFormatar(finCentavos(mensValorDoMes(m, ativo.desde.slice(0, 7)))) + ' por mês, ' + mensRegraDia(m) + ')' : ''}. Sua vaga já está guardada; até lá você joga como avulso.</p>
     </div>`;
   }
   if(ativo){
@@ -11203,8 +11235,8 @@ function mensCartaoPerfilHtml(id){
     const botoes = (ausente ? '<button type="button" class="btn secondary" data-mens-ausente="0">↩️ Vou no próximo jogo</button>'
         : (!checkinAberto ? '<button type="button" class="btn secondary" data-mens-ausente="1" title="Você não entra sozinho no próximo check-in e a vaga fica livre">🙅 Não vou no próximo jogo</button>' : ''));
     const texto = sit === 'pago' ? 'Mensalidade de ' + mensRotuloMes(mes) + ' paga: você entra sozinho no check-in e o jogo já está coberto.'
-      : (sit === 'prazo' ? 'Vence dia ' + m.dia + '. Até lá você entra sozinho no check-in.'
-        : 'Venceu dia ' + m.dia + '. Até acertar, você não entra sozinho no check-in e paga o jogo como avulso.');
+      : (sit === 'prazo' ? 'Vence ' + (m.antecipado ? 'em ' + mensVencCurto(m, mes) : 'dia ' + m.dia) + '. Até lá você entra sozinho no check-in.'
+        : 'Venceu ' + (m.antecipado ? 'em ' + mensVencCurto(m, mes) : 'dia ' + m.dia) + '. Até acertar, você não entra sozinho no check-in e paga o jogo como avulso.');
     // 📌 a chave PIX fica sempre à vista enquanto houver o que pagar: o mês atual ou o próximo (adiantado)
     const pixHtml = m.pix && (sit !== 'pago' || !proximoPago)
       ? `<div class="mens-pix"><span>📌 Chave PIX</span><strong>${escapeHtml(m.pix)}</strong><button type="button" class="btn secondary" data-mens-copiar-pix="${escapeHtml(m.pix)}" title="Copiar a chave PIX"><i class="ti ti-copy"></i> Copiar</button></div>` : '';
@@ -11224,7 +11256,7 @@ function mensCartaoPerfilHtml(id){
   return `<div class="mens-perfil" role="group" aria-label="Mensalistas do grupo">
     <h3>🗓️ Mensalista</h3>
     <p>${pos > -1 ? 'Você está na fila de espera para mensalista (' + (pos + 1) + 'º). O admin lança quando houver vaga.'
-      : 'Mensalista paga ' + (valor ? finFormatar(finCentavos(valor)) + ' ' : '') + 'por mês (até o dia ' + m.dia + '), entra sozinho no check-in e não paga o valor de cada jogo.'
+      : 'Mensalista paga ' + (valor ? finFormatar(finCentavos(valor)) + ' ' : '') + 'por mês (' + mensRegraDia(m) + '), entra sozinho no check-in e não paga o valor de cada jogo.'
         + (cheio ? ' As vagas de mensalista estão completas: seu pedido entra na fila de espera.' : '')}</p>
     <div class="acoes-linha">${pos > -1 ? '<button type="button" class="btn secondary" data-mens-pedir="0">Sair da fila</button>'
       : '<button type="button" class="btn" data-mens-pedir="1">🙋 Quero ser mensalista</button>'}</div>
@@ -11304,6 +11336,11 @@ document.getElementById('mensalistas-corpo').addEventListener('click', async (e)
   if(engrenagem){ MENS_CONFIG_ABERTA = engrenagem.getAttribute('aria-expanded') !== 'true'; return renderMensalistas(); }
   if(e.target.closest('#mens-salvar-btn')){
     const dia = Number(document.getElementById('mens-dia').value);
+    const antecipado = document.getElementById('mens-antecipado').value === '1';
+    if(dia > 28 && !antecipado){ alert('Dia 29, 30 ou 31 só vale com o vencimento no mês anterior. Escolha até o dia 28 ou mude "Vence" para "No mês anterior".'); return; }
+    if(antecipado !== MENSALISTAS.antecipado && !confirm(antecipado
+      ? 'Passar a cobrar ANTECIPADO?\n\nA mensalidade de cada mês vence no dia ' + dia + ' do mês anterior (a de ' + mensRotuloMes(mensMesVizinho(hojeLocalIso().slice(0, 7), 1)) + ' vence em ' + mensVencCurto({ dia, antecipado: true }, mensMesVizinho(hojeLocalIso().slice(0, 7), 1)) + '). No dia seguinte já conta como atrasada.\n\nAtenção: quem ainda não pagou o mês atual passa a aparecer como atrasado na hora.'
+      : 'Voltar a vencer no próprio mês (dia ' + dia + ')?')) return;
     const valor = document.getElementById('mens-valor').value.trim();
     if(valor && !/^\d+([.,]\d{1,2})?$/.test(valor)){ alert('Escreva o valor só com números, por exemplo 80 ou 80,50.'); return; }
     const limite = document.getElementById('mens-limite').value.trim();
@@ -11312,7 +11349,7 @@ document.getElementById('mensalistas-corpo').addEventListener('click', async (e)
     if(limite && Number(limite) > tetoMens){ alert('O número de mensalistas vai até ' + tetoMens + ': são ' + (SETTINGS.checkinVagas || 16) + ' vagas do jogo, contando os dois horários.'); return; }
     const aPartirDe = document.getElementById('mens-apartir').value;
     MENS_FORM_SUJO = false;
-    const dados = { valor: valor || '0', dia, limite: limite ? Number(limite) : 0, pix: document.getElementById('mens-pix').value.trim() };
+    const dados = { valor: valor || '0', dia, antecipado, limite: limite ? Number(limite) : 0, pix: document.getElementById('mens-pix').value.trim() };
     if(aPartirDe) dados.aPartirDe = aPartirDe;
     if(await mensPost('salvarMensalistasConfig', dados)){ MENS_CONFIG_ABERTA = false; renderMensalistas(); mostrarToast(aPartirDe ? 'Reajuste salvo: vale a partir de ' + mensRotuloMes(aPartirDe) + '.' : 'Mensalidade salva.', 'sucesso'); }
     else MENS_FORM_SUJO = true;
@@ -11414,7 +11451,7 @@ document.getElementById('mensalistas-corpo').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter' && e.target.id === 'mens-valor-pago'){ e.preventDefault(); const b = document.querySelector('#mens-lista [data-mens-confirmar]'); if(b) b.click(); }
 });
 document.getElementById('mens-busca').addEventListener('input', (e)=>{ MENS_BUSCA = e.target.value; renderMensalistas(); });
-['mens-valor', 'mens-apartir', 'mens-dia', 'mens-limite', 'mens-pix'].forEach(id=> document.getElementById(id).addEventListener('input', ()=>{ MENS_FORM_SUJO = true; }));
+['mens-valor', 'mens-apartir', 'mens-dia', 'mens-antecipado', 'mens-limite', 'mens-pix'].forEach(id=> document.getElementById(id).addEventListener('input', ()=>{ MENS_FORM_SUJO = true; }));
 
 // Removidos COM jogos (rodada oficial), pra reativar. Só aparece pra quem pode (organizador/admin); fica sempre visível,
 // mesmo vazio (com um aviso), pra quem pode reativar saber que o recurso existe e onde fica.
