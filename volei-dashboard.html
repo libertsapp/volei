@@ -251,6 +251,15 @@
   .lc-premio b{font-size:14px;}
   .lc-q{margin-left:auto;font:700 13px 'Orbitron','Work Sans',sans-serif;}
   .lc-resumo .btn{margin-top:8px;width:100%;}
+  /* 🎲 últimos sorteios (v23.4): fim da tela Sorteio, só organizador e admin */
+  .ss-area{margin-top:24px;}
+  .ss-tit{font:600 14px 'Work Sans',sans-serif;color:var(--chalk);margin:0 0 4px;}
+  .ss-desc{color:var(--muted);font-size:12.5px;margin:0 0 10px;}
+  .ss-item{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;text-align:left;font:500 13px 'Work Sans',sans-serif;padding:10px 12px;margin-bottom:6px;border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--chalk-dim);cursor:pointer;}
+  .ss-item b{color:var(--chalk);}
+  .ss-item small{color:var(--muted);font-size:11.5px;}
+  .ss-item span{margin-left:auto;color:var(--accent);font-weight:600;}
+  .ss-item.atual{border-style:solid;border-color:var(--accent);}
   /* 🏐 ranking dos destaques em quadra (v23.3): fim da tela Ranking */
   .rd-area{margin-top:28px;}
   .rd-desc{color:var(--muted);font-size:13px;margin:-8px 0 12px;}
@@ -3206,6 +3215,7 @@
       </div>
 
       <div id="draft-result"></div>
+      <div id="sorteios-salvos"></div>
     </section>
 
     <section id="view-ranking">
@@ -3317,6 +3327,14 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>27/12/2026 — v23.4: 🔄 Telas sempre atualizadas + 🎲 últimos sorteios</summary>
+          <div>
+            <p style="line-height:1.6;"><strong>🔄 Telas atualizadas sozinhas:</strong> quando mais de uma pessoa mexe no app ao mesmo tempo, cada tela agora se atualiza sozinha (check-in, jogadores, histórico, ranking, financeiro…). Se alguém tira um jogador do check-in, em poucos segundos ele some também na tela de quem estava olhando — sem precisar recarregar.</p>
+            <p style="line-height:1.6;"><strong>🎲 Últimos sorteios:</strong> os <strong>3 últimos sorteios</strong> de times ficam guardados. Sorteou, saiu da tela e esqueceu de salvar? Volte no <strong>Sorteio</strong>: no fim da tela aparece a lista <strong>🕘 Últimos sorteios</strong> — toque num deles pra trazer os times de volta. Vale pra organizadores e admins, em qualquer aparelho.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>27/12/2026 — v23.3: 🏐 Destaques em quadra no Ranking + 4 lances novos</summary>
           <div>
             <p style="line-height:1.6;">No fim da tela <strong>Ranking</strong> apareceu o bloco <strong>🏐 Destaques em quadra</strong>: os três que mais fizeram cada lance marcado no Ao Vivo no ano escolhido (Rei do saque, Braço de ouro, Paredão… e também os de zoeira, como Troféu bolada).</p>
@@ -4032,7 +4050,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 23.3">v23.3</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 23.4">v23.4</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4077,6 +4095,8 @@ const PERMISSOES_UI = {
   salvarReplays:      ['admin'],
   salvarQuadraDoDia:  ['organizador','admin'],
   salvarFrasesAniversario: ['organizador','admin'],
+  salvarSorteio: ['organizador','admin'], // 🎲 últimos 3 sorteios (v23.4)
+  listarSorteios: ['organizador','admin'],
   salvarDestaqueAno:  ['organizador','admin'],
   aceitarTermos:      ['jogador','organizador','admin'],
   addPlayer:          ['organizador','admin'],
@@ -4741,6 +4761,23 @@ const CTX_GRUPO = contextoDoGrupo(location.hostname, location.pathname, HOSTS_MO
 // endereço canônico do grupo (minúsculas + barra final) antes de qualquer outra coisa carregar
 (function(){ const certo = caminhoCanonico(location.pathname, CTX_GRUPO); if(certo) location.replace(certo + location.search); })();
 const URL_API = urlDaApi(SHEET_API_URL, GRUPOS_API_URL, CTX_GRUPO);
+/* ---------- SINCRONIA ENTRE APARELHOS (v23.4) ----------
+   Dois organizadores com o app aberto viam telas diferentes (um tirava alguém do check-in e o outro continuava vendo).
+   Agora o app relê os dados do servidor sozinho, de tempos em tempos, e redesenha a tela SÓ se algo mudou.
+   Pra uma leitura velha nunca apagar o que a pessoa acabou de salvar, todo POST pro servidor é contado aqui: leitura que
+   cruzou com uma gravação é jogada fora (a próxima traz o estado certo). Contar no fetch pega todos os envios do app de
+   uma vez (são mais de dez lugares diferentes), sem depender de lembrar de avisar em cada um. */
+const SINC = { postsAbertos: 0, escritas: 0, ultimaLeitura: '', ultimaEm: Date.now(), buscando: false, digitouEm: 0 };
+(function(){
+  if(typeof window === 'undefined' || typeof window.fetch !== 'function') return;
+  const original = window.fetch.bind(window);
+  window.fetch = function(url, opcoes){
+    if(url !== URL_API || !opcoes || String(opcoes.method).toUpperCase() !== 'POST') return original(url, opcoes);
+    SINC.postsAbertos++; SINC.escritas++;
+    const fim = ()=>{ SINC.postsAbertos = Math.max(0, SINC.postsAbertos - 1); SINC.escritas++; };
+    return original(url, opcoes).then((r)=>{ fim(); return r; }, (e)=>{ fim(); throw e; });
+  };
+})();
 let GRUPO_ATUAL = null; // cadastro público do grupo (vem no GET); null no Terça
 let PAGINA_SEM_GRUPO = false; // criação / grupo inexistente ou suspenso: sem convite para instalar
 function nomeDoApp(){ return GRUPO_ATUAL ? GRUPO_ATUAL.nome : NOME_PADRAO_APP; }
@@ -4970,6 +5007,7 @@ async function loadData(){
   if(json){
     aviso.style.display = 'none';
     aplicarDados(json);
+    SINC.ultimaLeitura = sincAssinatura(JSON.stringify(json)); SINC.ultimaEm = Date.now(); // referência da sincronia (v23.4): só redesenha quando o servidor mandar algo diferente disto
     registrarAcesso(); // não trava o carregamento do resto — atualiza o contador quando responder
     salvarCopiaDosDados(json);
   } else {
@@ -4994,6 +5032,65 @@ async function loadData(){
   carregarMeusVotos(); // não segura a tela: o cartão da votação ganha o "Seu voto" quando chegar
   carregarMeuMural(); // idem: o mural pinta as reações, o voto e o palpite da pessoa quando chegar
 }
+
+// relê os dados do servidor e, se mudou alguma coisa, aplica e redesenha (ver "SINCRONIA ENTRE APARELHOS" lá em cima)
+function sincEstado(){
+  const ativa = document.querySelector('main section.active, section.active');
+  return {
+    pronto: sheetReady && document.getElementById('app').style.display !== 'none',
+    visivel: document.visibilityState === 'visible', buscando: SINC.buscando, postsAbertos: SINC.postsAbertos,
+    carregando: LOADING_DEPTH > 0, tela: ativa ? ativa.id : '', digitouHaMs: Date.now() - SINC.digitouEm
+  };
+}
+async function sincronizarDados(){
+  if(!sincPode(sincEstado())) return;
+  SINC.buscando = true;
+  const escritasAntes = SINC.escritas;
+  try{
+    const texto = await (await fetch(URL_API)).text();
+    const assinatura = sincAssinatura(texto);
+    if(assinatura === SINC.ultimaLeitura) return; // nada mudou: a tela fica como está
+    // algo foi salvo (ou digitado) neste aparelho enquanto a leitura viajava: ela pode ser de antes. Fica pra próxima.
+    if(SINC.escritas !== escritasAntes || !sincPode(Object.assign(sincEstado(), { buscando: false }))) return;
+    const json = JSON.parse(texto);
+    if(!json || json.error || !Array.isArray(json.players) || respostaDeGrupoIndisponivel(json)) return;
+    const jogoAntes = JOGO_ATIVO;
+    aplicarDados(json);
+    if(jogosDoDia(SETTINGS, CHECKINS, SETTINGS.checkinDataAberta).some(j=> j.numero === jogoAntes)) JOGO_ATIVO = jogoAntes; // segue na aba do jogo em que estava
+    SINC.ultimaLeitura = assinatura;
+    salvarCopiaDosDados(json);
+    renderDepoisDeSincronizar();
+  }catch(e){ /* sem internet agora: tenta de novo na próxima volta */ }
+  finally{ SINC.buscando = false; SINC.ultimaEm = Date.now(); }
+}
+// redesenha o que o renderAll desenha, MENOS a grade da Nova Rodada (ela guarda os times que a pessoa está montando),
+// e mais a tela aberta, quando ela tem desenho próprio
+function renderDepoisDeSincronizar(){
+  updateAdminStatusBtn();
+  renderCheckinStatus();
+  renderCheckinList();
+  renderPlayers();
+  renderDashboard();
+  atualizarBadgeAoVivo();
+  atualizarAlertaRascunhos();
+  atualizarAvisosAmistosos();
+  renderCartoesInicio(); if(typeof renderMural === 'function') renderMural();
+  renderDestaqueAno();
+  renderVotacaoCard();
+  atualizarReplaysUI();
+  const ativa = document.querySelector('main section.active, section.active');
+  const tela = ativa ? ativa.id : '';
+  if(tela === 'view-ranking') renderRanking();
+  else if(tela === 'view-historico') renderHistory();
+  else if(tela === 'view-financeiro') renderFinanceiro();
+  else if(tela === 'view-meuperfil') renderMeuPerfil();
+  else if(tela === 'view-sorteio') renderSorteioList();
+}
+document.addEventListener('input', ()=>{ SINC.digitouEm = Date.now(); }, true);
+setInterval(()=>{ if(Date.now() - SINC.ultimaEm >= sincIntervaloMs(temPermissao('addRound'))) sincronizarDados(); }, 5000);
+// voltou pro app (trocou de aba, desbloqueou o celular): relê na hora, sem esperar a próxima volta
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible' && Date.now() - SINC.ultimaEm > 5000) sincronizarDados(); });
+window.addEventListener('focus', ()=>{ if(Date.now() - SINC.ultimaEm > 5000) sincronizarDados(); });
 
 /* ==========================================================
    LOGIN COM GOOGLE (Google Identity Services)
@@ -8211,6 +8308,7 @@ document.getElementById('nav').addEventListener('click', (e)=>{
   if(btn.dataset.view==='rodada'){ renderTeamsGrid(); renderRodadaGuestChips(); if(!EDITING_ROUND_ID) sugerirHorarioDaRodada(); }
   if(btn.dataset.view==='ranking') renderRanking();
   if(btn.dataset.view==='historico') renderHistory();
+  if(btn.dataset.view==='sorteio') carregarSorteiosSalvos(); // 🎲 últimos sorteios (v23.4)
   if(btn.dataset.view==='amistosos') renderAmistosos();
   if(btn.dataset.view==='hall') renderHallDaFama(document.querySelector('.hall-tab.active')?.dataset.hallView || 'mensal');
   if(btn.dataset.view==='dashboard') renderDashboard();
@@ -9016,6 +9114,61 @@ function dadosDoResumoDaSemana(rounds, votacoes){
     estreias: datas.length > 1 ? [...naQuadra].filter(id=> s27Jogador(id) && !antes.has(id)).sort() : [] };
 }
 // </social-2027-puro>
+
+// <sincronia-puro>
+/* v23.4 — partes PURAS da sincronia entre aparelhos e dos últimos sorteios (testadas em tests/sincronia-sorteios.test.js). */
+// duas leituras do servidor são "a mesma" se só o contador de acessos mudou (ele sobe a cada pessoa que abre o app)
+function sincAssinatura(textoDaResposta){ return String(textoDaResposta || '').replace(/"contadorAcessos":\s*-?\d+(\.\d+)?/, '"contadorAcessos":0'); }
+// de quanto em quanto tempo reler: quem organiza (mexe nas listas) mais vezes; quem só olha, menos
+function sincIntervaloMs(organiza){ return organiza ? 20000 : 60000; }
+// pode reler agora? e = { pronto, visivel, buscando, postsAbertos, carregando, tela, digitouHaMs }
+function sincPode(e){
+  if(!e || !e.pronto || !e.visivel || e.buscando) return false;
+  if(e.postsAbertos > 0 || e.carregando) return false;   // tem coisa sendo salva
+  if(e.tela === 'view-aovivo') return false;              // o Ao Vivo tem a própria atualização (a cada 9 s)
+  if(e.digitouHaMs < 8000) return false;                  // está digitando: não mexe na tela debaixo do dedo
+  return true;
+}
+// 🎲 o que vai pro servidor de um sorteio: jogador do grupo só com o id; convidado com nome, sexo e nota
+function sorteioParaGuardar(times){
+  return (times || []).map(function(time){
+    return (time || []).filter(function(p){ return p && p.id; }).map(function(p){
+      if(!(p.isGuest || p.isGuestMarker)) return { id: p.id };
+      return { id: p.id, convidado: true, nome: p.nome || 'Convidado', sexo: p.sexo || '', estrelas: Number(p.estrelas) || 0 };
+    });
+  });
+}
+// remonta os times de um sorteio guardado. achar(id) devolve o jogador do grupo (ou nada, se foi removido).
+// Devolve { times, convidados, faltando }: quem saiu do grupo fica de fora e é contado em "faltando".
+function sorteioDosGuardados(s, achar){
+  var faltando = 0, convidados = [];
+  var times = ((s && s.times) || []).map(function(time){
+    var saida = [];
+    (time || []).forEach(function(j){
+      if(!j || !j.id) return;
+      if(j.convidado){
+        var g = { id: j.id, nome: j.nome || 'Convidado', apelido: '', foto: '', estrelas: Number(j.estrelas) || 0, sexo: j.sexo || '', isGuest: true };
+        convidados.push(g); saida.push(g); return;
+      }
+      var p = achar(j.id);
+      if(p) saida.push(p); else faltando++;
+    });
+    return saida;
+  });
+  return { times: times, convidados: convidados, faltando: faltando };
+}
+// "27/12 21:14 · 4 times · 16 jogadores"
+function sorteioResumo(s){
+  var times = (s && s.times) || [], jogadores = times.reduce(function(n, t){ return n + (t || []).length; }, 0);
+  var d = s && s.em ? new Date(s.em) : null, quando = '';
+  if(d && !isNaN(d.getTime())){
+    var p2 = function(n){ return String(n).padStart(2, '0'); };
+    var br = new Date(d.getTime() - 3 * 3600000); // horário de Brasília, igual pra todo mundo
+    quando = p2(br.getUTCDate()) + '/' + p2(br.getUTCMonth() + 1) + ' ' + p2(br.getUTCHours()) + ':' + p2(br.getUTCMinutes());
+  }
+  return { quando: quando, times: times.length, jogadores: jogadores };
+}
+// </sincronia-puro>
 
 // <lances-puro>
 /* 🏐 LANCES DO JOGO AO VIVO (v23.0) — contas puras (sem DOM nem DATA), testadas em tests/lances.test.js.
@@ -14569,6 +14722,70 @@ function renderSorteioList(){
 
 let DRAFT_TEAMS = []; // [[player, player...], [...], ...] — estado local do sorteio, ajustável por drag-and-drop
 
+/* ---------- 🎲 ÚLTIMOS SORTEIOS (v23.4) ----------
+   Todo sorteio feito por organizador/admin vai pro servidor na hora (os 3 últimos ficam guardados), pra quem sorteou,
+   saiu da tela e esqueceu de salvar a rodada — e pra outro organizador abrir os mesmos times no aparelho dele. */
+let SORTEIO_ID = '';      // id do sorteio que está na tela: o mesmo enquanto só arrastam jogador de um time pro outro
+let SORTEIOS_SALVOS = []; // os 3 últimos, como o servidor devolveu
+let SORTEIOS_FILA = Promise.resolve();
+// envio silencioso (sem a faixa "Salvando..." nem aviso de erro): guardar o sorteio nunca atrapalha o sorteio em si
+async function sorteiosEnviar(action, payload){
+  if(!sheetReady || !AUTH.logado || !temPermissao(action)) return null;
+  try{
+    const cred = await credencialLogada();
+    if(!cred) return null;
+    const res = await fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action, idToken: cred.idToken || '', sessao: cred.sessao || '' }, payload || {})) });
+    const json = await res.json();
+    return json && !json.error ? json : null;
+  }catch(e){ return null; }
+}
+// novo = true: acabou de sortear (vira um registro novo); false: só ajustaram o sorteio que já está na tela
+function guardarSorteio(novo){
+  if(novo) SORTEIO_ID = uid();
+  if(!SORTEIO_ID || DRAFT_TEAMS.length < 2 || !temPermissao('salvarSorteio')) return;
+  const sorteio = { id: SORTEIO_ID, times: sorteioParaGuardar(DRAFT_TEAMS) };
+  SORTEIOS_FILA = SORTEIOS_FILA.then(async ()=>{
+    const json = await sorteiosEnviar('salvarSorteio', { sorteio });
+    if(json && Array.isArray(json.sorteios)){ SORTEIOS_SALVOS = json.sorteios; renderSorteiosSalvos(); }
+  });
+}
+async function carregarSorteiosSalvos(){
+  const json = await sorteiosEnviar('listarSorteios', {});
+  SORTEIOS_SALVOS = (json && Array.isArray(json.sorteios)) ? json.sorteios : (temPermissao('listarSorteios') ? SORTEIOS_SALVOS : []);
+  renderSorteiosSalvos();
+}
+function renderSorteiosSalvos(){
+  const el = document.getElementById('sorteios-salvos');
+  if(!el) return;
+  if(!temPermissao('listarSorteios') || !SORTEIOS_SALVOS.length){ el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="ss-area" role="group" aria-label="Últimos sorteios">
+      <h3 class="ss-tit">🕘 Últimos sorteios</h3>
+      <p class="ss-desc">Os 3 últimos sorteios ficam guardados aqui, mesmo se você sair sem salvar a rodada. Toque pra trazer os times de volta.</p>
+      ${SORTEIOS_SALVOS.map(s=>{
+        const r = sorteioResumo(s);
+        return `<button type="button" class="ss-item${s.id === SORTEIO_ID ? ' atual' : ''}" data-ss-abrir="${escapeHtml(s.id)}"><b>${escapeHtml(r.quando || 'Sorteio')}</b> · ${r.times} times · ${r.jogadores} jogadores${s.por ? `<small>por ${escapeHtml(s.por)}</small>` : ''}<span>${s.id === SORTEIO_ID ? 'na tela' : 'abrir'}</span></button>`;
+      }).join('')}
+    </div>`;
+}
+function abrirSorteioSalvo(id){
+  const s = SORTEIOS_SALVOS.find(x=> x.id === id);
+  if(!s) return;
+  const r = sorteioDosGuardados(s, pid=>{ const p = DATA.players.find(x=> x.id === pid); return p ? comEstrelaDoCheckin(p) : null; });
+  if(r.times.filter(t=> t.length).length < 2){ mostrarToast('Esse sorteio não tem mais jogadores suficientes no grupo.', 'erro'); return; }
+  r.convidados.forEach(g=>{ if(!GUESTS.some(x=> x.id === g.id)) GUESTS.push(g); }); // convidado volta a existir pra Nova Rodada achar
+  DRAFT_TEAMS = r.times;
+  SORTEIO_ID = s.id;
+  renderDraftResult();
+  renderSorteiosSalvos();
+  document.getElementById('draft-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  mostrarToast(r.faltando ? `Times de volta na tela (${r.faltando} jogador(es) que saíram do grupo ficaram de fora).` : 'Times de volta na tela.', 'sucesso');
+}
+document.getElementById('sorteios-salvos').addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-ss-abrir]');
+  if(b) abrirSorteioSalvo(b.dataset.ssAbrir);
+});
+
 function shuffleArray(arr){
   const a = arr.slice();
   for(let i=a.length-1;i>0;i--){
@@ -14965,6 +15182,7 @@ document.getElementById('sortear-btn').addEventListener('click', ()=>{
   const numTeams = parseInt(document.getElementById('sorteio-team-count').value, 10);
   DRAFT_TEAMS = draftBalanced(players, numTeams);
   renderDraftResult({ animar: true });
+  guardarSorteio(true);
 });
 
 /* ---------- SUB-ABAS: SORTEIO AUTOMÁTICO x MANUAL ---------- */
@@ -15257,6 +15475,7 @@ document.getElementById('sortear-com-grupos-btn').addEventListener('click', ()=>
   const todosOsJogadoresDosGrupos = AUTO_GROUPS.flat();
   DRAFT_TEAMS = draftBalanced(todosOsJogadoresDosGrupos, numTeams, AUTO_GROUPS);
   renderDraftResult({ animar: true });
+  guardarSorteio(true);
 });
 
 function wireGroupDragAndDrop(containerId, grupos, rerenderFn){
@@ -15410,6 +15629,7 @@ function finalizarSorteioManual(){
   document.getElementById('roleta-container').innerHTML = `<div class="roleta-wrap"><p class="roleta-nome">🏐 Sorteio concluído!</p></div>`;
   DRAFT_TEAMS = shuffleArray(MANUAL_TEAMS_BUILDING); // reaproveita a mesma exibição/ajuste/envio do modo automático
   renderDraftResult();
+  guardarSorteio(true);
 }
 
 /* Animação do sorteio (v18.6), igual à do site memberstars.com, só que mais lenta: técnica FLIP — guarda onde cada
@@ -15546,6 +15766,7 @@ function wireDragAndDrop(){
       const [player] = fromList.splice(idx,1);
       DRAFT_TEAMS[toTeam].push(player);
       renderDraftResult();
+      guardarSorteio(false); // o ajuste à mão também fica guardado (mesmo registro)
     });
   });
 }
