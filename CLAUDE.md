@@ -188,6 +188,11 @@ vai pro fim dela, e o admin troca sem a pessoa perder o lugar. `mensFilaPosicao(
 fila. Lançar pela fila sem `jogo` usa o horário em que a pessoa esperava. O app só pergunta o horário quando `mensDoisHorarios(m)` (limite
 acima das vagas de um jogo, algum mensalista no 2º ou fila já dividida).
 
+v27.4: aviso de vencimento 5 dias antes (pedido do usuário; eram 3): `MENS_AVISO_DIAS` (cópia no app e no servidor) vale para o push
+(`avisarMensalidades`: 5 dias antes, no dia e no dia seguinte) e para o aviso dentro do app. `mensAVencer(m, id, hoje)` devolve o mês sem
+pagar que vence em até 5 dias (olha o atual e o próximo, por causa do antecipado); alimenta o quadro "Seu resumo" (`mensal.vence`) e o
+cartão Minha mensalidade. Pagar antes sempre foi liberado (mês atual e o próximo): nada mudou nisso.
+
 ## Campeonatos internos (v26.0 no Terça, 2026-12-28)
 
 Página `Campeonatos` (`view-campeonatos`). Sem SQL novo: cada campeonato é um JSON na própria chave `campeonato:<id>` da tabela

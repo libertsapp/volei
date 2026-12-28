@@ -10,7 +10,7 @@ const ini = html.indexOf('// <mensalistas-puro>');
 const fim = html.indexOf('// </mensalistas-puro>');
 assert.ok(ini > -1 && fim > ini, 'bloco <mensalistas-puro> não encontrado');
 const A = new Function(html.slice(ini, fim) + `
-  return { mensNormalizar, mensLimite, mensFilaPosicao, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensVencimento, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca, mensValorDoMes, mensResumoMeses, mensVigentes, mensRelatorioAno, MENS_FALTAS_ALERTA };`)();
+  return { mensNormalizar, mensLimite, mensFilaPosicao, mensAVencer, MENS_AVISO_DIAS, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensVencimento, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca, mensValorDoMes, mensResumoMeses, mensVigentes, mensRelatorioAno, MENS_FALTAS_ALERTA };`)();
 
 let falhas = 0;
 const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e) { falhas++; console.log('FALHA - ' + nome + '\n        ' + e.message); } };
@@ -120,6 +120,29 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     assert.deepEqual(m.espera, [{ id: 'd', desde: '2027-02-01' }, { id: 'c', desde: '2027-02-03' }]); // "c" saiu, pode esperar de novo
     assert.deepEqual(A.mensNormalizar({ espera: [{ id: 'z', desde: '2027-02-01', pedido: true }, { id: 'y', desde: '2027-02-01', pedido: 'sim' }] }).espera,
       [{ id: 'z', desde: '2027-02-01', pedido: true }, { id: 'y', desde: '2027-02-01' }]);
+  });
+
+  t('aviso de vencimento (v27.4): de 5 dias antes até o dia; some ao pagar; no antecipado olha o mês seguinte', () => {
+    for (const X of [A, B]) {
+      assert.equal(X.MENS_AVISO_DIAS, 5);
+      const m = X.mensNormalizar({ valor: 80, dia: 10, lista: [{ id: 'a', desde: '2027-01-01' }, { id: 'b', desde: '2027-01-01', ate: '2027-01-31' }], pagos: {} });
+      assert.equal(X.mensAVencer(m, 'a', '2027-02-04'), null); // faltam 6
+      assert.deepEqual(X.mensAVencer(m, 'a', '2027-02-05'), { mes: '2027-02', vencimento: '2027-02-10', dias: 5 });
+      assert.deepEqual(X.mensAVencer(m, 'a', '2027-02-10'), { mes: '2027-02', vencimento: '2027-02-10', dias: 0 });
+      assert.equal(X.mensAVencer(m, 'a', '2027-02-11'), null); // já venceu: aí é "atrasado", não aviso
+      assert.equal(X.mensAVencer(m, 'b', '2027-02-08'), null); // saiu em janeiro
+      assert.equal(X.mensAVencer(m, 'zz', '2027-02-08'), null);
+      assert.equal(X.mensAVencer(m, 'a', 'ontem'), null);
+      const pago = X.mensNormalizar({ valor: 80, dia: 10, lista: [{ id: 'a', desde: '2027-01-01' }], pagos: { '2027-02': { a: { em: '2027-02-01T12:00:00.000Z', por: 'Admin', valor: 80, lancamentoId: 'L' } } } });
+      assert.equal(X.mensAVencer(pago, 'a', '2027-02-08'), null);
+      // antecipado, dia 30: janeiro vence em 30/12, e a virada de ano acha o mês certo
+      const ant = X.mensNormalizar({ valor: 80, dia: 30, antecipado: true, lista: [{ id: 'a', desde: '2026-11-01' }],
+        pagos: { '2026-12': { a: { em: '2026-11-20T12:00:00.000Z', por: 'Admin', valor: 80, lancamentoId: 'L' } } } });
+      assert.equal(X.mensAVencer(ant, 'a', '2026-12-24'), null);
+      assert.deepEqual(X.mensAVencer(ant, 'a', '2026-12-25'), { mes: '2027-01', vencimento: '2026-12-30', dias: 5 });
+      assert.deepEqual(X.mensAVencer(ant, 'a', '2026-12-29'), { mes: '2027-01', vencimento: '2026-12-30', dias: 1 });
+      assert.equal(X.mensAVencer(ant, 'a', '2026-12-31'), null);
+    }
   });
 
   t('fila por horário (v27.2): jogo só vale 1 ou 2; o lugar conta quem está na frente na mesma fila', () => {

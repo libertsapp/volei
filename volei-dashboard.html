@@ -2916,6 +2916,7 @@
   .mens-chip.pago{color:#3fbf74;border-color:color-mix(in srgb, #3fbf74 55%, transparent);}
   .mens-chip.prazo{color:var(--ball-yellow);border-color:color-mix(in srgb, var(--ball-yellow) 55%, transparent);}
   .mens-chip.atrasado{color:var(--danger);border-color:var(--danger);}
+  .mens-avencer{border:1px solid color-mix(in srgb, var(--ball-yellow) 55%, transparent);border-radius:12px;padding:10px 12px;color:var(--ball-yellow);font-weight:600;}
   .mens-acoes{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;}
   .mens-acoes .btn{padding:6px 12px;font-size:12px;}
   @media (max-width:640px){ .mens-config{grid-template-columns:1fr 1fr;} .mens-config .btn{grid-column:1/-1;} }
@@ -3841,6 +3842,13 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v27.4: ⏰ Aviso 5 dias antes de vencer a mensalidade</summary>
+          <div>
+            <p style="line-height:1.6;">O lembrete da mensalidade agora chega <strong>5 dias antes do vencimento</strong> (eram 3), além do dia do vencimento e do dia seguinte, e já diz que dá para pagar.</p>
+            <p style="line-height:1.6;">Nesses 5 dias o app também avisa por dentro: o quadro <strong>Seu resumo</strong> do Início mostra quantos dias faltam, e o cartão <strong>Minha mensalidade</strong> (Perfil) destaca o vencimento com a chave PIX e o botão de enviar o comprovante. Pagar antes continua liberado o mês inteiro, inclusive o mês seguinte.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>28/12/2026 — v27.3: ⏱ Horário de quem começa depois</summary>
           <div>
             <p style="line-height:1.6;">Na lista <strong>“Começam depois”</strong> (mensalistas lançados para um mês que vem), cada pessoa agora mostra em qual horário vai jogar, <strong>1º ou 2º</strong>, e o admin troca tocando no botão do horário, igual na lista do mês.</p>
@@ -3926,7 +3934,7 @@
             <p style="line-height:1.6;"><strong>⏱ Horário preferido:</strong> em dia com dois jogos, cada mensalista entra sozinho no horário que prefere (1º ou 2º). O admin escolhe no botão “1º horário / 2º horário” ao lado do nome, e no check-in a pessoa pode ser movida de jogo normalmente.</p>
             <p style="line-height:1.6;"><strong>💵 Valor na hora da baixa:</strong> ao tocar em “Marcar pago” aparece o valor recebido, já preenchido com a mensalidade. Dá para trocar (quem entrou no meio do mês, desconto combinado, cortesia com 0): entra no caixa o que foi digitado.</p>
             <p style="line-height:1.6;"><strong>✅ Pagou, entrou:</strong> se o check-in já está aberto e o mensalista estava de fora por atraso, ao marcar o pagamento ele entra na lista na hora.</p>
-            <p style="line-height:1.6;"><strong>🔔 Lembrete de vencimento:</strong> o mensalista que ainda não pagou recebe um aviso no celular 3 dias antes, no dia do vencimento e no dia seguinte (precisa ter o app instalado com a conta).</p>
+            <p style="line-height:1.6;"><strong>🔔 Lembrete de vencimento:</strong> o mensalista que ainda não pagou recebe um aviso no celular 5 dias antes (eram 3 até a v27.3), no dia do vencimento e no dia seguinte (precisa ter o app instalado com a conta).</p>
             <p style="line-height:1.6;"><strong>📲 Cobrar no WhatsApp:</strong> um botão monta a mensagem do mês com valor, vencimento, PIX da mensalidade (campo novo na configuração) e os nomes de quem falta pagar.</p>
             <p style="line-height:1.6;"><strong>📋 Fila de espera:</strong> com o número de mensalistas completo, a busca oferece “Pôr na fila”. Quando abre vaga, o app mostra de quem é a vez e o admin lança.</p>
             <p style="line-height:1.6;"><strong>🧾 Histórico:</strong> toque no nome do mensalista para ver os últimos 12 meses; no fim da lista aparece o total de mensalidades do ano.</p>
@@ -4689,7 +4697,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.3">v27.3</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.4">v27.4</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4924,6 +4932,23 @@ function mensFilaPosicao(m, id){
   if(i < 0) return { posicao: 0, jogo: 0 };
   const jogo = m.espera[i].jogo || 0;
   return { posicao: 1 + m.espera.slice(0, i).filter((e)=> (e.jogo || 0) === jogo).length, jogo };
+}
+const MENS_AVISO_DIAS = 5;
+// ⏰ aviso de vencimento (v27.4): a mensalidade ainda sem pagar que vence de hoje até daqui a MENS_AVISO_DIAS dias.
+// Olha o mês atual e o próximo (com vencimento antecipado, a do mês que vem vence neste). null = nada vencendo por agora.
+function mensAVencer(m, id, hojeIso){
+  const hoje = String(hojeIso || ''), mesHoje = hoje.slice(0, 7);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(hoje)) return null;
+  const total = Number(mesHoje.slice(0, 4)) * 12 + Number(mesHoje.slice(5, 7)); // já aponta para o mês seguinte
+  const proximo = Math.floor(total / 12) + '-' + String(total % 12 + 1).padStart(2, '0');
+  for(const mes of [mesHoje, proximo]){
+    const era = m.lista.some((x)=> x.id === String(id) && x.desde.slice(0, 7) <= mes && (!x.ate || x.ate.slice(0, 7) >= mes));
+    if(!era || mensPago(m, mes, id)) continue;
+    const vencimento = mensVencimento(m, mes);
+    const dias = Math.round((Date.parse(vencimento + 'T12:00:00Z') - Date.parse(hoje + 'T12:00:00Z')) / 86400000);
+    if(dias >= 0 && dias <= MENS_AVISO_DIAS) return { mes, vencimento, dias };
+  }
+  return null;
 }
 function mensMesDe(data){ return String(data || '').slice(0, 7); }
 // quanto custa a mensalidade de um mês: o último reajuste que já vale nele; sem reajuste, o valor base (v25.2)
@@ -9462,6 +9487,11 @@ function resumoFinanceiro(d, fmt){
   if(jogo > 0 && credito >= jogo) return { tom: 'credito', valor: fmt(credito), rotulo: 'de crédito: cobre o jogo da lista' };
   if(jogo > 0) return { tom: 'alerta', valor: fmt(jogo), rotulo: 'a pagar do jogo da lista' };
   if(credito > 0) return { tom: 'credito', valor: fmt(credito), rotulo: 'de crédito' };
+  // v27.4: faltando 5 dias ou menos para vencer (e ainda sem pagar), o quadro já avisa
+  if(mensal && mensal.vence !== undefined && mensal.vence !== null){
+    const v = n(mensal.vence);
+    return { tom: 'alerta', valor: v === 0 ? 'Hoje' : (v === 1 ? 'Amanhã' : v + ' dias'), rotulo: (v > 1 ? 'para vencer a mensalidade' : 'vence a mensalidade') + ': já dá para pagar' };
+  }
   if(mensal && mensal.situacao === 'pago') return { tom: 'ok', valor: 'Em dia', rotulo: 'mensalidade paga' };
   if(mensal && mensal.situacao === 'prazo') return { tom: 'ok', valor: 'Em dia', rotulo: 'mensalidade vence dia ' + mensal.dia };
   return { tom: 'ok', valor: 'Em dia', rotulo: 'nada a pagar' };
@@ -9839,7 +9869,8 @@ function renderResumoEu(){
     jogo: devoDoJogo,
     credito: finCreditoDe(FINANCEIRO, id),
     mensal: mensVigentes(MENSALISTAS, hojeLocalIso()).some(x=> x.id === id)
-      ? { situacao: mensSituacao(MENSALISTAS, id, hojeLocalIso().slice(0, 7), hojeLocalIso()), valor: finCentavos(mensValorDoMes(MENSALISTAS, hojeLocalIso().slice(0, 7))), dia: MENSALISTAS.dia } : null
+      ? { situacao: mensSituacao(MENSALISTAS, id, hojeLocalIso().slice(0, 7), hojeLocalIso()), valor: finCentavos(mensValorDoMes(MENSALISTAS, hojeLocalIso().slice(0, 7))), dia: MENSALISTAS.dia,
+          vence: (mensAVencer(MENSALISTAS, id, hojeLocalIso()) || {}).dias } : null
   }, finFormatar);
   const bloco = (chave, valor, legenda, classe)=> `<button type="button" class="resumo-bloco${classe ? ' ' + classe : ''}" data-resumo="${chave}" data-som="nav"><b>${valor}</b><small>${legenda}</small></button>`;
   const html = '<p class="atalhos-titulo">Seu resumo</p><div class="resumo-grade">'
@@ -11283,9 +11314,14 @@ function mensCartaoPerfilHtml(id){
     // 📌 a chave PIX fica sempre à vista enquanto houver o que pagar: o mês atual ou o próximo (adiantado)
     const pixHtml = m.pix && (sit !== 'pago' || !proximoPago)
       ? `<div class="mens-pix"><span>📌 Chave PIX</span><strong>${escapeHtml(m.pix)}</strong><button type="button" class="btn secondary" data-mens-copiar-pix="${escapeHtml(m.pix)}" title="Copiar a chave PIX"><i class="ti ti-copy"></i> Copiar</button></div>` : '';
+    // ⏰ v27.4: faltando 5 dias ou menos para vencer, o cartão avisa e lembra que já dá para pagar
+    const av = mensAVencer(m, id, hoje);
+    const quando = av ? (av.dias === 0 ? 'vence hoje' : (av.dias === 1 ? 'vence amanhã' : 'vence em ' + av.dias + ' dias')) : '';
+    const avisoHtml = av ? `<p class="mens-avencer">⏰ A mensalidade de <strong>${mensRotuloMes(av.mes)}</strong> ${quando} (${av.vencimento.slice(8)}/${av.vencimento.slice(5, 7)}). Já dá para pagar: use a chave PIX e envie o comprovante aqui embaixo.</p>` : '';
     return `<div class="mens-perfil" role="group" aria-label="Minha mensalidade">
-      <h3>🗓️ Minha mensalidade <span class="mens-chip ${sit}">${rotulos[sit]}</span></h3>
+      <h3>🗓️ Minha mensalidade <span class="mens-chip ${sit}">${rotulos[sit]}</span>${av ? ` <span class="mens-chip prazo">⏰ ${quando}</span>` : ''}</h3>
       <p>${valor ? finFormatar(finCentavos(valor)) + ' por mês · ' : ''}${texto}${ativo.jogo === 2 ? ' Em dia com dois jogos, seu horário preferido é o 2º.' : ''}</p>
+      ${avisoHtml}
       ${pixHtml}
       ${mensPagamentoPerfilHtml(m, id, mes, false)}
       ${mensPagamentoPerfilHtml(m, id, proximo, true)}

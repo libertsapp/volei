@@ -135,6 +135,23 @@ export function mensFilaPosicao(m, id) {
   const jogo = m.espera[i].jogo || 0;
   return { posicao: 1 + m.espera.slice(0, i).filter((e) => (e.jogo || 0) === jogo).length, jogo };
 }
+export const MENS_AVISO_DIAS = 5;
+// ⏰ aviso de vencimento (v27.4): a mensalidade ainda sem pagar que vence de hoje até daqui a MENS_AVISO_DIAS dias.
+// Olha o mês atual e o próximo (com vencimento antecipado, a do mês que vem vence neste). null = nada vencendo por agora.
+export function mensAVencer(m, id, hojeIso) {
+  const hoje = String(hojeIso || ''), mesHoje = hoje.slice(0, 7);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(hoje)) return null;
+  const total = Number(mesHoje.slice(0, 4)) * 12 + Number(mesHoje.slice(5, 7)); // já aponta para o mês seguinte
+  const proximo = Math.floor(total / 12) + '-' + String(total % 12 + 1).padStart(2, '0');
+  for (const mes of [mesHoje, proximo]) {
+    const era = m.lista.some((x) => x.id === String(id) && x.desde.slice(0, 7) <= mes && (!x.ate || x.ate.slice(0, 7) >= mes));
+    if (!era || mensPago(m, mes, id)) continue;
+    const vencimento = mensVencimento(m, mes);
+    const dias = Math.round((Date.parse(vencimento + 'T12:00:00Z') - Date.parse(hoje + 'T12:00:00Z')) / 86400000);
+    if (dias >= 0 && dias <= MENS_AVISO_DIAS) return { mes, vencimento, dias };
+  }
+  return null;
+}
 export const mensMesDe = (data) => String(data || '').slice(0, 7);
 // quanto custa a mensalidade de um mês: o último reajuste que já vale nele; sem reajuste, o valor base
 export function mensValorDoMes(m, mes) {

@@ -397,7 +397,7 @@ await ta('chave Pix da mensalidade: salva junto da configuração e sem o campo 
   assert.equal(r.mensalistas.pix, '');
 });
 
-await ta('lembrete de vencimento: 3 dias antes, no dia e no dia seguinte, só pra quem não pagou e uma vez por dia', async () => {
+await ta('lembrete de vencimento: 5 dias antes, no dia e no dia seguinte, só pra quem não pagou e uma vez por dia', async () => {
   hoje = '2026-12-05';
   const { adm, repo } = await novo();
   await adm('salvarMensalistasConfig', { valor: 80, dia: 10, pix: 'grupo@pix.com' });
@@ -408,15 +408,16 @@ await ta('lembrete de vencimento: 3 dias antes, no dia e no dia seguinte, só pr
   // deps com o relógio do teste; o envio de verdade é trocado pelo repositório sem inscrições (conta quantos seriam avisados)
   const deps = { repo, relogio, avisar: (m) => enviados.push(m) };
   const roda = async (dia) => { hoje = dia; return avisarMensalidades(deps, await repo.lerTudo()); };
+  assert.equal(await roda('2026-12-05'), 1);  // faltam 5: só a p3 (p4 já pagou)
+  assert.equal(await roda('2026-12-05'), 0);  // mesmo dia: não repete
   assert.equal(await roda('2026-12-06'), 0);  // faltam 4 dias: nada
-  assert.equal(await roda('2026-12-07'), 1);  // faltam 3: só a p3 (p4 já pagou)
-  assert.equal(await roda('2026-12-07'), 0);  // mesmo dia: não repete
+  assert.equal(await roda('2026-12-07'), 0);  // faltam 3 (era o prazo antigo): nada
   assert.equal(await roda('2026-12-08'), 0);
   assert.equal(await roda('2026-12-10'), 1);  // vence hoje
   assert.equal(await roda('2026-12-11'), 1);  // venceu ontem
   assert.equal(await roda('2026-12-12'), 0);
   // janeiro: ninguém pagou ainda, os dois recebem
-  assert.equal(await roda('2027-01-07'), 2);
+  assert.equal(await roda('2027-01-05'), 2);
   assert.deepEqual(enviados, []); // nenhum erro engolido
   // dia 28 em fevereiro: "venceu ontem" cai em 1º de março
   await adm('salvarMensalistasConfig', { valor: 80, dia: 28 });
@@ -663,14 +664,15 @@ await ta('antecipado: o lembrete segue a data nova (27/12, 30/12 e 31/12 para a 
   const erros = [];
   const deps = { repo, relogio, avisar: (m) => erros.push(m) };
   const roda = async (dia) => { hoje = dia; return avisarMensalidades(deps, await repo.lerTudo()); };
-  assert.equal(await roda('2026-12-26'), 0);
-  assert.equal(await roda('2026-12-27'), 1); // faltam 3 dias para 30/12: só a p3
+  assert.equal(await roda('2026-12-24'), 0);
+  assert.equal(await roda('2026-12-25'), 1); // faltam 5 dias para 30/12: só a p3
+  assert.equal(await roda('2026-12-27'), 0);
   assert.equal(await roda('2026-12-30'), 1); // vence hoje
   assert.equal(await roda('2026-12-31'), 1); // venceu ontem: já está atrasada
   assert.equal(await roda('2027-01-01'), 0);
   assert.equal(await roda('2027-01-10'), 0); // no antecipado não existe lembrete no dia 10 do próprio mês
-  assert.equal(await roda('2027-01-27'), 2); // fevereiro vence em 30/01: ninguém pagou
-  assert.equal(await roda('2027-02-25'), 2); // março vence em 28/02 (fevereiro não tem dia 30): 3 dias antes é 25/02
+  assert.equal(await roda('2027-01-25'), 2); // fevereiro vence em 30/01: ninguém pagou
+  assert.equal(await roda('2027-02-23'), 2); // março vence em 28/02 (fevereiro não tem dia 30): 5 dias antes é 23/02
   assert.deepEqual(erros, []);
   hoje = '2026-12-05';
 });

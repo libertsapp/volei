@@ -9,7 +9,7 @@
 import { mapearCheckins, mapearConfig, mapearJogadores, texto } from './mapeadores.js';
 import { enviarNotificacao, enviarParaJogadores, enviarParaTodosExceto, enviarParaOrganizadores } from './notificacoes.js';
 import { computeSumidos } from './sumidos.js';
-import { CHAVE as CHAVE_MENSALISTAS, lerMensalistas, mensAtivos, mensPago, mensValorDoMes, mensVencimento, limparComprovantesAntigos } from './mensalistas.js';
+import { CHAVE as CHAVE_MENSALISTAS, lerMensalistas, mensAtivos, mensPago, mensValorDoMes, mensVencimento, limparComprovantesAntigos, MENS_AVISO_DIAS } from './mensalistas.js';
 
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 // "hoje" no Brasil (-03:00): às 22h de Brasília o servidor (UTC) já está no dia seguinte
@@ -218,7 +218,7 @@ export async function avisarAniversarios(deps, t) {
 }
 
 // 🗓️ Mensalidade (v25.1): UMA vez por dia (config "pushMensalidadeDia", marcada antes de enviar), a partir de
-// MENSALIDADE_HORA, avisa o mensalista que ainda não pagou: 3 dias antes do vencimento, no dia, e no dia seguinte
+// MENSALIDADE_HORA, avisa o mensalista que ainda não pagou: MENS_AVISO_DIAS (5, desde a v27.4; eram 3) dias antes do vencimento, no dia, e no dia seguinte
 // (quando ele passa a ser avulso até acertar). Só quem tem o app com a conta recebe. Nunca quebra o lembrete do jogo.
 export const MENSALIDADE_HORA = 9;
 export async function avisarMensalidades(deps, t) {
@@ -240,11 +240,11 @@ export async function avisarMensalidades(deps, t) {
     const pix = m.pix ? ' Pix: ' + m.pix + '.' : '';
     let avisados = 0;
     const semApp = new Set(); // quem não tem o app com a conta: o lembrete não chega, alguém precisa cobrar à mão
-    // o vencimento pode cair no mês passado (venceu ontem) ou no que vem (faltam 3 dias)
+    // o vencimento pode cair no mês passado (venceu ontem) ou no que vem (faltam 5 dias)
     for (const mes of [mesVizinho(mesHoje, -1), mesHoje, mesVizinho(mesHoje, 1)]) {
       const venc = mensVencimento(m, mes); // com vencimento antecipado, cai no mês anterior
       const faltam = Math.round((Date.parse(venc + 'T12:00:00Z') - Date.parse(hoje + 'T12:00:00Z')) / 86400000);
-      if (faltam !== 3 && faltam !== 0 && faltam !== -1) continue;
+      if (faltam !== MENS_AVISO_DIAS && faltam !== 0 && faltam !== -1) continue;
       const ids = ativos.filter((x) => x.desde.slice(0, 7) <= mes && !mensPago(m, mes, x.id)).map((x) => x.id); // só quem já era mensalista nesse mês
       if (!ids.length) continue;
       const rotulo = mes.slice(5) + '/' + mes.slice(0, 4);
@@ -252,8 +252,9 @@ export async function avisarMensalidades(deps, t) {
       const dinheiro = doMes > 0 ? ' (R$ ' + doMes.toFixed(2).replace('.', ',') + ')' : '';
       const msg = faltam === -1
         ? { titulo: '⚠️ Mensalidade atrasada', corpo: 'A mensalidade de ' + rotulo + dinheiro + ' venceu ontem. Até acertar, você não entra sozinho no check-in e paga o jogo como avulso.' + pix }
-        : { titulo: faltam === 0 ? '🗓️ Sua mensalidade vence hoje' : '🗓️ Sua mensalidade vence em 3 dias',
-            corpo: 'Mensalidade de ' + rotulo + dinheiro + ', vencimento em ' + venc.slice(8) + '/' + venc.slice(5, 7) + '.' + pix + ' Em dia, você entra sozinho no check-in.' };
+        : { titulo: faltam === 0 ? '🗓️ Sua mensalidade vence hoje' : '🗓️ Sua mensalidade vence em ' + MENS_AVISO_DIAS + ' dias',
+            corpo: 'Mensalidade de ' + rotulo + dinheiro + ', vencimento em ' + venc.slice(8) + '/' + venc.slice(5, 7) + '.' + pix
+              + (faltam === 0 ? '' : ' Já dá para pagar: mande o comprovante pelo app, em Perfil.') + ' Em dia, você entra sozinho no check-in.' };
       const r = await enviarParaJogadores(deps, ids, msg);
       ids.filter((id) => !(r.alcancados || []).includes(id)).forEach((id) => semApp.add(id));
       avisados += ids.length;

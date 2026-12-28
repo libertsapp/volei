@@ -106,6 +106,12 @@ if(B.filtrarJogadores){
 
   t('seu resumo: em dia, crédito, jogo a pagar e dívida (a dívida fala mais alto)', () => {
     assert.deepEqual(B.resumoFinanceiro({}, fmt), { tom: 'ok', valor: 'Em dia', rotulo: 'nada a pagar' });
+    // v27.4: mensalidade vencendo em até 5 dias aparece em destaque (dívida e jogo a pagar continuam falando mais alto)
+    assert.deepEqual(B.resumoFinanceiro({ mensal: { situacao: 'prazo', valor: 8000, dia: 10, vence: 5 } }, fmt), { tom: 'alerta', valor: '5 dias', rotulo: 'para vencer a mensalidade: já dá para pagar' });
+    assert.deepEqual(B.resumoFinanceiro({ mensal: { situacao: 'prazo', valor: 8000, dia: 10, vence: 1 } }, fmt), { tom: 'alerta', valor: 'Amanhã', rotulo: 'vence a mensalidade: já dá para pagar' });
+    assert.deepEqual(B.resumoFinanceiro({ mensal: { situacao: 'pago', valor: 8000, dia: 30, vence: 0 } }, fmt), { tom: 'alerta', valor: 'Hoje', rotulo: 'vence a mensalidade: já dá para pagar' });
+    assert.equal(B.resumoFinanceiro({ mensal: { situacao: 'prazo', valor: 8000, dia: 10, vence: undefined } }, fmt).rotulo, 'mensalidade vence dia 10');
+    assert.equal(B.resumoFinanceiro({ jogo: 1200, mensal: { situacao: 'prazo', valor: 8000, dia: 10, vence: 3 } }, fmt).rotulo, 'a pagar do jogo da lista');
     assert.deepEqual(B.resumoFinanceiro(null, fmt), { tom: 'ok', valor: 'Em dia', rotulo: 'nada a pagar' });
     assert.deepEqual(B.resumoFinanceiro({ credito: 1500 }, fmt), { tom: 'credito', valor: 'R$15.00', rotulo: 'de crédito' });
     assert.deepEqual(B.resumoFinanceiro({ jogo: 1200 }, fmt), { tom: 'alerta', valor: 'R$12.00', rotulo: 'a pagar do jogo da lista' });
