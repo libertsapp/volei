@@ -2919,6 +2919,76 @@
   .mens-acoes{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;}
   .mens-acoes .btn{padding:6px 12px;font-size:12px;}
   @media (max-width:640px){ .mens-config{grid-template-columns:1fr 1fr;} .mens-config .btn{grid-column:1/-1;} }
+  /* 🏆 v26.0: campeonatos internos */
+  .camp-topo{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap;}
+  .camp-topo h2{flex:1;min-width:0;margin:0;}
+  .camp-sub{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:16px 0 8px;}
+  .camp-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--glass-bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;color:var(--chalk);font-family:inherit;cursor:pointer;}
+  .camp-card.vivo{border-color:rgba(255,90,90,.6);box-shadow:0 0 16px rgba(255,90,90,.18);}
+  .camp-card-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .camp-card-info b{font-size:15px;}
+  .camp-card-info small{font-size:12px;color:var(--muted);line-height:1.4;}
+  .camp-medalha{font-size:24px;flex:none;}
+  .camp-vivo{color:#ff5a5a;border-color:#ff5a5a;}
+  .camp-abas{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px;}
+  .camp-abas button{font:700 12.5px 'Work Sans',sans-serif;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--chalk-dim);white-space:nowrap;cursor:pointer;}
+  .camp-abas button.on{background:var(--accent);color:var(--court-navy);border-color:var(--accent);}
+  .camp-chave{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;align-items:stretch;}
+  .camp-col{flex:1 0 132px;display:flex;flex-direction:column;justify-content:space-around;gap:10px;}
+  .camp-col h4{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin:0;text-align:center;}
+  .camp-jogo{display:block;width:100%;padding:0;background:var(--glass-bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;font:500 12px 'Work Sans',sans-serif;color:var(--muted);cursor:pointer;text-align:left;}
+  .camp-jogo span.l{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;min-height:30px;}
+  .camp-jogo span.l + span.l{border-top:1px solid var(--line);}
+  .camp-jogo span.l.v{color:var(--chalk);font-weight:700;}
+  .camp-jogo span.l i{font-style:normal;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .camp-jogo b{font-family:'Space Mono',monospace;}
+  .camp-jogo.aovivo{border-color:#ff5a5a;box-shadow:0 0 12px rgba(255,90,90,.25);color:var(--chalk);}
+  .camp-jogo.aguardando, .camp-jogo.folga{border-style:dashed;}
+  .camp-jogo small{display:block;text-align:center;font-size:10.5px;padding:3px 6px;border-top:1px solid var(--line);color:var(--muted);}
+  .camp-cor{width:11px;height:11px;border-radius:4px;flex:none;display:inline-block;}
+  .camp-linha{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--glass-bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:8px;color:var(--chalk);font:500 13px 'Work Sans',sans-serif;cursor:pointer;}
+  .camp-linha span.t{flex:1;min-width:0;}
+  .camp-linha b{font-family:'Space Mono',monospace;}
+  .camp-tabela{width:100%;border-collapse:collapse;font-size:13px;}
+  .camp-tabela th, .camp-tabela td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;}
+  .camp-tabela th{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  .camp-tabela .n{text-align:left;white-space:normal;}
+  .camp-tabela td.pts{font-family:'Space Mono',monospace;font-weight:700;color:var(--ball-yellow);}
+  .camp-tabela tr.cls td:first-child{color:var(--ok, #4dffa6);font-weight:700;}
+  .camp-rolar{overflow-x:auto;}
+  .camp-time{background:var(--glass-bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;}
+  .camp-time-nome{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:6px;}
+  .camp-time-nome input{flex:1;min-width:0;}
+  .camp-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .camp-chip{font:600 12px 'Work Sans',sans-serif;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--chalk-dim);cursor:pointer;}
+  .camp-chip.on{border-color:var(--accent);color:var(--accent);box-shadow:0 0 10px rgba(0,243,255,.25);}
+  .camp-chip.fixo{cursor:default;}
+  .camp-placar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px;background:var(--glass-bg);border:1px solid var(--line);border-radius:16px;padding:14px 10px;margin-bottom:12px;}
+  .camp-placar .nm{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px;}
+  .camp-placar .num{font-family:'Space Mono',monospace;font-weight:700;font-size:46px;color:var(--ball-yellow);line-height:1.05;}
+  .camp-placar .x{font-family:'Anton',sans-serif;color:var(--muted);}
+  .camp-placar small{grid-column:1 / -1;font-size:12px;color:var(--muted);}
+  .camp-acoes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
+  .camp-lados{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+  .camp-lado{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;}
+  .camp-lado h4{margin:0 0 2px;font-size:12px;display:flex;align-items:center;gap:6px;}
+  .camp-lado button{font:700 13px 'Work Sans',sans-serif;padding:11px 8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--chalk);cursor:pointer;}
+  .camp-lado button.erro{font-weight:600;font-size:11.5px;color:var(--muted);}
+  .camp-lance{font-size:12.5px;color:var(--chalk-dim);padding:5px 0;border-bottom:1px solid var(--line);}
+  .camp-lance b{font-family:'Space Mono',monospace;color:var(--chalk);margin-right:6px;}
+  .camp-trofeu{text-align:center;padding:18px 12px;border-radius:18px;border:1px solid color-mix(in srgb, var(--ball-yellow) 55%, transparent);background:radial-gradient(circle at 50% 0, color-mix(in srgb, var(--ball-yellow) 22%, transparent), transparent 70%);margin-bottom:12px;}
+  .camp-trofeu .e{font-size:52px;line-height:1;}
+  .camp-trofeu h3{font-family:'Anton',sans-serif;font-weight:400;font-size:26px;text-transform:uppercase;margin:6px 0 2px;color:var(--ball-yellow);}
+  .camp-trofeu p{margin:2px 0;font-size:13px;color:var(--chalk-dim);}
+  .camp-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px;}
+  .camp-seg button{border:1px solid var(--line);border-radius:12px;padding:11px 8px;text-align:center;font:700 13px 'Work Sans',sans-serif;color:var(--chalk-dim);background:transparent;cursor:pointer;}
+  .camp-seg button small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:2px;}
+  .camp-seg button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb, var(--accent) 7%, transparent);}
+  .camp-duas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+  .camp-form .fin-campo{margin-bottom:12px;}
+  .camp-form .fin-campo input, .camp-form .fin-campo select{width:100%;}
+  .camp-liga{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--chalk-dim);margin:0 0 12px;}
+  .camp-nota{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 12px;}
   /* v25.2: cartão "Minha mensalidade" do Meu Perfil e tabela do Financeiro */
   .mens-perfil{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb, var(--chalk) 3%, transparent);}
   .mens-perfil h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -2976,6 +3046,7 @@
         <button data-view="ranking"><i class="ti ti-trophy nav-ic" aria-hidden="true"></i><span class="nav-rot">Ranking</span></button>
         <button data-view="historico"><i class="ti ti-history nav-ic" aria-hidden="true"></i><span class="nav-rot">Histórico</span></button>
         <button data-view="hall"><i class="ti ti-crown nav-ic" aria-hidden="true"></i><span class="nav-rot">Hall da Fama</span></button>
+        <button data-view="campeonatos"><i class="ti ti-tournament nav-ic" aria-hidden="true"></i><span class="nav-rot">Campeonatos</span></button>
         <button data-view="replays" id="nav-replays-btn" style="display:none;"><i class="ti ti-video nav-ic" aria-hidden="true"></i><span class="nav-rot">Replays</span></button>
       </div>
       <div class="nav-grupo">
@@ -3044,6 +3115,7 @@
         <div class="mais-sheet-grid">
           <button class="mais-item" data-view="historico"><span class="mais-item-icon"><i class="ti ti-history" aria-hidden="true"></i></span>Histórico</button>
           <button class="mais-item" data-view="hall"><span class="mais-item-icon"><i class="ti ti-crown" aria-hidden="true"></i></span>Hall da Fama</button>
+          <button class="mais-item" data-view="campeonatos"><span class="mais-item-icon"><i class="ti ti-tournament" aria-hidden="true"></i></span>Campeonatos</button>
           <button class="mais-item" data-view="replays" id="mais-replays-btn" style="display:none;"><span class="mais-item-icon"><i class="ti ti-video" aria-hidden="true"></i></span>Replays</button>
         </div>
       </div>
@@ -3151,6 +3223,12 @@
         <span aria-hidden="true">🤝</span>
         <strong id="amistoso-marcado-texto"></strong>
         <span class="aovivo-alerta-ir">Vou jogar ›</span>
+      </div>
+      <!-- 🏆 campeonato: jogo ao vivo ou próximo jogo — ver atualizarAvisoCampeonato -->
+      <div id="campeonato-alerta" class="rascunho-alerta" style="display:none;" role="button" tabindex="0" title="Toque para abrir o campeonato">
+        <span aria-hidden="true" id="campeonato-alerta-icone">🏆</span>
+        <strong id="campeonato-alerta-texto"></strong>
+        <span class="aovivo-alerta-ir" id="campeonato-alerta-ir">Ver ›</span>
       </div>
       <div id="grupo-boas-vindas" class="tg-cartao" style="display:none;">
         <h2>🎉 Seu grupo está no ar!</h2>
@@ -3659,6 +3737,10 @@
       </div>
     </section>
 
+    <section id="view-campeonatos">
+      <div id="camp-conteudo"></div>
+    </section>
+
     <section id="view-amistosos">
       <h2 class="section-title">🤝 Amistosos</h2>
       <p id="ami-indisponivel" class="ami-vazio" style="display:none;">Amistosos ainda não estão disponíveis neste servidor.</p>
@@ -3749,6 +3831,15 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v26.0: 🏆 Campeonatos internos</summary>
+          <div>
+            <p style="line-height:1.6;">Nova página <strong>Campeonatos</strong> no menu. Quem organiza dá um nome ao campeonato, escolhe <strong>mata-mata</strong> ou <strong>por pontos</strong> (todos contra todos), o número de times e quantos jogam em cada um, marca quem participa e o app sorteia times equilibrados (dá para trocar jogadores, renomear e mudar a cor de cada time).</p>
+            <p style="line-height:1.6;">A <strong>chave</strong> (ou a <strong>tabela</strong>) fica à vista de todos e se atualiza sozinha. Cada jogo pode ter o placar lançado no fim ou ser <strong>transmitido ao vivo</strong>, ponto a ponto, dizendo quem fez (ponto, ace, bloqueio, ataque). As <strong>estatísticas são só do campeonato</strong>: não mexem no ranking, no aproveitamento nem no financeiro.</p>
+            <p style="line-height:1.6;">No fim, o pódio aparece com campeão, vice e destaques, e pode ser compartilhado. Os títulos de cada jogador aparecem no <strong>Meu Perfil</strong>. Excluir um campeonato é só do admin.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>28/12/2026 — v25.4: ⚙️ Configurações dos mensalistas atrás da engrenagem</summary>
           <div>
             <p style="line-height:1.6;">Em <strong>Jogadores &gt; Mensalistas</strong>, o valor, o dia do pagamento, o número de mensalistas, o PIX, os reajustes marcados e a explicação agora ficam recolhidos. A tela abre direto na busca e na lista do mês; para mexer nas configurações, toque na <strong>⚙️ engrenagem</strong> ao lado do resumo. O campo “Quem for lançado começa” aparece quando você procura alguém para lançar.</p>
@@ -4549,7 +4640,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 25.4">v25.4</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 26.0">v26.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4570,6 +4661,8 @@ let FINANCEIRO = finNormalizar(null);
 let MENSALISTAS = mensNormalizar(null); // 🗓️ v25.0: valor, dia do pagamento, quem é mensalista e meses pagos (ver <mensalistas-puro>)
 // amistosos entre grupos: bloco "liga" do servidor (ver <amistosos-puro>); vazio até a primeira leitura
 let LIGA = { disponivel: false, grupoId: '', grupos: [], amistosos: [] };
+// 🏆 v26.0: campeonatos internos, já calculados pelo servidor (chave, tabela, estatísticas) — ver <campeonatos-puro>
+let CAMPEONATOS = [];
 let VOTACOES = []; // Craque/Bola Murcha (v19.1): vem no GET, sem quem votou em quem; resultado só depois que fecha
 let MEUS_VOTOS = {}; // { 'aaaa-mm-dd': { craque, murcha } } da conta logada, só das votações abertas (ação meusVotos)
 let CHECKINS = [];
@@ -4652,6 +4745,18 @@ const PERMISSOES_UI = {
   moverCheckin:       ['organizador','admin'],
   salvarJogo2:        ['organizador','admin'],
   removerJogo2:       ['organizador','admin'],
+  // 🏆 campeonatos internos (v26.0)
+  criarCampeonato:             ['organizador','admin'],
+  editarTimeCampeonato:        ['organizador','admin'],
+  substituirJogadorCampeonato: ['organizador','admin'],
+  agendarJogoCampeonato:       ['organizador','admin'],
+  lancarJogoCampeonato:        ['organizador','admin'],
+  reabrirJogoCampeonato:       ['organizador','admin'],
+  iniciarJogoCampeonato:       ['organizador','admin'],
+  lanceCampeonato:             ['organizador','admin'],
+  desfazerLanceCampeonato:     ['organizador','admin'],
+  fecharSetCampeonato:         ['organizador','admin'],
+  removerCampeonato:           ['admin'],
   // amistosos entre grupos (entrar/sair são como o check-in: só login, sem entrada aqui)
   convidarGrupo:        ['organizador','admin'],
   responderConvite:     ['organizador','admin'],
@@ -5085,6 +5190,77 @@ function finResumoFechamento(fin, data){
   ].join('\n');
 }
 // </financeiro-puro>
+// <campeonatos-puro>
+/* 🏆 Campeonatos internos (v26.0) — partes PURAS do app (testadas em tests/campeonatos-puro.test.js). As contas do
+   campeonato (chave, tabela, estatísticas, pódio) vêm PRONTAS do servidor (backend/campeonatos.js); aqui fica só o que
+   é da tela: sortear os times antes de criar e ler o bloco pra desenhar. */
+var CAMP_CORES = ['#00f3ff', '#ffd700', '#9d4edd', '#4dffa6', '#e0664f', '#4d7cff', '#ff8fd0', '#ff9f1c', '#b8f2e6', '#c0c0c0', '#8ac926', '#ff595e', '#6a4c93', '#1982c4', '#f4a261', '#2a9d8f'];
+var CAMP_MAX_TIMES = 16, CAMP_MAX_POR_TIME = 12;
+// monta os times: espalha as mulheres e equilibra a soma das estrelas (o mais forte que sobra vai pro time mais fraco
+// entre os que têm menos gente). jogadores = [{ id, estrelas, sexo }]; rand = Math.random (o teste passa um repetível)
+function campSortear(jogadores, nTimes, porTime, rand){
+  rand = rand || Math.random;
+  const lista = (jogadores || []).map((p)=> ({ p, r: rand() }))
+    .sort((x, y)=> ((y.p.sexo === 'F' ? 1 : 0) - (x.p.sexo === 'F' ? 1 : 0)) || ((Number(y.p.estrelas) || 0) - (Number(x.p.estrelas) || 0)) || (x.r - y.r)).map((x)=> x.p);
+  const times = Array.from({ length: nTimes }, ()=> ({ jogadores: [], soma: 0, f: 0, r: rand() }));
+  lista.slice(0, nTimes * porTime).forEach((p)=>{
+    const mulher = p.sexo === 'F';
+    const alvo = times.filter((t)=> t.jogadores.length < porTime)
+      .sort((x, y)=> (mulher ? x.f - y.f : 0) || (x.jogadores.length - y.jogadores.length) || (x.soma - y.soma) || (x.r - y.r))[0];
+    alvo.jogadores.push(p.id); alvo.soma += Number(p.estrelas) || 0; if(mulher) alvo.f++;
+  });
+  return times.map((t)=> t.jogadores);
+}
+// jogos agrupados por fase, na ordem em que acontecem (o 3º lugar vem depois da final): [{ fase, jogos }]
+function campFases(c){
+  const fases = [];
+  ((c && c.jogos) || []).slice().sort((x, y)=> (x.rodada - y.rodada) || ((x.perdedores ? 1 : 0) - (y.perdedores ? 1 : 0)) || (x.ordem - y.ordem)).forEach((j)=>{
+    let f = fases.find((x)=> x.fase === j.fase);
+    if(!f){ f = { fase: j.fase, jogos: [] }; fases.push(f); }
+    f.jogos.push(j);
+  });
+  return fases;
+}
+function campTime(c, id){ return ((c && c.times) || []).find((t)=> t.id === id) || null; }
+// placar de um jogo que tem parciais: em sets quando é melhor de 3, em pontos quando é set único. { a, b } ou null
+function campPlacar(j){
+  if(!j || !(j.parciais || []).length) return null;
+  if(j.melhorDe === 3) return j.parciais.reduce((s, p)=> (p[0] > p[1] ? { a: s.a + 1, b: s.b } : { a: s.a, b: s.b + 1 }), { a: 0, b: 0 });
+  return { a: j.parciais[0][0], b: j.parciais[0][1] };
+}
+// jogo que está ao vivo agora (o primeiro que achar): { c, j } ou null
+function campAoVivo(lista){
+  for(const c of (lista || [])){ const j = (c.jogos || []).find((x)=> x.status === 'aovivo'); if(j) return { c, j }; }
+  return null;
+}
+// próximo jogo: o primeiro com os dois times definidos e ainda sem resultado
+function campProximo(c){
+  const todos = [];
+  campFases(c).forEach((f)=> f.jogos.forEach((j)=> todos.push(j)));
+  return todos.find((j)=> j.status === 'aguardando' && j.a && j.b) || null;
+}
+// títulos de um jogador: campeonatos encerrados em que o time dele foi campeão
+function campTitulos(lista, id){
+  return (lista || []).filter((c)=> c.status === 'encerrado' && ((campTime(c, c.campeao) || {}).jogadores || []).some((p)=> String(p.id) === String(id)));
+}
+// campeonatos em que o jogador está em algum time
+function campDoJogador(lista, id){
+  return (lista || []).filter((c)=> (c.times || []).some((t)=> (t.jogadores || []).some((p)=> String(p.id) === String(id))));
+}
+// texto do pódio, pra mandar no WhatsApp
+function campTextoPodio(c){
+  const nome = (id)=> (campTime(c, id) || {}).nome || '';
+  const elenco = ((campTime(c, c.campeao) || {}).jogadores || []).map((p)=> p.nome).join(', ');
+  let t = '🏆 *' + c.nome + '*\n\n🥇 Campeão: *' + nome(c.campeao) + '*' + (elenco ? '\n' + elenco : '');
+  if(c.vice) t += '\n🥈 Vice: ' + nome(c.vice);
+  if(c.terceiroLugar) t += '\n🥉 3º lugar: ' + nome(c.terceiroLugar);
+  const craque = c.temLances && (c.estatisticas || [])[0];
+  if(craque && craque.pontos > 0) t += '\n\n⭐ Craque do campeonato: ' + craque.nome + ' (' + craque.pontos + ' pts)';
+  return t;
+}
+// de quanto em quanto tempo reler o servidor: mais rápido enquanto alguém assiste a um jogo de campeonato ao vivo
+function campSincMs(padrao, tela, lista){ return tela === 'view-campeonatos' && campAoVivo(lista) ? 6000 : padrao; }
+// </campeonatos-puro>
 // <amistosos-puro>
 /* Amistosos entre grupos — cálculos PUROS (sem DOM, DATA nem rede): recebem o bloco "liga" que o servidor manda e
    devolvem dados prontos pra tela. Testados em tests/amistosos-puro.test.js extraindo este bloco do HTML. */
@@ -5647,6 +5823,7 @@ function aplicarDados(json){
   FINANCEIRO = finNormalizar(json.financeiro);
   MENSALISTAS = mensNormalizar(json.mensalistas); // sem o bloco (grupo que não usa) vira o padrão vazio
   LIGA = amiNormalizar(json.liga);
+  CAMPEONATOS = Array.isArray(json.campeonatos) ? json.campeonatos : [];
   VOTACOES = Array.isArray(json.votacoes) ? json.votacoes : [];
   MURAL = (json.mural && typeof json.mural === 'object') ? json.mural : null; // 📣 mural compartilhado (v22.7); null = grupo sem as tabelas
   LANCES = (json.lances && typeof json.lances === 'object') ? json.lances : null; // 🏐 lances do jogo ao vivo (v23.0); null = grupo sem a tabela
@@ -5768,6 +5945,7 @@ function renderDepoisDeSincronizar(){
   atualizarBadgeAoVivo();
   atualizarAlertaRascunhos();
   atualizarAvisosAmistosos();
+  atualizarAvisoCampeonato();
   renderCartoesInicio(); if(typeof renderMural === 'function') renderMural();
   renderDestaqueAno();
   renderVotacaoCard();
@@ -5779,9 +5957,11 @@ function renderDepoisDeSincronizar(){
   else if(tela === 'view-financeiro') renderFinanceiro();
   else if(tela === 'view-meuperfil') renderMeuPerfil();
   else if(tela === 'view-sorteio') renderSorteioList();
+  else if(tela === 'view-campeonatos') renderCampeonatos();
 }
 document.addEventListener('input', ()=>{ SINC.digitouEm = Date.now(); }, true);
-setInterval(()=>{ if(Date.now() - SINC.ultimaEm >= sincIntervaloMs(temPermissao('addRound'))) sincronizarDados(); }, 5000);
+// 🏆 quem está olhando um campeonato com jogo ao vivo recebe o placar bem mais rápido (campSincMs)
+setInterval(()=>{ const ativa = document.querySelector('main section.active, section.active'); if(Date.now() - SINC.ultimaEm >= campSincMs(sincIntervaloMs(temPermissao('addRound')), ativa ? ativa.id : '', CAMPEONATOS)) sincronizarDados(); }, 2000);
 // voltou pro app (trocou de aba, desbloqueou o celular): relê na hora, sem esperar a próxima volta
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible' && Date.now() - SINC.ultimaEm > 5000) sincronizarDados(); });
 window.addEventListener('focus', ()=>{ if(Date.now() - SINC.ultimaEm > 5000) sincronizarDados(); });
@@ -8038,6 +8218,7 @@ async function renderMeuPerfil(){
     )}
     ${mensCartaoPerfilHtml(player.id)}
     ${amiCartaoPerfilHtml(player.id)}
+    ${campCartaoPerfilHtml(player.id)}
     <div class="usuario-sub" style="margin:-6px 0 6px;">${escapeHtml(AUTH.email)}</div>
     ${AUTH.sessaoExpiraEm ? `<div class="usuario-sub" style="margin:0 0 8px;">${escapeHtml(textoValidadeSessao(AUTH.sessaoExpiraEm))}</div>` : ''}
     <button class="btn secondary" id="meuperfil-conta-btn" style="margin-bottom:14px;">Gerenciar conta</button>
@@ -9059,6 +9240,7 @@ document.getElementById('nav').addEventListener('click', (e)=>{
   if(btn.dataset.view==='historico') renderHistory();
   if(btn.dataset.view==='sorteio') carregarSorteiosSalvos(); // 🎲 últimos sorteios (v23.4)
   if(btn.dataset.view==='amistosos') renderAmistosos();
+  if(btn.dataset.view==='campeonatos') renderCampeonatos();
   if(btn.dataset.view==='hall') renderHallDaFama(document.querySelector('.hall-tab.active')?.dataset.hallView || 'mensal');
   if(btn.dataset.view==='dashboard') renderDashboard();
   if(btn.dataset.view==='sorteio'){ renderSorteioList(); atualizarBotoesImportarCheckin(); }
@@ -9231,6 +9413,7 @@ const BUSCA_TELAS = {
   jogadores: { chaves: ['elenco', 'cadastro', 'pessoas', 'estrelas', 'sumidos', 'faltas'], sub: 'Todos os jogadores do grupo' },
   meuperfil: { chaves: ['minhas estatisticas', 'meus numeros', 'minha foto', 'retrospectiva'], sub: 'Seus números, foto e retrospectiva' },
   amistosos: { chaves: ['outro grupo', 'desafio', 'jogo contra', 'liga'], sub: 'Jogos contra outros grupos' },
+  campeonatos: { chaves: ['torneio', 'copa', 'mata mata', 'chave', 'tabela', 'pontos corridos', 'campeonato interno'], sub: 'Torneios do grupo: chave, tabela e jogos ao vivo' },
   financeiro: { chaves: ['dinheiro', 'pix', 'pagar', 'caixa', 'mensalidade', 'quanto devo', 'credito'], sub: 'Caixa, pagamentos e créditos' },
   usuarios: { chaves: ['contas', 'aprovar', 'vinculo', 'cargo', 'organizador', 'admin', 'usuarios'], sub: 'Aprovar contas e definir cargos' },
   info: { chaves: ['ajuda', 'info', 'novidades', 'regras', 'log de alteracoes', 'versao'], sub: 'Explicação de cada parte do app e novidades' }
@@ -14382,12 +14565,444 @@ function renderAll(){
   atualizarBadgeAoVivo();
   atualizarAlertaRascunhos();
   atualizarAvisosAmistosos();
+  atualizarAvisoCampeonato();
   renderCartoesInicio(); if(typeof renderMural === 'function') renderMural();
   renderDestaqueAno();
   renderVotacaoCard();
   atualizarReplaysUI();
   const boasVindas = document.getElementById('grupo-boas-vindas');
   if(boasVindas) boasVindas.style.display = (GRUPO_ATUAL && temPermissao('addPlayer') && !DATA.players.length) ? '' : 'none';
+}
+
+/* ---------- 🏆 CAMPEONATOS INTERNOS (v26.0) ---------- */
+// Tudo é desenhado dentro de #camp-conteudo: a lista, um campeonato aberto (abas), um jogo aberto, ou o assistente de criação.
+var CAMP_ABERTO = '';   // id do campeonato aberto ('' = lista)
+var CAMP_ABA = '';      // aba do campeonato aberto
+var CAMP_JOGO = '';     // id do jogo aberto dentro do campeonato
+var CAMP_NOVO = null;   // assistente de criação em andamento (objeto) ou null
+var CAMP_TIPO = 'ponto';// tipo de lance escolhido na transmissão (fica marcado até trocar)
+const CAMP_TIPOS = { ponto: '🏐 Ponto', ace: '🎯 Ace', bloqueio: '🧱 Bloqueio', ataque: '💥 Ataque' };
+const campPode = ()=> temPermissao('criarCampeonato');
+const campCorHtml = (cor)=> `<span class="camp-cor" style="background:${/^#[0-9a-fA-F]{6}$/.test(cor || '') ? cor : 'var(--muted)'};"></span>`;
+const campNomeTimeHtml = (c, id, vazio)=>{ const t = campTime(c, id); return t ? campCorHtml(t.cor) + escapeHtml(t.nome) : `<span style="color:var(--muted);">${vazio || 'a definir'}</span>`; };
+async function campPost(acao, payload){
+  const cred = await requireAuth(acao);
+  if(!cred) return false;
+  ULTIMA_RESPOSTA_POST = null;
+  const ok = await postAction(acao, payload, cred);
+  if(!ok) return false;
+  if(ULTIMA_RESPOSTA_POST && 'campeonatos' in ULTIMA_RESPOSTA_POST) CAMPEONATOS = ULTIMA_RESPOSTA_POST.campeonatos || [];
+  renderCampeonatos();
+  atualizarAvisoCampeonato();
+  return true;
+}
+function renderCampeonatos(){
+  const el = document.getElementById('camp-conteudo');
+  if(!el) return;
+  if(CAMP_NOVO) return; // o assistente se redesenha sozinho: a sincronia não pode apagar o que está sendo montado
+  const c = CAMP_ABERTO ? CAMPEONATOS.find(x=> x.id === CAMP_ABERTO) : null;
+  if(CAMP_ABERTO && !c){ CAMP_ABERTO = ''; CAMP_JOGO = ''; }
+  const html = c ? campDetalheHtml(c) : campListaHtml();
+  if(el.dataset.html !== html){ el.dataset.html = html; el.innerHTML = html; }
+}
+// faixa do Início: jogo de campeonato ao vivo (pra todos) ou o próximo jogo do campeonato em andamento
+function atualizarAvisoCampeonato(){
+  const el = document.getElementById('campeonato-alerta');
+  if(!el) return;
+  const vivo = campAoVivo(CAMPEONATOS);
+  const andando = vivo ? null : CAMPEONATOS.find(c=> c.status === 'andamento' && campProximo(c));
+  if(!vivo && !andando){ el.style.display = 'none'; return; }
+  const c = vivo ? vivo.c : andando, j = vivo ? vivo.j : campProximo(andando);
+  const a = (campTime(c, j.a) || {}).nome || '', b = (campTime(c, j.b) || {}).nome || '';
+  document.getElementById('campeonato-alerta-icone').textContent = vivo ? '🔴' : '🏆';
+  document.getElementById('campeonato-alerta-texto').textContent = vivo
+    ? 'Ao vivo: ' + a + ' ' + j.vivo.a + ' × ' + j.vivo.b + ' ' + b + ' · ' + c.nome
+    : c.nome + ': próximo jogo ' + a + ' × ' + b + (j.quando ? ' · ' + j.quando : '');
+  document.getElementById('campeonato-alerta-ir').textContent = vivo ? 'Assistir ›' : 'Ver ›';
+  el.dataset.camp = c.id; el.dataset.jogo = vivo ? j.id : '';
+  el.style.display = 'flex';
+}
+function abrirCampeonato(id, jogoId){
+  CAMP_NOVO = null; CAMP_ABERTO = id || ''; CAMP_JOGO = jogoId || ''; CAMP_ABA = '';
+  abrirTelaVia('campeonatos');
+  renderCampeonatos();
+  window.scrollTo(0, 0);
+}
+(function(){
+  const el = document.getElementById('campeonato-alerta');
+  const ir = ()=> abrirCampeonato(el.dataset.camp, el.dataset.jogo);
+  el.addEventListener('click', ir);
+  el.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); ir(); } });
+})();
+
+// ----- lista -----
+function campCartaoHtml(c){
+  const id = escapeHtml(c.id), formato = (c.formato === 'mata' ? 'Mata-mata' : 'Por pontos') + ' · ' + c.times.length + ' times · ' + c.porTime + ' por time';
+  if(c.status === 'encerrado'){
+    return `<button type="button" class="camp-card" data-camp-abrir="${id}"><span class="camp-medalha">🥇</span>
+      <span class="camp-card-info"><b>${escapeHtml(c.nome)}</b><small>Campeão: ${escapeHtml((campTime(c, c.campeao) || {}).nome || '')} · ${formato}</small></span>
+      <span class="mens-chip prazo">Encerrado</span></button>`;
+  }
+  const vivo = c.jogos.find(j=> j.status === 'aovivo'), prox = campProximo(c);
+  const nome = (tid)=> escapeHtml((campTime(c, tid) || {}).nome || '');
+  const feitos = c.jogos.filter(j=> j.status === 'encerrado').length, total = c.jogos.filter(j=> j.status !== 'folga').length;
+  const linha = vivo ? `Em jogo: <b style="color:var(--chalk);">${nome(vivo.a)} ${vivo.vivo.a} × ${vivo.vivo.b} ${nome(vivo.b)}</b>`
+    : (prox ? `Próximo: <b style="color:var(--chalk);">${nome(prox.a)} × ${nome(prox.b)}</b>${prox.quando ? ' · ' + escapeHtml(prox.quando) : ''}` : 'Aguardando os próximos jogos');
+  return `<button type="button" class="camp-card${vivo ? ' vivo' : ''}" data-camp-abrir="${id}"><span class="camp-medalha">🏆</span>
+    <span class="camp-card-info"><b>${escapeHtml(c.nome)}</b><small>${formato}</small><small>${linha}</small></span>
+    ${vivo ? '<span class="mens-chip camp-vivo">● AO VIVO</span>' : `<span class="mens-chip">${feitos} de ${total} jogos</span>`}</button>`;
+}
+function campListaHtml(){
+  const andando = CAMPEONATOS.filter(c=> c.status !== 'encerrado'), feitos = CAMPEONATOS.filter(c=> c.status === 'encerrado');
+  return `<h2 class="section-title">🏆 Campeonatos</h2>
+    ${campPode() ? '<div class="camp-acoes"><button type="button" class="btn" data-camp-novo="1">＋ Novo campeonato</button></div>' : ''}
+    ${!CAMPEONATOS.length ? `<p class="ami-vazio">Nenhum campeonato ainda. ${campPode() ? 'Toque em “Novo campeonato” para criar o primeiro: você dá o nome, escolhe mata-mata ou pontos, o número de times e quantos jogam em cada um.' : 'Quando quem organiza criar um, a chave e a tabela aparecem aqui para todo mundo.'}</p>` : ''}
+    ${andando.length ? '<div class="camp-sub">Em andamento</div>' + andando.map(campCartaoHtml).join('') : ''}
+    ${feitos.length ? '<div class="camp-sub">Encerrados</div>' + feitos.map(campCartaoHtml).join('') : ''}`;
+}
+
+// ----- um campeonato aberto -----
+function campCaixaHtml(c, j){
+  const p = j.status === 'aovivo' ? j.vivo : campPlacar(j);
+  const lado = (tid, pts, outroVazio)=> `<span class="l${j.vencedor && j.vencedor === tid ? ' v' : ''}"><i>${campNomeTimeHtml(c, tid, j.status === 'folga' ? 'folga' : 'a definir')}</i><b>${p && tid ? pts : (j.status === 'folga' ? '' : '–')}</b></span>`;
+  const rodape = j.status === 'aovivo' ? '<small style="color:#ff5a5a;">● AO VIVO</small>' : (j.status === 'folga' ? '<small>passa direto</small>' : (j.quando && j.status !== 'encerrado' ? `<small>${escapeHtml(j.quando)}</small>` : ''));
+  return `<button type="button" class="camp-jogo ${j.status}" data-camp-jogo="${escapeHtml(j.id)}"${j.status === 'folga' ? ' disabled' : ''}>${lado(j.a, p ? p.a : '')}${lado(j.b, p ? p.b : '')}${rodape}</button>`;
+}
+function campChaveHtml(c){
+  const fases = campFases(c), terceiro = fases.find(f=> f.fase === '3º lugar');
+  const colunas = fases.filter(f=> f !== terceiro);
+  return `<div class="camp-chave">${colunas.map((f, i)=> `<div class="camp-col"><h4>${escapeHtml(f.fase)}</h4>${f.jogos.map(j=> campCaixaHtml(c, j)).join('')}
+    ${terceiro && i === colunas.length - 1 ? '<h4 style="margin-top:6px;">3º lugar</h4>' + terceiro.jogos.map(j=> campCaixaHtml(c, j)).join('') : ''}</div>`).join('')}</div>
+    <p class="camp-nota" style="margin-top:8px;">Toque num jogo para ver os detalhes${campPode() ? ', lançar o placar ou transmitir ao vivo' : ''}.</p>`;
+}
+function campTabelaHtml(c){
+  const final = c.jogos.find(j=> j.final);
+  return `<div class="camp-rolar"><table class="camp-tabela"><thead><tr><th>#</th><th class="n">Time</th><th>J</th><th>V</th><th>D</th><th>Saldo</th><th>Pts</th></tr></thead><tbody>
+    ${(c.tabela || []).map(l=> `<tr class="${final && l.pos <= 2 ? 'cls' : ''}"><td>${l.pos}</td><td class="n">${campNomeTimeHtml(c, l.timeId)}</td><td>${l.j}</td><td>${l.v}</td><td>${l.d}</td><td>${l.saldo > 0 ? '+' : ''}${l.saldo}</td><td class="pts">${l.pts}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="camp-nota" style="margin-top:8px;">Vitória vale 3 pontos${c.melhorDe === 3 ? ' (2×1 dá 2 ao vencedor e 1 ao perdedor)' : ''}. Desempate: vitórias, saldo de pontos e confronto direto.${final ? ' Os 2 primeiros fazem a final.' : ' Quem terminar em 1º é o campeão.'}</p>
+    ${final ? '<div class="camp-sub">Final</div>' + campLinhaJogoHtml(c, final) : ''}`;
+}
+function campLinhaJogoHtml(c, j){
+  if(j.status === 'folga') return '';
+  const p = j.status === 'aovivo' ? j.vivo : campPlacar(j);
+  const selo = j.status === 'aovivo' ? '<span class="mens-chip camp-vivo">● AO VIVO</span>' : (j.status === 'encerrado' ? '<span class="mens-chip pago">encerrado</span>' : (j.quando ? `<span class="mens-chip">${escapeHtml(j.quando)}</span>` : ''));
+  return `<button type="button" class="camp-linha" data-camp-jogo="${escapeHtml(j.id)}"><span class="t">${campNomeTimeHtml(c, j.a)} ${p ? `<b>${p.a} × ${p.b}</b>` : '×'} ${campNomeTimeHtml(c, j.b)}</span>${selo}</button>`;
+}
+function campJogosHtml(c){
+  return campFases(c).map(f=> `<div class="camp-sub">${escapeHtml(f.fase)}</div>` + f.jogos.map(j=> campLinhaJogoHtml(c, j)).join('')).join('');
+}
+function campTimesHtml(c){
+  const pode = campPode() && c.status !== 'encerrado';
+  return c.times.map(t=> `<div class="camp-time"><div class="camp-time-nome">${campCorHtml(t.cor)}<span style="flex:1;">${escapeHtml(t.nome)}</span>
+      ${campPode() ? `<button type="button" class="btn secondary" style="padding:5px 9px;" data-camp-renomear="${escapeHtml(t.id)}" title="Mudar o nome"><i class="ti ti-pencil"></i></button>
+        <button type="button" class="btn secondary" style="padding:5px 9px;" data-camp-cor="${escapeHtml(t.id)}" title="Trocar a cor"><i class="ti ti-palette"></i></button>` : ''}</div>
+      <div class="camp-chips">${t.jogadores.map(p=> pode
+        ? `<button type="button" class="camp-chip" data-camp-substituir="${escapeHtml(t.id)}" data-camp-sai="${escapeHtml(p.id)}" title="Substituir por outro jogador">${escapeHtml(p.nome)}</button>`
+        : `<span class="camp-chip fixo">${escapeHtml(p.nome)}</span>`).join('')}</div></div>`).join('')
+    + (pode ? '<p class="camp-nota">Toque num jogador para substituí-lo por outro que não esteja em time nenhum.</p>' : '');
+}
+function campStatsHtml(c){
+  const lances = c.temLances, linhas = (c.estatisticas || []).filter(e=> e.jogos > 0 || e.pontos > 0);
+  if(!linhas.length) return '<p class="ami-vazio">As estatísticas aparecem quando o primeiro jogo terminar.</p>';
+  return `<div class="camp-rolar"><table class="camp-tabela"><thead><tr><th>#</th><th class="n">Jogador</th><th>J</th><th>V</th>${lances ? '<th>Pts</th><th>🎯</th><th>🧱</th><th>💥</th>' : ''}</tr></thead><tbody>
+    ${linhas.map((e, i)=> `<tr><td>${i + 1}</td><td class="n">${campCorHtml((campTime(c, e.timeId) || {}).cor)} ${escapeHtml(e.nome)}</td><td>${e.jogos}</td><td>${e.vitorias}</td>${lances ? `<td class="pts">${e.pontos}</td><td>${e.aces}</td><td>${e.bloqueios}</td><td>${e.ataques}</td>` : ''}</tr>`).join('')}
+    </tbody></table></div>
+    <p class="camp-nota" style="margin-top:8px;">${lances ? 'Pts = pontos marcados na transmissão (🎯 aces, 🧱 bloqueios, 💥 ataques). ' : 'Os pontos por jogador aparecem nos jogos transmitidos ao vivo. '}Estas estatísticas são só do campeonato: não entram no ranking nem no aproveitamento da temporada.</p>`;
+}
+function campPodioHtml(c){
+  const t = campTime(c, c.campeao) || { nome: '', jogadores: [] };
+  const craque = c.temLances && (c.estatisticas || [])[0];
+  const maior = (campo)=> (c.estatisticas || []).slice().sort((x, y)=> y[campo] - x[campo])[0];
+  const aces = c.temLances && maior('aces'), bloq = c.temLances && maior('bloqueios');
+  const linha = (ic, rot, quem)=> `<div class="camp-lance">${ic} ${rot}: <strong style="color:var(--chalk);">${quem}</strong></div>`;
+  return `<div class="camp-trofeu"><div class="e">🏆</div><h3>${escapeHtml(t.nome)}</h3><p>Campeão — ${escapeHtml(c.nome)}</p><p style="color:var(--chalk);">${t.jogadores.map(p=> escapeHtml(p.nome)).join(' · ')}</p></div>
+    ${c.vice ? `<div class="camp-linha" style="cursor:default;"><span style="font-size:20px;">🥈</span><span class="t">${campNomeTimeHtml(c, c.vice)}</span><span style="color:var(--muted);font-size:12px;">vice</span></div>` : ''}
+    ${c.terceiroLugar ? `<div class="camp-linha" style="cursor:default;"><span style="font-size:20px;">🥉</span><span class="t">${campNomeTimeHtml(c, c.terceiroLugar)}</span><span style="color:var(--muted);font-size:12px;">3º lugar</span></div>` : ''}
+    ${craque && craque.pontos > 0 ? '<div class="camp-sub">Destaques</div>' + linha('⭐', 'Craque do campeonato', escapeHtml(craque.nome) + ' · ' + craque.pontos + ' pts')
+      + (aces && aces.aces > 0 ? linha('🎯', 'Mais aces', escapeHtml(aces.nome) + ' · ' + aces.aces) : '') + (bloq && bloq.bloqueios > 0 ? linha('🧱', 'Mais bloqueios', escapeHtml(bloq.nome) + ' · ' + bloq.bloqueios) : '') : ''}
+    <div class="camp-acoes" style="margin-top:12px;"><button type="button" class="btn" data-camp-compartilhar="1">📤 Compartilhar resultado</button></div>`;
+}
+function campJogoHtml(c, j){
+  const pode = campPode(), vivo = j.status === 'aovivo', p = vivo ? j.vivo : campPlacar(j);
+  const setsVivo = vivo ? (j.parciais || []).reduce((s, x)=> (x[0] > x[1] ? [s[0] + 1, s[1]] : [s[0], s[1] + 1]), [0, 0]) : null;
+  const sub = vivo ? (j.melhorDe === 3 ? 'Set ' + ((j.parciais || []).length + 1) + ' · sets ' + setsVivo[0] + ' × ' + setsVivo[1] : 'Set único')
+    : (j.status === 'encerrado' ? (j.parciais.length > 1 || j.melhorDe === 3 ? 'Parciais: ' + j.parciais.map(x=> x[0] + '–' + x[1]).join(' · ') : 'Encerrado')
+      : (j.quando ? escapeHtml(j.quando) : (j.a && j.b ? 'Ainda não jogado' : 'Esperando os jogos anteriores')));
+  let acoes = '', painel = '', lances = '';
+  if(pode && j.a && j.b){
+    if(j.status === 'aguardando') acoes = `<button type="button" class="btn" data-camp-acao="iniciar">🔴 Transmitir ao vivo</button>
+      <button type="button" class="btn secondary" data-camp-acao="placar">Lançar placar</button><button type="button" class="btn secondary" data-camp-acao="agendar">📅 Dia e hora</button>`;
+    if(j.status === 'encerrado') acoes = `<button type="button" class="btn secondary" data-camp-acao="placar">Corrigir placar</button><button type="button" class="btn secondary" data-camp-acao="reabrir">Desfazer resultado</button>`;
+    if(vivo){
+      const lado = (tid)=>{ const t = campTime(c, tid); return `<div class="camp-lado"><h4>${campCorHtml(t.cor)}${escapeHtml(t.nome)}</h4>
+        ${t.jogadores.map(x=> `<button type="button" data-camp-lance="${escapeHtml(tid)}" data-camp-jogador="${escapeHtml(x.id)}">${escapeHtml(x.nome)}</button>`).join('')}
+        <button type="button" class="erro" data-camp-lance="${escapeHtml(tid)}" data-camp-jogador="" data-camp-erro="1">+1 por erro do adversário</button></div>`; };
+      painel = `<div class="camp-sub">Marcar ponto: escolha o lance e toque em quem fez</div>
+        <div class="camp-abas">${Object.keys(CAMP_TIPOS).map(k=> `<button type="button" class="${CAMP_TIPO === k ? 'on' : ''}" data-camp-tipo="${k}">${CAMP_TIPOS[k]}</button>`).join('')}</div>
+        <div class="camp-lados">${lado(j.a)}${lado(j.b)}</div>
+        <div class="camp-acoes"><button type="button" class="btn" data-camp-acao="fecharset">${j.melhorDe === 3 ? 'Fechar set' : 'Encerrar jogo'}</button>
+          <button type="button" class="btn secondary" data-camp-acao="desfazer">↩️ Desfazer ponto</button>
+          <button type="button" class="btn secondary" data-camp-acao="reabrir">Cancelar transmissão</button></div>`;
+    }
+  }
+  if(vivo){
+    const nomeJ = (l)=>{ const t = campTime(c, l.t); const x = t && t.jogadores.find(q=> q.id === l.j); return x ? x.nome : ''; };
+    const rotulo = { ponto: '🏐 Ponto', ace: '🎯 Ace', bloqueio: '🧱 Bloqueio', ataque: '💥 Ataque', erro: '🤷 Erro do adversário' };
+    lances = '<div class="camp-sub">Lances</div>' + ((j.lances || []).length
+      ? j.lances.map(l=> `<div class="camp-lance"><b>${l.placar ? l.placar[0] + '–' + l.placar[1] : ''}</b>${rotulo[l.tipo] || ''}${nomeJ(l) ? ' de <strong style="color:var(--chalk);">' + escapeHtml(nomeJ(l)) + '</strong>' : ''} (${escapeHtml((campTime(c, l.t) || {}).nome || '')})</div>`).join('')
+      : '<p class="ami-vazio">Nenhum ponto ainda.</p>');
+  }
+  const elenco = (tid)=>{ const t = campTime(c, tid); return t ? `<div class="camp-time"><div class="camp-time-nome">${campCorHtml(t.cor)}${escapeHtml(t.nome)}</div><div class="camp-chips">${t.jogadores.map(x=> `<span class="camp-chip fixo">${escapeHtml(x.nome)}</span>`).join('')}</div></div>` : ''; };
+  return `<div class="camp-placar"><div><div class="nm">${campNomeTimeHtml(c, j.a)}</div><div class="num">${p ? p.a : '–'}</div></div><div class="x">×</div>
+      <div><div class="nm">${campNomeTimeHtml(c, j.b)}</div><div class="num">${p ? p.b : '–'}</div></div><small>${escapeHtml(j.fase)} · ${sub}</small></div>
+    ${acoes ? `<div class="camp-acoes">${acoes}</div>` : ''}${painel}${lances}
+    ${vivo && pode ? '' : '<div class="camp-sub">Times</div>' + elenco(j.a) + elenco(j.b)}`;
+}
+function campDetalheHtml(c){
+  const abas = c.formato === 'mata' ? [['chave', 'Chave'], ['jogos', 'Jogos'], ['times', 'Times'], ['stats', 'Estatísticas']] : [['tabela', 'Tabela'], ['jogos', 'Jogos'], ['times', 'Times'], ['stats', 'Estatísticas']];
+  if(!abas.some(a=> a[0] === CAMP_ABA)) CAMP_ABA = abas[0][0];
+  const j = CAMP_JOGO ? c.jogos.find(x=> x.id === CAMP_JOGO) : null;
+  if(CAMP_JOGO && !j) CAMP_JOGO = '';
+  const vivo = c.jogos.some(x=> x.status === 'aovivo');
+  const topo = `<div class="camp-topo"><button type="button" class="btn secondary" style="padding:7px 12px;" data-camp-voltar="1" aria-label="Voltar">‹</button>
+    <h2 class="section-title">${escapeHtml(c.nome)}</h2>${c.status === 'encerrado' ? '<span class="mens-chip prazo">Encerrado</span>' : (vivo ? '<span class="mens-chip camp-vivo">● AO VIVO</span>' : '')}</div>`;
+  if(j) return topo + campJogoHtml(c, j);
+  const corpo = CAMP_ABA === 'chave' ? campChaveHtml(c) : CAMP_ABA === 'tabela' ? campTabelaHtml(c) : CAMP_ABA === 'jogos' ? campJogosHtml(c) : CAMP_ABA === 'times' ? campTimesHtml(c) : campStatsHtml(c);
+  return topo + (c.status === 'encerrado' ? campPodioHtml(c) : '')
+    + `<div class="camp-abas">${abas.map(a=> `<button type="button" class="${CAMP_ABA === a[0] ? 'on' : ''}" data-camp-aba="${a[0]}">${a[1]}</button>`).join('')}</div>${corpo}
+    ${temPermissao('removerCampeonato') ? '<div class="camp-acoes" style="margin-top:22px;"><button type="button" class="btn secondary" data-camp-remover="1">🗑️ Excluir campeonato</button></div>' : ''}`;
+}
+
+// ----- assistente de criação (3 passos, tudo no aparelho; só o último toque fala com o servidor) -----
+function campNovoHtml(){
+  const n = CAMP_NOVO, vagas = n.nTimes * n.porTime, minTimes = n.formato === 'pontos' ? 3 : 2;
+  const topo = (titulo)=> `<div class="camp-topo"><button type="button" class="btn secondary" style="padding:7px 12px;" data-camp-passo="${n.passo - 1}" aria-label="Voltar">‹</button><h2 class="section-title">${titulo}</h2><span class="mens-chip">passo ${n.passo} de 3</span></div>`;
+  const opcoes = (de, ate, atual)=> Array.from({ length: ate - de + 1 }, (_, i)=> `<option value="${de + i}"${de + i === atual ? ' selected' : ''}>${de + i}</option>`).join('');
+  const sets = (atual)=> `<option value="1"${atual === 1 ? ' selected' : ''}>1 set</option><option value="3"${atual === 3 ? ' selected' : ''}>Melhor de 3 sets</option>`;
+  if(n.passo === 1){
+    const jogos = n.formato === 'mata' ? (n.nTimes - 1) + (n.terceiro && n.nTimes >= 4 ? 1 : 0) : n.nTimes * (n.nTimes - 1) / 2 + (n.finalPontos ? 1 : 0);
+    let tam = 2; while(tam < n.nTimes) tam *= 2;
+    return topo('Novo campeonato') + `<div class="camp-form">
+      <label class="fin-campo">Nome do campeonato<input type="text" id="camp-n-nome" maxlength="60" placeholder="Ex.: Copa de Verão" value="${escapeHtml(n.nome)}" autocomplete="off"></label>
+      <div class="camp-sub" style="margin-top:0;">Formato</div>
+      <div class="camp-seg"><button type="button" class="${n.formato === 'mata' ? 'on' : ''}" data-camp-formato="mata">🪜 Mata-mata<small>perdeu, saiu</small></button>
+        <button type="button" class="${n.formato === 'pontos' ? 'on' : ''}" data-camp-formato="pontos">📊 Por pontos<small>todos contra todos</small></button></div>
+      <div class="camp-duas"><label class="fin-campo">Nº de times<select data-camp-campo="nTimes">${opcoes(minTimes, CAMP_MAX_TIMES, n.nTimes)}</select></label>
+        <label class="fin-campo">Jogadores por time<select data-camp-campo="porTime">${opcoes(1, CAMP_MAX_POR_TIME, n.porTime)}</select></label></div>
+      <div class="camp-duas"><label class="fin-campo">Cada jogo vale<select data-camp-campo="melhorDe">${sets(n.melhorDe)}</select></label>
+        <label class="fin-campo">A final vale<select data-camp-campo="finalMelhorDe">${sets(n.finalMelhorDe)}</select></label></div>
+      ${n.formato === 'mata'
+        ? `<label class="camp-liga"><input type="checkbox" data-camp-marca="terceiro"${n.terceiro ? ' checked' : ''}${n.nTimes < 4 ? ' disabled' : ''}> Disputa de 3º lugar${n.nTimes < 4 ? ' (a partir de 4 times)' : ''}</label>`
+        : `<label class="camp-liga"><input type="checkbox" data-camp-marca="finalPontos"${n.finalPontos ? ' checked' : ''}> Final entre os 2 primeiros (sem ela, o 1º da tabela é o campeão)</label>`}
+      <p class="camp-nota">${vagas} vagas · ${jogos} ${jogos === 1 ? 'jogo' : 'jogos'}.${n.formato === 'mata' && tam !== n.nTimes ? ' Com ' + n.nTimes + ' times a chave não fecha: ' + (tam - n.nTimes) + (tam - n.nTimes === 1 ? ' time passa' : ' times passam') + ' direto pela primeira fase.' : ''}</p>
+      <button type="button" class="btn" style="width:100%;" data-camp-passo="2">Continuar: escolher jogadores ›</button></div>`;
+  }
+  if(n.passo === 2){
+    const jogadores = sortByName(DATA.players);
+    return topo('Quem vai jogar') + `<p class="camp-nota">Marque quem participa. São <strong style="color:var(--chalk);">${n.escolhidos.length} de ${vagas}</strong> vagas (${n.nTimes} times de ${n.porTime}). Precisa de pelo menos ${n.nTimes} jogadores; time pode ficar incompleto.</p>
+      <div class="camp-acoes"><button type="button" class="btn secondary" data-camp-marcar="checkin">Marcar quem está no check-in</button>
+        <button type="button" class="btn secondary" data-camp-marcar="todos">Marcar todos</button><button type="button" class="btn secondary" data-camp-marcar="nenhum">Limpar</button></div>
+      <div class="camp-chips" style="margin-bottom:14px;">${jogadores.map(p=> `<button type="button" class="camp-chip${n.escolhidos.includes(p.id) ? ' on' : ''}" data-camp-escolher="${escapeHtml(p.id)}">${escapeHtml(p.apelido || p.nome)}</button>`).join('')}</div>
+      <button type="button" class="btn" style="width:100%;" data-camp-passo="3">Continuar: montar os times ›</button>`;
+  }
+  const nomeDe = (id)=>{ const p = getPlayer(id); return p ? (p.apelido || p.nome) : ''; };
+  const soma = (t)=> t.jogadores.reduce((s, id)=> s + (Number((getPlayer(id) || {}).estrelas) || 0), 0);
+  return topo('Times') + `<p class="camp-nota">Sorteio equilibrado pelas estrelas, espalhando as mulheres. Para ajustar à mão, toque num jogador e depois em outro para trocá-los de time (ou em “mover para cá”). Toque na cor para trocar, e no nome para renomear.</p>
+    <div class="camp-acoes"><button type="button" class="btn secondary" data-camp-sortear="1">🎲 Sortear de novo</button></div>
+    ${n.times.map((t, i)=> `<div class="camp-time"><div class="camp-time-nome"><button type="button" style="background:none;border:0;padding:4px;cursor:pointer;" data-camp-ncor="${i}" title="Trocar a cor">${campCorHtml(t.cor)}</button>
+        <input type="text" maxlength="30" data-camp-ntime="${i}" value="${escapeHtml(t.nome)}" aria-label="Nome do time ${i + 1}" autocomplete="off"><span class="mens-chip">★ ${soma(t)}</span></div>
+      <div class="camp-chips">${t.jogadores.map(id=> `<button type="button" class="camp-chip${n.sel === id ? ' on' : ''}" data-camp-chip="${escapeHtml(id)}">${escapeHtml(nomeDe(id))}</button>`).join('')}
+        ${n.sel && !t.jogadores.includes(n.sel) && t.jogadores.length < n.porTime ? `<button type="button" class="camp-chip" style="border-style:dashed;" data-camp-mover="${i}">mover para cá</button>` : ''}</div></div>`).join('')}
+    <button type="button" class="btn" style="width:100%;" data-camp-criar="1">🏆 Criar campeonato</button>`;
+}
+function renderCampNovo(){
+  const el = document.getElementById('camp-conteudo');
+  const html = campNovoHtml();
+  el.dataset.html = html; el.innerHTML = html;
+}
+function campSortearNovo(){
+  const n = CAMP_NOVO;
+  const lista = n.escolhidos.map(id=> getPlayer(id)).filter(Boolean).map(p=> ({ id: p.id, estrelas: p.estrelas, sexo: p.sexo }));
+  const sorteados = campSortear(lista, n.nTimes, n.porTime);
+  n.times = sorteados.map((jogadores, i)=> ({ nome: (n.times[i] && n.times[i].nome) || 'Time ' + (i + 1), cor: (n.times[i] && n.times[i].cor) || CAMP_CORES[i % CAMP_CORES.length], jogadores }));
+  n.sel = null;
+}
+function campIrPasso(passo){
+  const n = CAMP_NOVO;
+  if(passo < 1){ CAMP_NOVO = null; return renderCampeonatos(); }
+  if(passo >= 2 && !n.nome.trim()){ mostrarToast('Dê um nome ao campeonato.', 'erro'); return; }
+  if(passo === 3){
+    if(n.escolhidos.length < n.nTimes){ mostrarToast('Marque pelo menos ' + n.nTimes + ' jogadores (um por time).', 'erro'); return; }
+    if(n.escolhidos.length > n.nTimes * n.porTime){ mostrarToast('São ' + n.nTimes * n.porTime + ' vagas e há ' + n.escolhidos.length + ' marcados. Desmarque alguém ou volte e aumente os times.', 'erro'); return; }
+    campSortearNovo();
+  }
+  n.passo = passo;
+  renderCampNovo();
+  window.scrollTo(0, 0);
+}
+function campCompartilhar(c){
+  const texto = campTextoPodio(c) + '\n\n' + location.origin + location.pathname;
+  if(typeof navigator.share === 'function') navigator.share({ text: texto }).catch(()=>{}); // cancelado: ignora
+  else window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+}
+// janela do placar: um par de campos por set (em melhor de 3, o 3º set fica vazio se acabou em 2×0)
+function campAbrirPlacar(c, j){
+  const linhas = j.melhorDe === 3 ? 3 : 1, nomeA = (campTime(c, j.a) || {}).nome || '', nomeB = (campTime(c, j.b) || {}).nome || '';
+  const campo = (i, lado)=> `<input type="number" min="0" max="99" inputmode="numeric" data-camp-set="${i}" data-camp-lado="${lado}" value="${j.parciais[i] ? j.parciais[i][lado] : ''}" style="width:100%;">`;
+  finAbrirModal('🔢 Placar — ' + escapeHtml(j.fase), `<div class="camp-duas" style="margin-bottom:4px;"><strong>${escapeHtml(nomeA)}</strong><strong>${escapeHtml(nomeB)}</strong></div>`
+    + Array.from({ length: linhas }, (_, i)=> `<label class="fin-campo" style="margin-bottom:8px;">${linhas > 1 ? (i + 1) + 'º set' + (i === 2 ? ' (se houver)' : '') : 'Pontos'}<div class="camp-duas" style="margin:0;">${campo(i, 0)}${campo(i, 1)}</div></label>`).join(''),
+    async (ov)=>{
+      const parciais = [];
+      for(let i = 0; i < linhas; i++){
+        const a = ov.querySelector(`[data-camp-set="${i}"][data-camp-lado="0"]`).value.trim(), b = ov.querySelector(`[data-camp-set="${i}"][data-camp-lado="1"]`).value.trim();
+        if(a === '' && b === '') continue;
+        if(!/^\d{1,2}$/.test(a) || !/^\d{1,2}$/.test(b)){ mostrarToast('Preencha os dois lados do set com números.', 'erro'); return false; }
+        parciais.push([Number(a), Number(b)]);
+      }
+      if(!parciais.length){ mostrarToast('Informe o placar.', 'erro'); return false; }
+      return campPost('lancarJogoCampeonato', { id: c.id, jogoId: j.id, parciais });
+    }, 'Salvar placar');
+}
+function campAbrirSubstituir(c, timeId, sai){
+  const usados = new Set(c.times.flatMap(t=> t.jogadores.map(p=> String(p.id))));
+  const livres = sortByName(DATA.players).filter(p=> !usados.has(String(p.id)));
+  if(!livres.length){ mostrarToast('Todos os jogadores do grupo já estão em algum time.', 'erro'); return; }
+  const time = campTime(c, timeId), quem = time.jogadores.find(p=> p.id === sai);
+  finAbrirModal('🔁 Substituir ' + escapeHtml(quem ? quem.nome : ''), `<label class="fin-campo">Entra no ${escapeHtml(time.nome)}<select id="camp-m-entra">${livres.map(p=> `<option value="${escapeHtml(p.id)}">${escapeHtml(p.apelido || p.nome)}</option>`).join('')}</select></label>
+    <p class="camp-nota" style="margin-top:8px;">O que ${escapeHtml(quem ? quem.nome : 'o jogador')} já fez continua nas estatísticas.</p>`,
+    async (ov)=> campPost('substituirJogadorCampeonato', { id: c.id, timeId, sai, entra: ov.querySelector('#camp-m-entra').value }), 'Substituir');
+}
+
+document.getElementById('view-campeonatos').addEventListener('input', (e)=>{
+  if(!CAMP_NOVO) return;
+  if(e.target.id === 'camp-n-nome') CAMP_NOVO.nome = e.target.value;
+  const i = e.target.dataset && e.target.dataset.campNtime;
+  if(i !== undefined && CAMP_NOVO.times[Number(i)]) CAMP_NOVO.times[Number(i)].nome = e.target.value;
+});
+document.getElementById('view-campeonatos').addEventListener('change', (e)=>{
+  if(!CAMP_NOVO) return;
+  const campo = e.target.dataset && e.target.dataset.campCampo, marca = e.target.dataset && e.target.dataset.campMarca;
+  if(campo){ CAMP_NOVO[campo] = Number(e.target.value); if(CAMP_NOVO.nTimes < 4) CAMP_NOVO.terceiro = false; renderCampNovo(); }
+  if(marca){ CAMP_NOVO[marca] = e.target.checked; renderCampNovo(); }
+});
+document.getElementById('view-campeonatos').addEventListener('click', async (e)=>{
+  const alvo = (sel)=> e.target.closest(sel);
+  let b;
+  // ----- assistente -----
+  if(alvo('[data-camp-novo]')){
+    CAMP_NOVO = { passo: 1, nome: '', formato: 'mata', nTimes: 4, porTime: 4, melhorDe: 1, finalMelhorDe: 1, terceiro: true, finalPontos: false, escolhidos: [], times: [], sel: null };
+    return renderCampNovo();
+  }
+  if(CAMP_NOVO){
+    const n = CAMP_NOVO;
+    if((b = alvo('[data-camp-passo]'))) return campIrPasso(Number(b.dataset.campPasso));
+    if((b = alvo('[data-camp-formato]'))){ n.formato = b.dataset.campFormato; if(n.formato === 'pontos' && n.nTimes < 3) n.nTimes = 3; return renderCampNovo(); }
+    if((b = alvo('[data-camp-escolher]'))){ const id = b.dataset.campEscolher; n.escolhidos = n.escolhidos.includes(id) ? n.escolhidos.filter(x=> x !== id) : n.escolhidos.concat(id); return renderCampNovo(); }
+    if((b = alvo('[data-camp-marcar]'))){
+      const qual = b.dataset.campMarcar, data = SETTINGS.checkinDataAberta;
+      n.escolhidos = qual === 'todos' ? DATA.players.map(p=> p.id) : qual === 'nenhum' ? []
+        : CHECKINS.filter(x=> x.data === data && x.jogadorId && getPlayer(x.jogadorId)).map(x=> x.jogadorId).filter((id, i, arr)=> arr.indexOf(id) === i);
+      if(qual === 'checkin' && !n.escolhidos.length) mostrarToast('Não há jogador do grupo no check-in aberto.', 'erro');
+      return renderCampNovo();
+    }
+    if(alvo('[data-camp-sortear]')){ campSortearNovo(); return renderCampNovo(); }
+    if((b = alvo('[data-camp-ncor]'))){ const t = n.times[Number(b.dataset.campNcor)]; t.cor = CAMP_CORES[(CAMP_CORES.indexOf(t.cor) + 1) % CAMP_CORES.length]; return renderCampNovo(); }
+    if((b = alvo('[data-camp-chip]'))){
+      const id = b.dataset.campChip;
+      if(!n.sel || n.sel === id){ n.sel = n.sel === id ? null : id; return renderCampNovo(); }
+      const ta = n.times.find(t=> t.jogadores.includes(n.sel)), tb = n.times.find(t=> t.jogadores.includes(id));
+      if(ta && tb && ta !== tb){ ta.jogadores[ta.jogadores.indexOf(n.sel)] = id; tb.jogadores[tb.jogadores.indexOf(id)] = n.sel; }
+      n.sel = null; return renderCampNovo();
+    }
+    if((b = alvo('[data-camp-mover]'))){
+      const de = n.times.find(t=> t.jogadores.includes(n.sel)), para = n.times[Number(b.dataset.campMover)];
+      if(de && para && de.jogadores.length > 1){ de.jogadores = de.jogadores.filter(x=> x !== n.sel); para.jogadores.push(n.sel); }
+      else if(de && de.jogadores.length <= 1) mostrarToast('Um time não pode ficar sem jogador.', 'erro');
+      n.sel = null; return renderCampNovo();
+    }
+    if((b = alvo('[data-camp-criar]'))){
+      b.disabled = true;
+      const dados = { nome: n.nome.trim(), formato: n.formato, porTime: n.porTime, melhorDe: n.melhorDe, finalMelhorDe: n.finalMelhorDe, terceiro: n.terceiro, finalPontos: n.finalPontos,
+        times: n.times.map(t=> ({ nome: t.nome.trim(), cor: t.cor, jogadores: t.jogadores })) };
+      if(await campPost('criarCampeonato', { campeonato: dados })){
+        CAMP_NOVO = null; CAMP_ABERTO = (ULTIMA_RESPOSTA_POST && ULTIMA_RESPOSTA_POST.id) || ''; CAMP_JOGO = ''; CAMP_ABA = '';
+        renderCampeonatos(); window.scrollTo(0, 0);
+        mostrarToast('Campeonato criado. A chave já está no ar para todo mundo.', 'sucesso');
+      } else b.disabled = false;
+      return;
+    }
+    return;
+  }
+  // ----- navegação -----
+  if((b = alvo('[data-camp-abrir]'))){ CAMP_ABERTO = b.dataset.campAbrir; CAMP_JOGO = ''; CAMP_ABA = ''; renderCampeonatos(); return window.scrollTo(0, 0); }
+  if(alvo('[data-camp-voltar]')){ if(CAMP_JOGO) CAMP_JOGO = ''; else CAMP_ABERTO = ''; return renderCampeonatos(); }
+  if((b = alvo('[data-camp-aba]'))){ CAMP_ABA = b.dataset.campAba; return renderCampeonatos(); }
+  const c = CAMPEONATOS.find(x=> x.id === CAMP_ABERTO);
+  if(!c) return;
+  if((b = alvo('[data-camp-jogo]'))){ CAMP_JOGO = b.dataset.campJogo; renderCampeonatos(); return window.scrollTo(0, 0); }
+  if(alvo('[data-camp-compartilhar]')) return campCompartilhar(c);
+  if(alvo('[data-camp-remover]')){
+    if(!confirm('Excluir o campeonato "' + c.nome + '"?\n\nEle some para todo mundo, com a chave, os resultados e as estatísticas.')) return;
+    if(await campPost('removerCampeonato', { id: c.id })) mostrarToast('Campeonato excluído.', 'sucesso');
+    return;
+  }
+  // ----- times -----
+  if((b = alvo('[data-camp-renomear]'))){
+    const t = campTime(c, b.dataset.campRenomear), nome = prompt('Nome do time:', t.nome);
+    if(nome && nome.trim() && nome.trim() !== t.nome) await campPost('editarTimeCampeonato', { id: c.id, timeId: t.id, nome: nome.trim() });
+    return;
+  }
+  if((b = alvo('[data-camp-cor]'))){
+    const t = campTime(c, b.dataset.campCor);
+    return campPost('editarTimeCampeonato', { id: c.id, timeId: t.id, cor: CAMP_CORES[(CAMP_CORES.indexOf(t.cor) + 1) % CAMP_CORES.length] });
+  }
+  if((b = alvo('[data-camp-substituir]'))) return campAbrirSubstituir(c, b.dataset.campSubstituir, b.dataset.campSai);
+  // ----- jogo -----
+  const j = c.jogos.find(x=> x.id === CAMP_JOGO);
+  if(!j) return;
+  if((b = alvo('[data-camp-tipo]'))){ CAMP_TIPO = b.dataset.campTipo; return renderCampeonatos(); }
+  if((b = alvo('[data-camp-lance]'))){
+    b.disabled = true;
+    const erro = b.dataset.campErro === '1';
+    if(!(await campPost('lanceCampeonato', { id: c.id, jogoId: j.id, timeId: b.dataset.campLance, jogadorId: erro ? '' : b.dataset.campJogador, tipo: erro ? 'erro' : CAMP_TIPO }))) b.disabled = false;
+    return;
+  }
+  if((b = alvo('[data-camp-acao]'))){
+    const acao = b.dataset.campAcao, base = { id: c.id, jogoId: j.id };
+    if(acao === 'placar') return campAbrirPlacar(c, j);
+    if(acao === 'agendar'){
+      const quando = prompt('Dia e hora do jogo (aparece na chave). Deixe vazio para tirar.', j.quando || '');
+      if(quando !== null) await campPost('agendarJogoCampeonato', Object.assign({ quando: quando.trim() }, base));
+      return;
+    }
+    if(acao === 'iniciar'){
+      if(!confirm('Começar a transmissão ao vivo deste jogo?\n\nTodo mundo recebe um aviso e acompanha o placar ponto a ponto.')) return;
+      b.disabled = true;
+      if(!(await campPost('iniciarJogoCampeonato', base))) b.disabled = false;
+      return;
+    }
+    if(acao === 'desfazer') return campPost('desfazerLanceCampeonato', base);
+    if(acao === 'fecharset'){
+      if(!confirm((j.melhorDe === 3 ? 'Fechar o set' : 'Encerrar o jogo') + ' com ' + j.vivo.a + ' × ' + j.vivo.b + '?')) return;
+      if(await campPost('fecharSetCampeonato', base)){ const d = (CAMPEONATOS.find(x=> x.id === c.id) || {}); if(d.status === 'encerrado') CAMP_JOGO = ''; renderCampeonatos(); }
+      return;
+    }
+    if(acao === 'reabrir'){
+      if(!confirm(j.status === 'aovivo' ? 'Cancelar a transmissão?\n\nO placar e os lances deste jogo são apagados e ele volta a “aguardando”.' : 'Desfazer o resultado deste jogo?\n\nEle volta a “aguardando” e os lances dele são apagados.')) return;
+      return campPost('reabrirJogoCampeonato', base);
+    }
+  }
+});
+// 🏆 Meu Perfil: em quantos campeonatos jogou e os títulos
+function campCartaoPerfilHtml(id){
+  const meus = campDoJogador(CAMPEONATOS, id);
+  if(!meus.length) return '';
+  const titulos = campTitulos(CAMPEONATOS, id);
+  return `<div class="mens-perfil" role="group" aria-label="Meus campeonatos">
+    <h3>🏆 Campeonatos${titulos.length ? ` <span class="mens-chip prazo">${titulos.length} ${titulos.length === 1 ? 'título' : 'títulos'}</span>` : ''}</h3>
+    <p style="margin:0;">${meus.length} ${meus.length === 1 ? 'campeonato disputado' : 'campeonatos disputados'}${titulos.length ? ' · campeão em <strong style="color:var(--chalk);">' + titulos.map(c=> escapeHtml(c.nome)).join(', ') + '</strong>' : ''}.</p>
+  </div>`;
 }
 
 // <extras-puro>
@@ -15543,7 +16158,11 @@ const FIN_ACOES_ROTULO = {
   marcarDiaSemJogo: 'marcou o dia como sem jogo', reabrirDia: 'reabriu o dia', aplicarCreditos: 'aplicou créditos',
   devolverCredito: 'devolveu um crédito', addPendencia: 'cadastrou uma pendência', baixarPendencia: 'marcou uma pendência como paga',
   salvarMensalistasConfig: 'configurou a mensalidade', definirMensalista: 'mudou a lista de mensalistas', filaMensalista: 'mexeu na fila de espera de mensalista',
-  marcarMensalidade: 'marcou uma mensalidade como paga', desmarcarMensalidade: 'desmarcou uma mensalidade'
+  marcarMensalidade: 'marcou uma mensalidade como paga', desmarcarMensalidade: 'desmarcou uma mensalidade',
+  criarCampeonato: 'criou um campeonato', removerCampeonato: 'excluiu um campeonato', lancarJogoCampeonato: 'lançou um placar de campeonato',
+  reabrirJogoCampeonato: 'desfez um resultado de campeonato', iniciarJogoCampeonato: 'começou a transmitir um jogo de campeonato',
+  fecharSetCampeonato: 'fechou um set de campeonato', editarTimeCampeonato: 'editou um time de campeonato',
+  substituirJogadorCampeonato: 'substituiu um jogador num campeonato', agendarJogoCampeonato: 'marcou o dia de um jogo de campeonato'
 };
 // "18/09 19:05" a partir do ISO; texto vazio se não der pra ler
 function finQuando(iso){
