@@ -24,6 +24,8 @@ import { CAMINHO_DO_COFRE } from './cofre.js';
 // v25.3: "avisos" = { 'aaaa-mm': { <jogadorId>: quando } }, quem avisou "já paguei" e espera a baixa do admin; "ausentes" =
 // [jogadorId], mensalistas que avisaram que não vão no PRÓXIMO jogo (não entram sozinhos; a lista zera ao lançar); "desde"
 // no futuro = mensalista que só começa num mês que vem (já guarda a vaga, mas ainda não é cobrado nem entra sozinho).
+// v27.1: "antecipado" = true faz a mensalidade vencer no MÊS ANTERIOR (janeiro vence no dia `dia` de dezembro; aí o dia vai
+// até 31 e, em mês mais curto, vale o último dia). Use SEMPRE mensVencimento(m, mes); nunca monte a data com m.dia direto.
 // v27.0: "comprovantes" = { 'aaaa-mm': { <jogadorId>: { caminho, tipo: 'jpg'|'pdf', em } } }: o arquivo que o PRÓPRIO
 // mensalista anexou (mês atual ou o próximo, pra pagar adiantado). O arquivo mora no cofre privado (deps.cofre); só a
 // própria pessoa e o admin abrem. Enviar marca também o "já paguei"; a baixa segue só do admin. Guardado por 12 meses.
@@ -110,7 +112,8 @@ export function mensNormalizar(bruto) {
   }
   return {
     valor: Number.isFinite(valor) && valor >= 0 ? Math.round(valor * 100) / 100 : 0,
-    dia: dia >= 1 && dia <= 28 ? dia : 10,
+    dia: dia >= 1 && dia <= (o.antecipado === true ? 31 : 28) ? dia : 10,
+    antecipado: o.antecipado === true, // vence no mês anterior (cobrança antes do mês começar)
     limite: limite >= 1 && limite <= 999 ? limite : 0, // máximo de mensalistas que o admin definiu; 0 = igual às vagas do jogo
     pix: texto(o.pix).trim().slice(0, 80),
     valores, lista, espera, pagos, avisos, ausentes, comprovantes
@@ -136,10 +139,18 @@ export function mensEhMensalista(m, id, data) {
 export function mensPago(m, mes, id) {
   return !!(m.pagos && m.pagos[mes] && m.pagos[mes][String(id)]);
 }
+// dia em que vence a mensalidade de um mês ('aaaa-mm-dd'): no próprio mês ou, com "antecipado", no mês anterior.
+// Dia que o mês não tem (30 de fevereiro) vira o último dia dele.
+export function mensVencimento(m, mes) {
+  let ano = Number(String(mes).slice(0, 4)), n = Number(String(mes).slice(5, 7));
+  if (m && m.antecipado) { n -= 1; if (n < 1) { n = 12; ano -= 1; } }
+  const ultimo = new Date(Date.UTC(ano, n, 0)).getUTCDate();
+  return ano + '-' + String(n).padStart(2, '0') + '-' + String(Math.min(Number(m && m.dia) || 10, ultimo)).padStart(2, '0');
+}
 // o jogo dessa data está coberto pela mensalidade dessa pessoa? (é o "em dia" do cabeçalho)
 export function mensCoberto(m, data, id) {
   if (!m || !ehData(data) || !id || !mensEhMensalista(m, id, data)) return false;
-  return mensPago(m, mensMesDe(data), id) || Number(String(data).slice(8, 10)) <= m.dia;
+  return mensPago(m, mensMesDe(data), id) || String(data) <= mensVencimento(m, mensMesDe(data));
 }
 // quem é mensalista HOJE (sem "ate"), na ordem em que foi lançado
 export const mensAtivos = (m) => (m.lista || []).filter((x) => !x.ate);
@@ -175,7 +186,7 @@ export function blocoMensalistas(t) {
     comprovantes[mes] = {};
     for (const id of Object.keys(m.comprovantes[mes])) { const c = m.comprovantes[mes][id]; comprovantes[mes][id] = { caminho: '', tipo: c.tipo, em: c.em }; }
   }
-  return { valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos: m.avisos, ausentes: m.ausentes, comprovantes };
+  return { valor: m.valor, dia: m.dia, antecipado: m.antecipado, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos: m.avisos, ausentes: m.ausentes, comprovantes };
 }
 
 // ---------- gravação ----------
@@ -190,7 +201,7 @@ async function gravar(deps, m) {
   // "já paguei" só interessa enquanto o mês é recente: ficam os 3 últimos meses avisados
   const avisos = {};
   for (const mes of Object.keys(m.avisos || {}).sort().slice(-3)) avisos[mes] = m.avisos[mes];
-  await deps.repo.gravarConfig([{ chave: CHAVE, valor: JSON.stringify({ valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos, ausentes: m.ausentes || [], comprovantes: m.comprovantes || {} }) }]);
+  await deps.repo.gravarConfig([{ chave: CHAVE, valor: JSON.stringify({ valor: m.valor, dia: m.dia, antecipado: m.antecipado === true, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos, ausentes: m.ausentes || [], comprovantes: m.comprovantes || {} }) }]);
 }
 async function log(deps, auth, acao, detalhe) {
   await deps.repo.inserirFinLog({ timestamp: agora(deps), nome: nomeDe(auth), email: (auth && auth.email) || '', acao, detalhe: { texto: JSON.stringify(detalhe) } });
@@ -210,10 +221,12 @@ export async function salvarMensalistasConfig(deps, b, auth) {
   if (!Number.isFinite(valor) || valor < 0) return { error: 'O valor da mensalidade precisa ser um número maior ou igual a zero.' };
   if (valor > MAXIMO) return { error: 'Valor alto demais (máximo 99.999.999,99).' };
   const dia = Number(b && b.dia);
-  if (!Number.isInteger(dia) || dia < 1 || dia > 28) return { error: 'O dia do pagamento precisa ser de 1 a 28.' };
   const t = await deps.repo.lerTudo();
   const m = lerMensalistas(t);
-  const antes = { valor: m.valor, dia: m.dia, limite: m.limite, valores: m.valores.slice() };
+  // b.antecipado (v27.1): true = vence no mês anterior; sem o campo, fica como está. Só no antecipado o dia vai até 31.
+  const antecipado = b && b.antecipado !== undefined ? b.antecipado === true : m.antecipado;
+  if (!Number.isInteger(dia) || dia < 1 || dia > (antecipado ? 31 : 28)) return { error: 'O dia do pagamento precisa ser de 1 a ' + (antecipado ? 31 : 28) + '.' };
+  const antes = { valor: m.valor, dia: m.dia, antecipado: m.antecipado, limite: m.limite, valores: m.valores.slice() };
   // b.aPartirDe ('aaaa-mm', opcional) = reajuste com data: o valor novo só vale desse mês em diante (os meses anteriores,
   // inclusive os atrasados, continuam com o valor de antes). Sem ele, o valor troca pra todos os meses ainda não pagos.
   const mesHoje = hojeBrasil(deps.relogio()).slice(0, 7);
@@ -239,8 +252,9 @@ export async function salvarMensalistasConfig(deps, b, auth) {
     m.valores = [];
   }
   m.dia = dia;
+  m.antecipado = antecipado;
   await gravar(deps, m);
-  await log(deps, auth, 'salvarMensalistasConfig', { antes, depois: { valor: m.valor, dia: m.dia, limite: m.limite, valores: m.valores } });
+  await log(deps, auth, 'salvarMensalistasConfig', { antes, depois: { valor: m.valor, dia: m.dia, antecipado: m.antecipado, limite: m.limite, valores: m.valores } });
   return ok(deps);
 }
 
@@ -289,7 +303,7 @@ export async function definirMensalista(deps, b, auth) {
       const doMes = mensValorDoMes(m, desde.slice(0, 7));
       await enviarParaJogadores(deps, [id], { titulo: '🗓️ Você agora é mensalista',
         corpo: (desde > hoje ? 'A partir de ' + desde.slice(5, 7) + '/' + desde.slice(0, 4) + '. ' : '')
-          + 'Mensalidade' + (doMes > 0 ? ' de R$ ' + doMes.toFixed(2).replace('.', ',') : '') + ' até o dia ' + m.dia + ' de cada mês. Em dia, você entra sozinho no check-in.' });
+          + 'Mensalidade' + (doMes > 0 ? ' de R$ ' + doMes.toFixed(2).replace('.', ',') : '') + ' até o dia ' + m.dia + (m.antecipado ? ' do mês anterior' : ' de cada mês') + '. Em dia, você entra sozinho no check-in.' });
     } catch { /* o aviso é bônus: nunca derruba o lançamento */ }
     return ok(deps);
   }

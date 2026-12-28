@@ -177,6 +177,11 @@ O arquivo mora no COFRE privado (`backend/cofre.js`, `deps.cofre`; bucket `compr
 `grupo-<id>/`) e o caminho NUNCA vai pro app (o bloco manda `caminho: ''`). `limparComprovantesAntigos` no `lembreteDoDia` apaga após 12 meses.
 Os Termos de uso (`TERMOS_VERSAO`) ainda não citam o comprovante: mudar o texto faz todo mundo aceitar de novo, então é decisão do usuário.
 
+v27.1: `antecipado: true` = a mensalidade vence no MÊS ANTERIOR (pedido do usuário: janeiro vence em 30/12; em 31/12 já está atrasada). Só
+nesse modo o `dia` vai até 31 (mês mais curto = último dia). Use SEMPRE `mensVencimento(m, mes)` (cópia no app e no servidor); nunca monte a
+data com `m.dia`. No antecipado não há tolerância dentro do mês: sem pagar, o mensalista não entra sozinho no check-in daquele mês. Ligar o modo
+faz quem não pagou o mês corrente aparecer atrasado na hora (o app avisa o admin antes de salvar).
+
 ## Campeonatos internos (v26.0 no Terça, 2026-12-28)
 
 Página `Campeonatos` (`view-campeonatos`). Sem SQL novo: cada campeonato é um JSON na própria chave `campeonato:<id>` da tabela

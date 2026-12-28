@@ -9,7 +9,7 @@
 import { mapearCheckins, mapearConfig, mapearJogadores, texto } from './mapeadores.js';
 import { enviarNotificacao, enviarParaJogadores, enviarParaTodosExceto, enviarParaOrganizadores } from './notificacoes.js';
 import { computeSumidos } from './sumidos.js';
-import { CHAVE as CHAVE_MENSALISTAS, lerMensalistas, mensAtivos, mensPago, mensValorDoMes, limparComprovantesAntigos } from './mensalistas.js';
+import { CHAVE as CHAVE_MENSALISTAS, lerMensalistas, mensAtivos, mensPago, mensValorDoMes, mensVencimento, limparComprovantesAntigos } from './mensalistas.js';
 
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 // "hoje" no Brasil (-03:00): às 22h de Brasília o servidor (UTC) já está no dia seguinte
@@ -242,7 +242,7 @@ export async function avisarMensalidades(deps, t) {
     const semApp = new Set(); // quem não tem o app com a conta: o lembrete não chega, alguém precisa cobrar à mão
     // o vencimento pode cair no mês passado (venceu ontem) ou no que vem (faltam 3 dias)
     for (const mes of [mesVizinho(mesHoje, -1), mesHoje, mesVizinho(mesHoje, 1)]) {
-      const venc = mes + '-' + String(m.dia).padStart(2, '0');
+      const venc = mensVencimento(m, mes); // com vencimento antecipado, cai no mês anterior
       const faltam = Math.round((Date.parse(venc + 'T12:00:00Z') - Date.parse(hoje + 'T12:00:00Z')) / 86400000);
       if (faltam !== 3 && faltam !== 0 && faltam !== -1) continue;
       const ids = ativos.filter((x) => x.desde.slice(0, 7) <= mes && !mensPago(m, mes, x.id)).map((x) => x.id); // só quem já era mensalista nesse mês
@@ -253,7 +253,7 @@ export async function avisarMensalidades(deps, t) {
       const msg = faltam === -1
         ? { titulo: '⚠️ Mensalidade atrasada', corpo: 'A mensalidade de ' + rotulo + dinheiro + ' venceu ontem. Até acertar, você não entra sozinho no check-in e paga o jogo como avulso.' + pix }
         : { titulo: faltam === 0 ? '🗓️ Sua mensalidade vence hoje' : '🗓️ Sua mensalidade vence em 3 dias',
-            corpo: 'Mensalidade de ' + rotulo + dinheiro + ', vencimento dia ' + m.dia + '.' + pix + ' Em dia, você entra sozinho no check-in.' };
+            corpo: 'Mensalidade de ' + rotulo + dinheiro + ', vencimento em ' + venc.slice(8) + '/' + venc.slice(5, 7) + '.' + pix + ' Em dia, você entra sozinho no check-in.' };
       const r = await enviarParaJogadores(deps, ids, msg);
       ids.filter((id) => !(r.alcancados || []).includes(id)).forEach((id) => semApp.add(id));
       avisados += ids.length;

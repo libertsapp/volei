@@ -10,7 +10,7 @@ const ini = html.indexOf('// <mensalistas-puro>');
 const fim = html.indexOf('// </mensalistas-puro>');
 assert.ok(ini > -1 && fim > ini, 'bloco <mensalistas-puro> não encontrado');
 const A = new Function(html.slice(ini, fim) + `
-  return { mensNormalizar, mensLimite, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca, mensValorDoMes, mensResumoMeses, mensVigentes, mensRelatorioAno, MENS_FALTAS_ALERTA };`)();
+  return { mensNormalizar, mensLimite, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensVencimento, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca, mensValorDoMes, mensResumoMeses, mensVigentes, mensRelatorioAno, MENS_FALTAS_ALERTA };`)();
 
 let falhas = 0;
 const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e) { falhas++; console.log('FALHA - ' + nome + '\n        ' + e.message); } };
@@ -43,14 +43,15 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     // 📎 comprovantes (v27.0): válidos e lixo misturados
     const comprovantes = sorteia(2) ? { '2026-12': { p1: { caminho: '2026-12/p1-1-aa.jpg', tipo: 'jpg', em: '2026-12-03T10:00:00Z' }, p2: { tipo: 'png', em: 'x' }, p3: { tipo: 'pdf' }, p4: null },
       '2027-01': { p2: { tipo: 'pdf', em: '2026-12-20T10:00:00Z' } }, 'lixo': { p1: { tipo: 'jpg', em: 'x' } }, '2026-11': 'texto' } : (sorteia(2) ? [] : undefined);
-    return { valor: 80, dia: 1 + sorteia(28), limite: sorteia(3) ? sorteia(20) : undefined, pix: sorteia(2) ? ' chave@pix ' : undefined, valores, lista, espera, pagos, avisos, ausentes, comprovantes };
+    return { valor: 80, dia: 1 + sorteia(33), antecipado: sorteia(2) ? true : (sorteia(2) ? 'sim' : undefined), limite: sorteia(3) ? sorteia(20) : undefined, pix: sorteia(2) ? ' chave@pix ' : undefined, valores, lista, espera, pagos, avisos, ausentes, comprovantes };
   };
 
   t('500 cenários: app e servidor concordam em quem é mensalista, quem pagou e quem está coberto em cada data', () => {
     for (let i = 0; i < 500; i++) {
       const bruto = cenario();
       const ma = A.mensNormalizar(JSON.stringify(bruto)), mb = B.mensNormalizar(JSON.stringify(bruto));
-      assert.equal(ma.valor, mb.valor); assert.equal(ma.dia, mb.dia); assert.equal(ma.limite, mb.limite);
+      assert.equal(ma.valor, mb.valor); assert.equal(ma.dia, mb.dia); assert.equal(ma.limite, mb.limite); assert.equal(ma.antecipado, mb.antecipado);
+      for (const mes of ['2026-12', '2027-01', '2027-02', '2027-03', '2028-03']) assert.equal(A.mensVencimento(ma, mes), B.mensVencimento(mb, mes));
       for (const vagas of [0, 6, 12, 18]) assert.equal(A.mensLimite(ma, vagas), B.mensLimite(mb, vagas));
       assert.deepEqual(ma.avisos, mb.avisos); assert.deepEqual(ma.ausentes, mb.ausentes); assert.deepEqual(ma.comprovantes, mb.comprovantes);
       assert.deepEqual(ma.lista, mb.lista); assert.deepEqual(ma.espera, mb.espera); assert.equal(ma.pix, mb.pix); assert.deepEqual(ma.valores, mb.valores);
@@ -150,6 +151,31 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     assert.ok(A.mensTextoCobranca(m, '2026-12', ['Ana'], fmt).includes('R$ 80,00'));
   });
 
+  t('v27.1 — vencimento antecipado: janeiro vence em 30/12; dia 31/12 e 1º/01 já estão atrasados; mês curto usa o último dia', () => {
+    const m = A.mensNormalizar({ valor: 80, dia: 30, antecipado: true, lista: [{ id: 'p1', desde: '2026-11-01' }] });
+    assert.equal(m.dia, 30); assert.equal(m.antecipado, true);
+    assert.equal(A.mensVencimento(m, '2027-01'), '2026-12-30');
+    assert.equal(A.mensVencimento(m, '2027-03'), '2027-02-28', 'fevereiro não tem dia 30');
+    assert.equal(A.mensVencimento(m, '2028-03'), '2028-02-29', 'ano bissexto');
+    assert.equal(A.mensVencimento(m, '2027-02'), '2027-01-30');
+    assert.equal(A.mensSituacao(m, 'p1', '2027-01', '2026-12-29'), 'prazo');
+    assert.equal(A.mensSituacao(m, 'p1', '2027-01', '2026-12-30'), 'prazo');
+    assert.equal(A.mensSituacao(m, 'p1', '2027-01', '2026-12-31'), 'atrasado');
+    assert.equal(A.mensSituacao(m, 'p1', '2027-01', '2027-01-01'), 'atrasado');
+    // sem pagar, nenhum jogo de janeiro está coberto; pagando, todos
+    assert.equal(A.mensCoberto(m, '2027-01-05', 'p1'), false);
+    const pago = A.mensNormalizar({ valor: 80, dia: 30, antecipado: true, lista: [{ id: 'p1', desde: '2026-11-01' }], pagos: { '2027-01': { p1: { em: 'x', por: 'A', valor: 80 } } } });
+    assert.equal(A.mensCoberto(pago, '2027-01-05', 'p1'), true);
+    assert.equal(A.mensSituacao(pago, 'p1', '2027-01', '2027-01-20'), 'pago');
+    // sem antecipado nada muda: vence no próprio mês, e dia acima de 28 não é aceito
+    const normal = A.mensNormalizar({ valor: 80, dia: 30, lista: [{ id: 'p1', desde: '2026-11-01' }] });
+    assert.equal(normal.dia, 10); assert.equal(normal.antecipado, false);
+    assert.equal(A.mensVencimento(A.mensNormalizar({ dia: 10 }), '2027-01'), '2027-01-10');
+    assert.equal(A.mensCoberto(A.mensNormalizar({ dia: 10, lista: [{ id: 'p1', desde: '2026-11-01' }] }), '2027-01-10', 'p1'), true);
+    assert.equal(A.mensCoberto(A.mensNormalizar({ dia: 10, lista: [{ id: 'p1', desde: '2026-11-01' }] }), '2027-01-11', 'p1'), false);
+    // cobrança no WhatsApp mostra a data
+    assert.ok(A.mensTextoCobranca(m, '2027-01', ['Ana'], (v) => 'R$ ' + v).includes('📅 Vencimento: 30/12/2026'));
+  });
   t('v27.0 — comprovantes: só mês válido, tipo jpg/pdf e com data; o resto é descartado', () => {
     const m = A.mensNormalizar({ comprovantes: { '2026-12': { p1: { caminho: '', tipo: 'jpg', em: '2026-12-03T10:00:00Z' }, p2: { tipo: 'png', em: 'x' }, p3: { tipo: 'pdf' } }, 'lixo': { p1: { tipo: 'jpg', em: 'x' } } } });
     assert.deepEqual(m.comprovantes, { '2026-12': { p1: { caminho: '', tipo: 'jpg', em: '2026-12-03T10:00:00Z' } } });

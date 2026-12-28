@@ -52,10 +52,10 @@ await ta('contas puras: mensalista na data, mês pago, tolerância até o dia do
 });
 
 await ta('normalizar: lixo vira o padrão (valor 0, dia 10, listas vazias)', () => {
-  assert.deepEqual(mensNormalizar(null), { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
-  assert.deepEqual(mensNormalizar('{oi'), { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
+  assert.deepEqual(mensNormalizar(null), { valor: 0, dia: 10, antecipado: false, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
+  assert.deepEqual(mensNormalizar('{oi'), { valor: 0, dia: 10, antecipado: false, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
   assert.deepEqual(mensNormalizar({ valor: -5, dia: 31, lista: [{ id: '', desde: '2026-01-01' }, { id: 'p1', desde: 'ontem' }], pagos: { 'xx': {}, '2026-13': { p1: {} } } }),
-    { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
+    { valor: 0, dia: 10, antecipado: false, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
 });
 
 await ta('permissão: as três ações são só do admin; organizador, jogador e visitante são recusados', async () => {
@@ -76,7 +76,7 @@ await ta('configuração: valor e dia; dia fora de 1 a 28 e valor negativo são 
   assert.match((await adm('salvarMensalistasConfig', { valor: -1, dia: 10 })).error, /maior ou igual/);
   const r = await adm('salvarMensalistasConfig', { valor: '80,50', dia: 10 });
   assert.equal(r.status, 'ok');
-  assert.deepEqual(r.mensalistas, { valor: 80.5, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
+  assert.deepEqual(r.mensalistas, { valor: 80.5, dia: 10, antecipado: false, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
   assert.deepEqual((await h.get()).mensalistas, r.mensalistas);
 });
 
@@ -592,6 +592,58 @@ await ta('v25.3 — desfazer reajuste marcado: só o que ainda não começou, s�
   assert.equal(mensValorDoMes(mensNormalizar(r.mensalistas), '2027-03'), 80);
   r = await adm('removerReajusteMensalidade', { desde: '2027-02' }); // de novo: nada a fazer
   assert.equal(r.status, 'ok');
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// v27.1 — vencimento antecipado (no mês anterior)
+await ta('antecipado: janeiro vence em 30/12; sem pagar não entra sozinho no check-in de janeiro; pagando antes, entra', async () => {
+  hoje = '2026-12-28';
+  const { adm, h } = await novo();
+  // dia 30 só com antecipado; sem ele continua de 1 a 28
+  assert.match((await adm('salvarMensalistasConfig', { valor: 80, dia: 30 })).error, /1 a 28/);
+  assert.match((await adm('salvarMensalistasConfig', { valor: 80, dia: 32, antecipado: true })).error, /1 a 31/);
+  let r = await adm('salvarMensalistasConfig', { valor: 80, dia: 30, antecipado: true });
+  assert.equal(r.mensalistas.antecipado, true); assert.equal(r.mensalistas.dia, 30);
+  // salvar sem o campo não desliga o antecipado
+  assert.equal((await adm('salvarMensalistasConfig', { valor: 80, dia: 30 })).mensalistas.antecipado, true);
+  await adm('definirMensalista', { jogadorId: 'p1', ativo: true });
+  await adm('definirMensalista', { jogadorId: 'p2', ativo: true });
+  const { mensVencimento, mensCoberto, lerMensalistas } = await import('../../backend/mensalistas.js');
+  assert.equal(mensVencimento({ dia: 30, antecipado: true }, '2027-01'), '2026-12-30');
+  assert.equal(mensVencimento({ dia: 30, antecipado: true }, '2027-03'), '2027-02-28');
+  assert.equal(mensVencimento({ dia: 10 }, '2027-01'), '2027-01-10');
+  // p1 paga janeiro em dezembro (adiantado); p2 não
+  r = await adm('marcarMensalidade', { jogadorId: 'p1', mes: '2027-01', pago: true });
+  assert.equal(r.mensalistas.pagos['2027-01'].p1.valor, 80);
+  hoje = '2027-01-04';
+  await abrir(adm, '2027-01-05');
+  assert.deepEqual(await naLista(h, '2027-01-05'), ['p1'], 'só quem pagou entra sozinho');
+  // voltar pro modo normal exige dia até 28
+  assert.match((await adm('salvarMensalistasConfig', { valor: 80, dia: 30, antecipado: false })).error, /1 a 28/);
+  assert.equal((await adm('salvarMensalistasConfig', { valor: 80, dia: 10, antecipado: false })).mensalistas.antecipado, false);
+  hoje = '2026-12-05';
+});
+
+await ta('antecipado: o lembrete segue a data nova (27/12, 30/12 e 31/12 para a mensalidade de janeiro)', async () => {
+  hoje = '2026-12-20';
+  const { adm, repo } = await novo();
+  await adm('salvarMensalistasConfig', { valor: 80, dia: 30, antecipado: true });
+  await adm('definirMensalista', { jogadorId: 'p3', ativo: true });
+  await adm('definirMensalista', { jogadorId: 'p4', ativo: true });
+  await adm('marcarMensalidade', { jogadorId: 'p4', mes: '2027-01', pago: true }); // p4 já pagou janeiro
+  const erros = [];
+  const deps = { repo, relogio, avisar: (m) => erros.push(m) };
+  const roda = async (dia) => { hoje = dia; return avisarMensalidades(deps, await repo.lerTudo()); };
+  assert.equal(await roda('2026-12-26'), 0);
+  assert.equal(await roda('2026-12-27'), 1); // faltam 3 dias para 30/12: só a p3
+  assert.equal(await roda('2026-12-30'), 1); // vence hoje
+  assert.equal(await roda('2026-12-31'), 1); // venceu ontem: já está atrasada
+  assert.equal(await roda('2027-01-01'), 0);
+  assert.equal(await roda('2027-01-10'), 0); // no antecipado não existe lembrete no dia 10 do próprio mês
+  assert.equal(await roda('2027-01-27'), 2); // fevereiro vence em 30/01: ninguém pagou
+  assert.equal(await roda('2027-02-25'), 2); // março vence em 28/02 (fevereiro não tem dia 30): 3 dias antes é 25/02
+  assert.deepEqual(erros, []);
+  hoje = '2026-12-05';
 });
 
 // ---------------------------------------------------------------------------------------------------------------
