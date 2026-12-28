@@ -142,14 +142,19 @@ cidade/UF, cor, logo, `desde` e `jogouNoMes`, mais os totais; 5 min em memória.
 
 ## Mensalistas (v25.0 no Terça, 2026-12-28)
 
-Jogador que paga por mês. Tudo num JSON só, na chave `mensalistas` da tabela `config` (sem SQL novo): `{ valor, dia, limite, lista:
-[{id, desde, ate}], pagos: {'aaaa-mm': {jogadorId: {em, por, valor, lancamentoId}}} }`. Backend em `backend/mensalistas.js`;
+Jogador que paga por mês. Tudo num JSON só, na chave `mensalistas` da tabela `config` (sem SQL novo): `{ valor, dia, limite, pix, lista:
+[{id, desde, ate, jogo}], espera: [{id, desde}], pagos: {'aaaa-mm': {jogadorId: {em, por, valor, lancamentoId}}} }`. Backend em `backend/mensalistas.js`;
 as contas puras têm CÓPIA no HTML (bloco `<mensalistas-puro>`), e `tests/mensalistas-puro.test.js` compara as duas.
 Regras decididas: só admin configura, lança/tira e marca pagamento (organizador só vê); o admin define o número de mensalistas (`limite`; 0 = as vagas) e ele nunca passa de
 `checkinVagas`; "em dia" = mês do jogo pago OU jogo até o dia do pagamento (tolerância); quem está em dia entra sozinho no
 check-in ao abrir (`lancarMensalistasNoCheckin`, uma vez por data) e o jogo dele não é cobrado (🗓️) — o dinheiro entra no caixa
 quando a mensalidade é marcada como paga (lançamento "Mensalidade MM/AAAA — NOME"; desfazer = estorno). Quem sai da lista ganha
 `ate`, pra o financeiro dos dias antigos não mudar.
+v25.1: `jogo` = horário preferido (1/2) em dia com dois jogos, móvel no check-in; "Marcar pago" aceita outro valor (`b.valor`) e,
+com o check-in do mês aberto, põe na lista quem estava fora por atraso (`entrouNoCheckin`); fila de espera de mensalista
+(`filaMensalista`, só admin, lançamento manual); `pix` da mensalidade + botão "Cobrar no WhatsApp"; lembrete de vencimento por push
+(`avisarMensalidades` dentro do `lembreteDoDia` do agendador: 3 dias antes, no dia e no dia seguinte). Mensalidade é fixa (jogo
+cancelado não gera crédito) e dar baixa é só do admin — decisões do usuário.
 
 ## Erros já vividos neste projeto (não repetir)
 

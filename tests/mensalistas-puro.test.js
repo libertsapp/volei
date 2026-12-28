@@ -10,7 +10,7 @@ const ini = html.indexOf('// <mensalistas-puro>');
 const fim = html.indexOf('// </mensalistas-puro>');
 assert.ok(ini > -1 && fim > ini, 'bloco <mensalistas-puro> não encontrado');
 const A = new Function(html.slice(ini, fim) + `
-  return { mensNormalizar, mensLimite, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes };`)();
+  return { mensNormalizar, mensLimite, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca };`)();
 
 let falhas = 0;
 const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e) { falhas++; console.log('FALHA - ' + nome + '\n        ' + e.message); } };
@@ -29,13 +29,14 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
       if (sorteia(4) === 0) return;
       const desde = dia();
       const ate = sorteia(3) === 0 ? dia() : null;
-      lista.push({ id, desde, ate: ate && ate >= desde ? ate : null });
+      lista.push({ id, desde, ate: ate && ate >= desde ? ate : null, jogo: sorteia(3) });
     });
     const pagos = {};
     ['2027-01', '2027-02', '2027-03', '2027-04'].forEach((mes) => {
       ids.forEach((id) => { if (sorteia(3) === 0) (pagos[mes] ||= {})[id] = { em: mes + '-05T12:00:00.000Z', por: 'Admin', valor: 80, lancamentoId: 'L' + id }; });
     });
-    return { valor: 80, dia: 1 + sorteia(28), limite: sorteia(3) ? sorteia(20) : undefined, lista, pagos };
+    const espera = ids.filter(() => sorteia(3) === 0).map((id) => ({ id, desde: dia() }));
+    return { valor: 80, dia: 1 + sorteia(28), limite: sorteia(3) ? sorteia(20) : undefined, pix: sorteia(2) ? ' chave@pix ' : undefined, lista, espera, pagos };
   };
 
   t('500 cenários: app e servidor concordam em quem é mensalista, quem pagou e quem está coberto em cada data', () => {
@@ -44,7 +45,7 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
       const ma = A.mensNormalizar(JSON.stringify(bruto)), mb = B.mensNormalizar(JSON.stringify(bruto));
       assert.equal(ma.valor, mb.valor); assert.equal(ma.dia, mb.dia); assert.equal(ma.limite, mb.limite);
       for (const vagas of [0, 6, 12, 18]) assert.equal(A.mensLimite(ma, vagas), B.mensLimite(mb, vagas));
-      assert.deepEqual(ma.lista, mb.lista);
+      assert.deepEqual(ma.lista, mb.lista); assert.deepEqual(ma.espera, mb.espera); assert.equal(ma.pix, mb.pix);
       assert.deepEqual(A.mensAtivos(ma).map(x => x.id), B.mensAtivos(mb).map(x => x.id));
       for (let k = 0; k < 12; k++) {
         const data = dia(), id = ids[sorteia(ids.length)];
@@ -98,6 +99,33 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     assert.equal(A.mensLimite(A.mensNormalizar({}), 16), 16);
     assert.equal(A.mensLimite(A.mensNormalizar({ limite: -2 }), 12), 12);
     assert.equal(A.mensNormalizar({ limite: 'x' }).limite, 0);
+  });
+
+  t('horário preferido e fila de espera: jogo vira 1 ou 2; a fila não repete nem guarda quem já é mensalista', () => {
+    const m = A.mensNormalizar({ lista: [{ id: 'a', desde: '2027-01-01', jogo: 2 }, { id: 'b', desde: '2027-01-01', jogo: 7 }, { id: 'c', desde: '2027-01-01', ate: '2027-01-31' }],
+      espera: [{ id: 'd', desde: '2027-02-01' }, { id: 'd', desde: '2027-02-02' }, { id: 'a', desde: '2027-02-01' }, { id: 'c', desde: '2027-02-03' }, { id: '', desde: '2027-02-01' }, { id: 'e', desde: 'ontem' }] });
+    assert.deepEqual(m.lista.map((x) => x.jogo), [2, 1, 1]);
+    assert.deepEqual(m.espera, [{ id: 'd', desde: '2027-02-01' }, { id: 'c', desde: '2027-02-03' }]); // "c" saiu, pode esperar de novo
+  });
+
+  t('histórico: 12 meses do mais antigo ao mais novo, com "fora" antes de virar mensalista e o valor de cada pagamento', () => {
+    const m = A.mensNormalizar({ valor: 80, dia: 10, lista: [{ id: 'a', desde: '2027-01-15' }],
+      pagos: { '2027-01': { a: { em: 'x', por: 'y', valor: 40 } }, '2027-03': { a: { em: 'x', por: 'y', valor: 80 } } } });
+    const h = A.mensHistorico(m, 'a', '2027-04', '2027-04-05', 12);
+    assert.equal(h.length, 12);
+    assert.equal(h[0].mes, '2026-05'); assert.equal(h[11].mes, '2027-04');
+    assert.deepEqual(h.slice(7).map((x) => [x.mes, x.situacao, x.valor]),
+      [['2026-12', 'fora', 0], ['2027-01', 'pago', 40], ['2027-02', 'atrasado', 0], ['2027-03', 'pago', 80], ['2027-04', 'prazo', 0]]);
+  });
+
+  t('mensagem de cobrança: mês, valor, vencimento, PIX e os nomes numerados; sem valor e sem PIX as linhas somem', () => {
+    const fmt = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+    const txt = A.mensTextoCobranca(A.mensNormalizar({ valor: 80, dia: 10, pix: 'grupo@pix.com' }), '2027-02', ['Ana', 'Bruno'], fmt);
+    assert.ok(txt.startsWith('🗓️ *Mensalidade de fev/2027*'));
+    assert.ok(txt.includes('💰 Valor: R$ 80,00') && txt.includes('📅 Vencimento: dia 10') && txt.includes('📌 PIX:\ngrupo@pix.com'));
+    assert.ok(txt.includes('Falta pagar:\n1- Ana\n2- Bruno\n'));
+    const semNada = A.mensTextoCobranca(A.mensNormalizar({ dia: 5 }), '2027-02', ['Ana'], fmt);
+    assert.ok(!semNada.includes('Valor') && !semNada.includes('PIX'));
   });
 
   t('meses: vizinho atravessa a virada do ano e o rótulo sai em português', () => {

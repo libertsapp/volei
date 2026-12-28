@@ -9,6 +9,7 @@
 import { mapearCheckins, mapearConfig, mapearJogadores, texto } from './mapeadores.js';
 import { enviarNotificacao, enviarParaJogadores, enviarParaTodosExceto } from './notificacoes.js';
 import { computeSumidos } from './sumidos.js';
+import { CHAVE as CHAVE_MENSALISTAS, lerMensalistas, mensAtivos, mensPago } from './mensalistas.js';
 
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 // "hoje" no Brasil (-03:00): às 22h de Brasília o servidor (UTC) já está no dia seguinte
@@ -216,9 +217,52 @@ export async function avisarAniversarios(deps, t) {
   } catch (e) { avisar(deps, 'avisarAniversarios', e); return 0; }
 }
 
+// 🗓️ Mensalidade (v25.1): UMA vez por dia (config "pushMensalidadeDia", marcada antes de enviar), a partir de
+// MENSALIDADE_HORA, avisa o mensalista que ainda não pagou: 3 dias antes do vencimento, no dia, e no dia seguinte
+// (quando ele passa a ser avulso até acertar). Só quem tem o app com a conta recebe. Nunca quebra o lembrete do jogo.
+export const MENSALIDADE_HORA = 9;
+export async function avisarMensalidades(deps, t) {
+  try {
+    if (!(t.config || []).some((c) => c.chave === CHAVE_MENSALISTAS)) return 0;
+    const brasil = new Date(deps.relogio().getTime() - 3 * 3600000);
+    if (brasil.getUTCHours() < MENSALIDADE_HORA) return 0;
+    const hoje = brasil.toISOString().slice(0, 10);
+    if (texto((t.config.find((l) => l.chave === 'pushMensalidadeDia') || {}).valor) === hoje) return 0;
+    await deps.repo.gravarConfig([{ chave: 'pushMensalidadeDia', valor: hoje }]);
+    const m = lerMensalistas(t);
+    const ativos = mensAtivos(m);
+    if (!ativos.length) return 0;
+    const mesVizinho = (mes, passo) => {
+      const total = Number(mes.slice(0, 4)) * 12 + (Number(mes.slice(5, 7)) - 1) + passo;
+      return Math.floor(total / 12) + '-' + String(total % 12 + 1).padStart(2, '0');
+    };
+    const mesHoje = hoje.slice(0, 7);
+    const dinheiro = m.valor > 0 ? ' (R$ ' + m.valor.toFixed(2).replace('.', ',') + ')' : '';
+    const pix = m.pix ? ' Pix: ' + m.pix + '.' : '';
+    let avisados = 0;
+    // o vencimento pode cair no mês passado (venceu ontem) ou no que vem (faltam 3 dias)
+    for (const mes of [mesVizinho(mesHoje, -1), mesHoje, mesVizinho(mesHoje, 1)]) {
+      const venc = mes + '-' + String(m.dia).padStart(2, '0');
+      const faltam = Math.round((Date.parse(venc + 'T12:00:00Z') - Date.parse(hoje + 'T12:00:00Z')) / 86400000);
+      if (faltam !== 3 && faltam !== 0 && faltam !== -1) continue;
+      const ids = ativos.filter((x) => !mensPago(m, mes, x.id)).map((x) => x.id);
+      if (!ids.length) continue;
+      const rotulo = mes.slice(5) + '/' + mes.slice(0, 4);
+      const msg = faltam === -1
+        ? { titulo: '⚠️ Mensalidade atrasada', corpo: 'A mensalidade de ' + rotulo + dinheiro + ' venceu ontem. Até acertar, você não entra sozinho no check-in e paga o jogo como avulso.' + pix }
+        : { titulo: faltam === 0 ? '🗓️ Sua mensalidade vence hoje' : '🗓️ Sua mensalidade vence em 3 dias',
+            corpo: 'Mensalidade de ' + rotulo + dinheiro + ', vencimento dia ' + m.dia + '.' + pix + ' Em dia, você entra sozinho no check-in.' };
+      await enviarParaJogadores(deps, ids, msg);
+      avisados += ids.length;
+    }
+    return avisados;
+  } catch (e) { avisar(deps, 'avisarMensalidades', e); return 0; }
+}
+
 export async function lembreteDoDia(deps) {
   const t = await deps.repo.lerTudo();
   const aniversarios = await avisarAniversarios(deps, t);
+  await avisarMensalidades(deps, t);
   const cfg = mapearConfig(t.config);
   const data = texto(cfg.checkinDataAberta);
   const agora = deps.relogio();

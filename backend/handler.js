@@ -36,7 +36,7 @@ import { comTrava } from './trava.js';
 import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
 import { lerBlocoLances, lerLancesAoVivo, marcarLance, desfazerLance, encerrarJogo } from './lances.js';
 import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
-import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade } from './mensalistas.js';
+import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista } from './mensalistas.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
 
 const naoDisponivel = (acao) => ({ error: 'Esta ação ainda não está disponível na versão Supabase (' + acao + ').' });
@@ -219,6 +219,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           // 🗓️ mensalistas (v25.0): só admin; sob a trava, como o resto do financeiro (mexem no caixa e na mesma chave)
           case 'salvarMensalistasConfig': return await travar(() => salvarMensalistasConfig(deps, b, auth));
           case 'definirMensalista': return await travar(() => definirMensalista(deps, b, auth));
+          case 'filaMensalista': return await travar(() => filaMensalista(deps, b, auth));
           case 'marcarMensalidade': return await travar(() => marcarMensalidade(deps, b, auth));
           case 'enviarNotificacao': return await enviarNotificacao(deps, b.mensagem, auth);
           case 'criarEnquete': return await travar(() => criarEnquete(deps, b, auth)); // 📊 enquete rápida no mural (v22.7)
