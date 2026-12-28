@@ -8,7 +8,7 @@ const arquivo = process.env.HTML_ARQUIVO ? path.resolve(process.env.HTML_ARQUIVO
 const html = fs.readFileSync(arquivo, 'utf8').replace(/\r/g, '');
 const i = html.indexOf('// <busca-puro>'), f = html.indexOf('// </busca-puro>');
 if(i < 0){ console.log('pulado - este arquivo ainda não tem o bloco <busca-puro>'); process.exit(0); }
-const B = new Function(html.slice(i, f) + 'return { buscaNormalizar, buscaNota, buscaResultados, buscaServe, passosDoJogo, telaDoEndereco };')();
+const B = new Function(html.slice(i, f) + 'return { buscaNormalizar, buscaNota, buscaResultados, buscaServe, passosDoJogo, telaDoEndereco, filtrarJogadores: typeof filtrarJogadores === "function" ? filtrarJogadores : null, resumoFinanceiro: typeof resumoFinanceiro === "function" ? resumoFinanceiro : null, pendenciasDoOrganizador: typeof pendenciasDoOrganizador === "function" ? pendenciasDoOrganizador : null };')();
 
 let falhas = 0;
 function t(nome, fn){ try { fn(); console.log('ok    -', nome); } catch(e){ falhas++; console.log('FALHA -', nome, '\n       ', e.message); } }
@@ -87,6 +87,52 @@ t('endereço: só abre tela que existe no menu da pessoa', () => {
   assert.equal(B.telaDoEndereco('#<script>', telas), '');
   assert.equal(B.telaDoEndereco(null, null), '');
 });
+
+// ----- v24.1: busca em Jogadores, "Seu resumo" e pendências de quem organiza (arquivo mais antigo não tem: pula) -----
+if(B.filtrarJogadores){
+  const turma = [{ id: 1, nome: 'José Antônio', apelido: 'Zé' }, { id: 2, nome: 'Ana Paula', apelido: '' }, { id: 3, nome: 'Joana', apelido: 'Jô' }, { id: 4, nome: '', apelido: null }];
+  const fmt = (c)=> 'R$' + (c / 100).toFixed(2);
+
+  t('jogadores: filtra por nome ou apelido, sem acento; vazio devolve todos', () => {
+    assert.equal(B.filtrarJogadores(turma, '').length, 4);
+    assert.equal(B.filtrarJogadores(turma, '   ').length, 4);
+    assert.deepEqual(B.filtrarJogadores(turma, 'jo').map(p=> p.id), [1, 3]);
+    assert.deepEqual(B.filtrarJogadores(turma, 'ANTONIO').map(p=> p.id), [1]);
+    assert.deepEqual(B.filtrarJogadores(turma, 'zé').map(p=> p.id), [1]);
+    assert.deepEqual(B.filtrarJogadores(turma, 'paula').map(p=> p.id), [2]);
+    assert.deepEqual(B.filtrarJogadores(turma, 'xuxa'), []);
+    assert.deepEqual(B.filtrarJogadores(null, 'ana'), []);
+  });
+
+  t('seu resumo: em dia, crédito, jogo a pagar e dívida (a dívida fala mais alto)', () => {
+    assert.deepEqual(B.resumoFinanceiro({}, fmt), { tom: 'ok', valor: 'Em dia', rotulo: 'nada a pagar' });
+    assert.deepEqual(B.resumoFinanceiro(null, fmt), { tom: 'ok', valor: 'Em dia', rotulo: 'nada a pagar' });
+    assert.deepEqual(B.resumoFinanceiro({ credito: 1500 }, fmt), { tom: 'credito', valor: 'R$15.00', rotulo: 'de crédito' });
+    assert.deepEqual(B.resumoFinanceiro({ jogo: 1200 }, fmt), { tom: 'alerta', valor: 'R$12.00', rotulo: 'a pagar do jogo da lista' });
+    // crédito que cobre o jogo: não é cobrança, é aviso de que o crédito paga
+    assert.equal(B.resumoFinanceiro({ jogo: 1200, credito: 1200 }, fmt).tom, 'credito');
+    // crédito menor que o jogo não cobre: continua a pagar
+    assert.equal(B.resumoFinanceiro({ jogo: 1200, credito: 500 }, fmt).tom, 'alerta');
+    assert.deepEqual(B.resumoFinanceiro({ dividas: 1000 }, fmt), { tom: 'alerta', valor: 'R$10.00', rotulo: 'em aberto' });
+    assert.deepEqual(B.resumoFinanceiro({ dividas: 1000, jogo: 1200, credito: 9999 }, fmt), { tom: 'alerta', valor: 'R$22.00', rotulo: 'em aberto, somando o jogo da lista' });
+    // número estranho (negativo, texto) não vira cobrança
+    assert.equal(B.resumoFinanceiro({ dividas: -5, jogo: 'x', credito: undefined }, fmt).tom, 'ok');
+  });
+
+  t('pendências de quem organiza: zerado some, ordem por urgência, singular e plural', () => {
+    assert.deepEqual(B.pendenciasDoOrganizador({}), []);
+    assert.deepEqual(B.pendenciasDoOrganizador(null), []);
+    assert.deepEqual(B.pendenciasDoOrganizador({ rascunhos: 0, contas: 0, semPagar: 0, semCheckin: false, dividas: 0 }), []);
+    const tudo = B.pendenciasDoOrganizador({ sumidos: 2, dividas: 1, /* sumidos não entra: é estado, não pendência */ semCheckin: true, semPagar: 3, contas: 1, rascunhos: 2 });
+    assert.deepEqual(tudo.map(x=> x.id), ['placar', 'contas', 'pagamentos', 'checkin', 'dividas']);
+    assert.equal(tudo[0].texto, '2 rodadas sorteadas aguardando o placar');
+    assert.equal(tudo[1].texto, '1 pedido de conta para aprovar');
+    assert.equal(tudo[2].texto, '3 confirmados ainda não pagaram o jogo');
+    assert.equal(tudo[4].texto, '1 dívida antiga em aberto');
+    assert.ok(tudo.every(x=> x.ic && x.acao && x.texto && x.n > 0));
+    assert.deepEqual(B.pendenciasDoOrganizador({ semPagar: 1 }).map(x=> x.texto), ['1 confirmado ainda não pagou o jogo']);
+  });
+}
 
 console.log(falhas ? `\n${falhas} teste(s) falharam` : '\ntodos passaram');
 process.exit(falhas ? 1 : 0);
