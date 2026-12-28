@@ -17,11 +17,16 @@
 import { texto, mapearConfig, mapearFinanceiro, mapearCheckins } from './mapeadores.js';
 import { aposAdicionarCheckin } from './financeiro.js'; // (financeiro.js também importa daqui: só funções, usadas depois de carregar)
 import { enviarParaOrganizadores, enviarParaJogadores } from './notificacoes.js';
+import { decodificar, ehJpeg } from './fotos.js';
+import { CAMINHO_DO_COFRE } from './cofre.js';
 // v25.2: "valores" = reajustes com data ([{ desde: 'aaaa-mm', valor }]): cada mês usa o último reajuste que já vale nele
 // (mês atrasado continua com o valor antigo); "pedido: true" na fila = foi o próprio jogador que pediu pelo Meu Perfil.
 // v25.3: "avisos" = { 'aaaa-mm': { <jogadorId>: quando } }, quem avisou "já paguei" e espera a baixa do admin; "ausentes" =
 // [jogadorId], mensalistas que avisaram que não vão no PRÓXIMO jogo (não entram sozinhos; a lista zera ao lançar); "desde"
 // no futuro = mensalista que só começa num mês que vem (já guarda a vaga, mas ainda não é cobrado nem entra sozinho).
+// v27.0: "comprovantes" = { 'aaaa-mm': { <jogadorId>: { caminho, tipo: 'jpg'|'pdf', em } } }: o arquivo que o PRÓPRIO
+// mensalista anexou (mês atual ou o próximo, pra pagar adiantado). O arquivo mora no cofre privado (deps.cofre); só a
+// própria pessoa e o admin abrem. Enviar marca também o "já paguei"; a baixa segue só do admin. Guardado por 12 meses.
 
 export const CHAVE = 'mensalistas';
 export const CHAVE_LANCADO = 'mensalistasLancadosEm'; // data do check-in em que os mensalistas já foram lançados (uma vez por data)
@@ -83,6 +88,20 @@ export function mensNormalizar(bruto) {
       if (Object.keys(doMes).length) avisos[mes] = doMes;
     }
   }
+  // 📎 comprovantes anexados pelo próprio mensalista
+  const comprovantes = {};
+  if (o.comprovantes && typeof o.comprovantes === 'object' && !Array.isArray(o.comprovantes)) {
+    for (const mes of Object.keys(o.comprovantes)) {
+      if (!ehMes(mes) || !o.comprovantes[mes] || typeof o.comprovantes[mes] !== 'object') continue;
+      const doMes = {};
+      for (const id of Object.keys(o.comprovantes[mes])) {
+        const c = o.comprovantes[mes][id];
+        if (!c || typeof c !== 'object' || !texto(c.em) || (c.tipo !== 'jpg' && c.tipo !== 'pdf')) continue;
+        doMes[id] = { caminho: texto(c.caminho), tipo: c.tipo, em: texto(c.em) };
+      }
+      if (Object.keys(doMes).length) comprovantes[mes] = doMes;
+    }
+  }
   // 🙅 "não vou no próximo jogo": só quem é mensalista, sem repetir
   const ausentes = [];
   for (const x of (Array.isArray(o.ausentes) ? o.ausentes : [])) {
@@ -94,7 +113,7 @@ export function mensNormalizar(bruto) {
     dia: dia >= 1 && dia <= 28 ? dia : 10,
     limite: limite >= 1 && limite <= 999 ? limite : 0, // máximo de mensalistas que o admin definiu; 0 = igual às vagas do jogo
     pix: texto(o.pix).trim().slice(0, 80),
-    valores, lista, espera, pagos, avisos, ausentes
+    valores, lista, espera, pagos, avisos, ausentes, comprovantes
   };
 }
 // quantos mensalistas cabem: o número que o admin definiu, até o DOBRO das vagas do jogo (v26.1: o dia pode ter dois
@@ -150,7 +169,13 @@ export function blocoMensalistas(t) {
     pagos[mes] = {};
     for (const id of Object.keys(m.pagos[mes])) { const p = m.pagos[mes][id]; pagos[mes][id] = { em: p.em, por: p.por, valor: p.valor }; }
   }
-  return { valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos: m.avisos, ausentes: m.ausentes };
+  // 📎 do comprovante só sai QUE existe, o tipo e quando: o caminho do arquivo nunca vai pro app
+  const comprovantes = {};
+  for (const mes of Object.keys(m.comprovantes)) {
+    comprovantes[mes] = {};
+    for (const id of Object.keys(m.comprovantes[mes])) { const c = m.comprovantes[mes][id]; comprovantes[mes][id] = { caminho: '', tipo: c.tipo, em: c.em }; }
+  }
+  return { valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos: m.avisos, ausentes: m.ausentes, comprovantes };
 }
 
 // ---------- gravação ----------
@@ -165,7 +190,7 @@ async function gravar(deps, m) {
   // "já paguei" só interessa enquanto o mês é recente: ficam os 3 últimos meses avisados
   const avisos = {};
   for (const mes of Object.keys(m.avisos || {}).sort().slice(-3)) avisos[mes] = m.avisos[mes];
-  await deps.repo.gravarConfig([{ chave: CHAVE, valor: JSON.stringify({ valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos, ausentes: m.ausentes || [] }) }]);
+  await deps.repo.gravarConfig([{ chave: CHAVE, valor: JSON.stringify({ valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos, ausentes: m.ausentes || [], comprovantes: m.comprovantes || {} }) }]);
 }
 async function log(deps, auth, acao, detalhe) {
   await deps.repo.inserirFinLog({ timestamp: agora(deps), nome: nomeDe(auth), email: (auth && auth.email) || '', acao, detalhe: { texto: JSON.stringify(detalhe) } });
@@ -514,4 +539,118 @@ export async function lancarMensalistasNoCheckin(deps, data) {
   let lancados = 0;
   for (const x of emDia) if (await lancarUmNoCheckin(deps, t, data, x)) lancados++;
   return lancados;
+}
+
+// ---------- 📎 comprovante de pagamento (v27.0) ----------
+export const COMPROVANTE_LIMITE_BYTES = 400 * 1024; // o corpo da requisição vai até 600 KB (edge.js); em base64 isso dá ~440 KB de arquivo
+export const COMPROVANTE_MESES_GUARDADOS = 12;
+const ehPdf = (b) => b.length >= 5 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d; // "%PDF-"
+const mesSeguinte = (mes) => { const a = Number(mes.slice(0, 4)), m = Number(mes.slice(5)); return m === 12 ? (a + 1) + '-01' : a + '-' + String(m + 1).padStart(2, '0'); };
+const rotuloMes = (mes) => mes.slice(5) + '/' + mes.slice(0, 4);
+const ehMensalistaNoMes = (m, id, mes) => m.lista.some((x) => x.id === id && mensMesDe(x.desde) <= mes && (!x.ate || mensMesDe(x.ate) >= mes));
+async function apagarDoCofre(deps, caminho) {
+  try { if (deps.cofre && CAMINHO_DO_COFRE.test(texto(caminho))) await deps.cofre.apagar(caminho); } catch { /* limpeza nunca derruba a ação */ }
+}
+function tirarComprovante(m, mes, id) {
+  if (!m.comprovantes[mes] || !m.comprovantes[mes][id]) return null;
+  const c = m.comprovantes[mes][id];
+  delete m.comprovantes[mes][id];
+  if (!Object.keys(m.comprovantes[mes]).length) delete m.comprovantes[mes];
+  return c;
+}
+
+// O PRÓPRIO mensalista anexa o comprovante (foto JPEG ou PDF) do mês atual ou do PRÓXIMO (pagamento adiantado). Não dá
+// baixa: marca o "já paguei", guarda o arquivo no cofre privado e avisa quem organiza. Enviar de novo troca o arquivo.
+export async function enviarComprovanteMensalidade(deps, b, auth) {
+  if (!deps.cofre) return { error: 'Envio de comprovante não configurado neste servidor.' };
+  const id = texto(auth && auth.jogadorId), mes = texto(b && b.mes);
+  if (!id) return { error: 'Vincule sua conta a um jogador antes.' };
+  if (!ehMes(mes)) return { error: 'Mês inválido.' };
+  const mesHoje = mensMesDe(hojeBrasil(deps.relogio()));
+  if (mes !== mesHoje && mes !== mesSeguinte(mesHoje)) return { error: 'O comprovante vale para o mês atual ou para o próximo.' };
+  const bytes = decodificar(b && b.base64, COMPROVANTE_LIMITE_BYTES);
+  if (bytes === 'grande' || (bytes && bytes.length > COMPROVANTE_LIMITE_BYTES)) return { error: 'Arquivo grande demais (máximo 400 KB).' };
+  if (!bytes || !bytes.length) return { error: 'Arquivo inválido.' };
+  const tipo = ehJpeg(bytes) ? 'jpg' : ehPdf(bytes) ? 'pdf' : '';
+  if (!tipo) return { error: 'O comprovante precisa ser uma foto (JPEG) ou um PDF.' };
+  const t = await deps.repo.lerTudo();
+  const m = lerMensalistas(t);
+  if (!ehMensalistaNoMes(m, id, mes)) return { error: 'Você não é mensalista nesse mês.' };
+  if (mensPago(m, mes, id)) return { error: 'Essa mensalidade já está marcada como paga.' };
+  const rnd = crypto.getRandomValues(new Uint8Array(8));
+  const caminho = mes + '/' + id.replace(/[^0-9A-Za-z_-]/g, '') + '-' + deps.relogio().getTime() + '-' + Array.from(rnd, (n) => n.toString(16).padStart(2, '0')).join('') + '.' + tipo;
+  await deps.cofre.enviar(caminho, bytes, tipo === 'pdf' ? 'application/pdf' : 'image/jpeg');
+  const antigo = tirarComprovante(m, mes, id);
+  if (!m.comprovantes[mes]) m.comprovantes[mes] = {};
+  m.comprovantes[mes][id] = { caminho, tipo, em: agora(deps) };
+  const jaAvisou = !!(m.avisos[mes] && m.avisos[mes][id]);
+  if (!jaAvisou) { if (!m.avisos[mes]) m.avisos[mes] = {}; m.avisos[mes][id] = agora(deps); }
+  await gravar(deps, m);
+  if (antigo) await apagarDoCofre(deps, antigo.caminho);
+  const nome = nomeDoJogador(jogadorDoGrupo(t, id));
+  await log(deps, auth, 'enviarComprovanteMensalidade', { jogadorId: id, jogadorNome: nome, mes, tipo, troca: !!antigo });
+  if (!antigo) {
+    try {
+      await enviarParaOrganizadores(deps, { titulo: '📎 ' + nome + ' enviou o comprovante da mensalidade',
+        corpo: 'Mensalidade de ' + rotuloMes(mes) + '. O admin abre o comprovante e dá baixa em Jogadores > Mensalistas.' });
+    } catch { /* o aviso é bônus */ }
+  }
+  return { status: 'ok', mensalistas: blocoMensalistas(await deps.repo.lerTudo()) };
+}
+
+// Abre o comprovante: só a PRÓPRIA pessoa e o admin. Devolve um link que vale por 2 minutos (o arquivo não tem endereço fixo).
+export async function verComprovanteMensalidade(deps, b, auth) {
+  if (!deps.cofre) return { error: 'Envio de comprovante não configurado neste servidor.' };
+  const id = texto(b && b.jogadorId), mes = texto(b && b.mes);
+  if (!id || !ehMes(mes)) return { error: 'Comprovante inválido.' };
+  if (!(auth && (auth.perfil === 'admin' || (auth.jogadorId && texto(auth.jogadorId) === id)))) return { error: 'Só a própria pessoa e o admin podem abrir o comprovante.' };
+  const m = lerMensalistas(await deps.repo.lerTudo());
+  const c = m.comprovantes[mes] && m.comprovantes[mes][id];
+  if (!c || !CAMINHO_DO_COFRE.test(c.caminho)) return { error: 'Não há comprovante desse mês.' };
+  const url = await deps.cofre.link(c.caminho, 120);
+  if (!url) return { error: 'O arquivo do comprovante não está mais disponível.' };
+  return { status: 'ok', url, tipo: c.tipo, em: c.em };
+}
+
+// Apaga o comprovante. A própria pessoa só enquanto o mês não foi pago (desfaz também o "já paguei"); o admin a qualquer
+// hora — antes da baixa é a "recusa": o aviso some da lista e a pessoa é avisada pra mandar de novo.
+export async function removerComprovanteMensalidade(deps, b, auth) {
+  const id = texto(b && b.jogadorId), mes = texto(b && b.mes);
+  if (!id || !ehMes(mes)) return { error: 'Comprovante inválido.' };
+  const admin = !!(auth && auth.perfil === 'admin'), dono = !!(auth && auth.jogadorId && texto(auth.jogadorId) === id);
+  if (!admin && !dono) return { error: 'Só a própria pessoa e o admin podem apagar o comprovante.' };
+  const t = await deps.repo.lerTudo();
+  const m = lerMensalistas(t);
+  const pago = mensPago(m, mes, id);
+  if (!admin && pago) return { error: 'Essa mensalidade já foi paga: o comprovante fica guardado.' };
+  const c = tirarComprovante(m, mes, id);
+  if (!c) return { error: 'Não há comprovante desse mês.' };
+  if (!pago && m.avisos[mes] && m.avisos[mes][id]) { delete m.avisos[mes][id]; if (!Object.keys(m.avisos[mes]).length) delete m.avisos[mes]; }
+  await gravar(deps, m);
+  await apagarDoCofre(deps, c.caminho);
+  const nome = nomeDoJogador(jogadorDoGrupo(t, id));
+  await log(deps, auth, 'removerComprovanteMensalidade', { jogadorId: id, jogadorNome: nome, mes, peloAdmin: !dono });
+  if (!dono && !pago) {
+    try {
+      await enviarParaJogadores(deps, [id], { titulo: '📎 Comprovante não aceito',
+        corpo: 'O comprovante da mensalidade de ' + rotuloMes(mes) + ' não foi aceito. Envie de novo pelo Meu Perfil ou fale com quem organiza.' });
+    } catch { /* o aviso é bônus */ }
+  }
+  return { status: 'ok', mensalistas: blocoMensalistas(await deps.repo.lerTudo()) };
+}
+
+// Limpeza diária (lembreteDoDia): comprovante de mês com mais de 12 meses é apagado do cofre e da lista. Devolve quantos.
+export async function limparComprovantesAntigos(deps, t) {
+  if (!(t.config || []).some((c) => c.chave === CHAVE)) return 0;
+  const m = lerMensalistas(t);
+  const hoje = hojeBrasil(deps.relogio());
+  const corte = (Number(hoje.slice(0, 4)) - 1) + hoje.slice(4, 7); // mesmo mês do ano passado: dele pra trás, sai
+  const velhos = Object.keys(m.comprovantes).filter((mes) => mes <= corte);
+  if (!velhos.length) return 0;
+  let n = 0;
+  const caminhos = [];
+  for (const mes of velhos) { for (const id of Object.keys(m.comprovantes[mes])) { caminhos.push(m.comprovantes[mes][id].caminho); n++; } delete m.comprovantes[mes]; }
+  await gravar(deps, m);
+  for (const c of caminhos) await apagarDoCofre(deps, c);
+  return n;
 }

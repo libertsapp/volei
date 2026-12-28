@@ -10,10 +10,11 @@ export const CAMINHO_VALIDO = /^[0-9a-z-]+\.jpg$/;
 // o Drive não confere o conteúdo, mas o bucket é PÚBLICO: só JPEG de verdade (magic bytes), não o mimeType que o cliente diz
 export const ehJpeg = (b) => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 
-export function decodificar(base64) {
+// limite = tamanho máximo do arquivo (padrão: o das fotos); o comprovante de mensalidade usa um limite próprio
+export function decodificar(base64, limite = LIMITE_BYTES) {
   if (typeof base64 !== 'string' || !base64) return null;
   // recusa antes de decodificar: evita alocar megabytes só para dizer "grande demais"
-  if (base64.length > Math.ceil(LIMITE_BYTES / 3) * 4 + 4) return 'grande';
+  if (base64.length > Math.ceil(limite / 3) * 4 + 4) return 'grande';
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 === 1) return null;
   try {
     const bin = atob(base64);

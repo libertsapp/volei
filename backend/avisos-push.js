@@ -9,7 +9,7 @@
 import { mapearCheckins, mapearConfig, mapearJogadores, texto } from './mapeadores.js';
 import { enviarNotificacao, enviarParaJogadores, enviarParaTodosExceto, enviarParaOrganizadores } from './notificacoes.js';
 import { computeSumidos } from './sumidos.js';
-import { CHAVE as CHAVE_MENSALISTAS, lerMensalistas, mensAtivos, mensPago, mensValorDoMes } from './mensalistas.js';
+import { CHAVE as CHAVE_MENSALISTAS, lerMensalistas, mensAtivos, mensPago, mensValorDoMes, limparComprovantesAntigos } from './mensalistas.js';
 
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 // "hoje" no Brasil (-03:00): às 22h de Brasília o servidor (UTC) já está no dia seguinte
@@ -301,6 +301,7 @@ export async function lembreteDoDia(deps) {
   const aniversarios = await avisarAniversarios(deps, t);
   await avisarMensalidades(deps, t);
   await avisarConvitesVencidos(deps, t);
+  try { await limparComprovantesAntigos(deps, t); } catch (e) { deps.avisar('limparComprovantesAntigos:', e); } // 📎 comprovante com mais de 12 meses sai do cofre
   const cfg = mapearConfig(t.config);
   const data = texto(cfg.checkinDataAberta);
   const agora = deps.relogio();

@@ -169,6 +169,14 @@ botão Revanche e amistosos no Meu Perfil. Ficaram de fora por decisão do usuá
 v26.1: o `limite` vai até o DOBRO de `checkinVagas` (dia com dois horários; `mensLimite` = min(limite, 2×vagas); vazio = as vagas de um jogo). Em dia de
 um horário só, todos entram no jogo 1 e quem passa das vagas fica na espera do dia. Pedido do usuário.
 
+v27.0: `comprovantes` = `{ 'aaaa-mm': { jogadorId: { caminho, tipo: 'jpg'|'pdf', em } } }` — o PRÓPRIO mensalista anexa o comprovante (foto ou PDF,
+máx. 400 KB por causa do limite de 600 KB do corpo em `edge.js`) do mês atual ou do PRÓXIMO (pagar adiantado): `enviarComprovanteMensalidade`
+marca também o "já paguei" e avisa quem organiza; a baixa continua SÓ do admin (decisão do usuário). `verComprovanteMensalidade` devolve um link
+de 2 minutos só pra própria pessoa e pro admin; `removerComprovanteMensalidade` (a pessoa enquanto não pago; o admin sempre = recusa, com push).
+O arquivo mora no COFRE privado (`backend/cofre.js`, `deps.cofre`; bucket `comprovantes`, criado sozinho no 1º envio; pastas `terca/`, `meme/`,
+`grupo-<id>/`) e o caminho NUNCA vai pro app (o bloco manda `caminho: ''`). `limparComprovantesAntigos` no `lembreteDoDia` apaga após 12 meses.
+Os Termos de uso (`TERMOS_VERSAO`) ainda não citam o comprovante: mudar o texto faz todo mundo aceitar de novo, então é decisão do usuário.
+
 ## Campeonatos internos (v26.0 no Terça, 2026-12-28)
 
 Página `Campeonatos` (`view-campeonatos`). Sem SQL novo: cada campeonato é um JSON na própria chave `campeonato:<id>` da tabela

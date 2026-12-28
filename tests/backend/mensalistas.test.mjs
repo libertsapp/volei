@@ -52,10 +52,10 @@ await ta('contas puras: mensalista na data, mês pago, tolerância até o dia do
 });
 
 await ta('normalizar: lixo vira o padrão (valor 0, dia 10, listas vazias)', () => {
-  assert.deepEqual(mensNormalizar(null), { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [] });
-  assert.deepEqual(mensNormalizar('{oi'), { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [] });
+  assert.deepEqual(mensNormalizar(null), { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
+  assert.deepEqual(mensNormalizar('{oi'), { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
   assert.deepEqual(mensNormalizar({ valor: -5, dia: 31, lista: [{ id: '', desde: '2026-01-01' }, { id: 'p1', desde: 'ontem' }], pagos: { 'xx': {}, '2026-13': { p1: {} } } }),
-    { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [] });
+    { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
 });
 
 await ta('permissão: as três ações são só do admin; organizador, jogador e visitante são recusados', async () => {
@@ -76,7 +76,7 @@ await ta('configuração: valor e dia; dia fora de 1 a 28 e valor negativo são 
   assert.match((await adm('salvarMensalistasConfig', { valor: -1, dia: 10 })).error, /maior ou igual/);
   const r = await adm('salvarMensalistasConfig', { valor: '80,50', dia: 10 });
   assert.equal(r.status, 'ok');
-  assert.deepEqual(r.mensalistas, { valor: 80.5, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [] });
+  assert.deepEqual(r.mensalistas, { valor: 80.5, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
   assert.deepEqual((await h.get()).mensalistas, r.mensalistas);
 });
 
@@ -592,6 +592,154 @@ await ta('v25.3 — desfazer reajuste marcado: só o que ainda não começou, s�
   assert.equal(mensValorDoMes(mensNormalizar(r.mensalistas), '2027-03'), 80);
   r = await adm('removerReajusteMensalidade', { desde: '2027-02' }); // de novo: nada a fazer
   assert.equal(r.status, 'ok');
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// v27.0 — 📎 comprovante anexado pelo próprio mensalista
+const { criarCofreMemoria, cofreComPrefixo, CAMINHO_DO_COFRE } = await import('../../backend/cofre.js');
+const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+const JPG = b64([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+const PDF = b64([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 10]); // "%PDF-1.4"
+const comCofre = async () => {
+  const repo = criarRepoMemoria(structuredClone(fixture));
+  await repo.inserirJogador({ id: 'p3', nome: 'Carla', apelido: null, foto: null, estrelas: 3, sexo: 'F', porte: null, ordem: 3 });
+  const base = criarCofreMemoria();
+  const avisos = [];
+  const h = criarHandler({ repo, config: { adminPassword: '' }, verificarToken, avisar: () => {}, relogio, gerarId: () => 'id-' + (++seq),
+    cofre: cofreComPrefixo(base, 'terca'), enviarPush: async (insc, payload) => { avisos.push(payload); } });
+  const adm = (action, extra) => h.post({ action, idToken: 'tok-a', ...extra });   // admin, jogador p1
+  const org = (action, extra) => h.post({ action, idToken: 'tok-b', ...extra });   // organizador, jogador p2
+  const semVinculo = (action, extra) => h.post({ action, idToken: 'tok-c', ...extra });
+  await adm('salvarMensalistasConfig', { valor: 80, dia: 10, pix: 'pix@exemplo.com' });
+  await adm('definirMensalista', { jogadorId: 'p1', ativo: true });
+  await adm('definirMensalista', { jogadorId: 'p2', ativo: true });
+  return { repo, h, adm, org, semVinculo, base };
+};
+
+await ta('comprovante: o próprio mensalista envia foto ou PDF; marca o "já paguei", não dá baixa e o caminho nunca vai pro app', async () => {
+  hoje = '2026-12-05';
+  const { h, org, base } = await comCofre();
+  let r = await org('enviarComprovanteMensalidade', { mes: '2026-12', base64: JPG });
+  assert.equal(r.status, 'ok');
+  assert.deepEqual(Object.keys(r.mensalistas.comprovantes['2026-12']), ['p2']);
+  assert.equal(r.mensalistas.comprovantes['2026-12'].p2.tipo, 'jpg');
+  assert.equal(r.mensalistas.comprovantes['2026-12'].p2.caminho, '', 'o caminho do arquivo não sai do servidor');
+  assert.ok(r.mensalistas.avisos['2026-12'].p2, 'marca o já paguei');
+  assert.equal(r.mensalistas.pagos['2026-12'], undefined, 'não dá baixa');
+  assert.ok(!JSON.stringify(await h.get()).includes('terca/'), 'nem no GET público');
+  assert.equal(base.arquivos.size, 1);
+  const [caminho] = [...base.arquivos.keys()];
+  assert.match(caminho, /^terca\/2026-12\/p2-\d+-[0-9a-f]{16}\.jpg$/);
+  assert.ok(CAMINHO_DO_COFRE.test(caminho.slice(6)));
+  assert.equal(base.arquivos.get(caminho).contentType, 'image/jpeg');
+  // enviar de novo (agora PDF) troca o arquivo: o antigo é apagado
+  r = await org('enviarComprovanteMensalidade', { mes: '2026-12', base64: PDF });
+  assert.equal(r.mensalistas.comprovantes['2026-12'].p2.tipo, 'pdf');
+  assert.equal(base.arquivos.size, 1);
+  assert.match([...base.arquivos.keys()][0], /\.pdf$/);
+});
+
+await ta('comprovante: recusas (sem vínculo, não mensalista, mês fora, já pago, arquivo errado ou grande, servidor sem cofre)', async () => {
+  hoje = '2026-12-05';
+  const { h, adm, org, semVinculo, repo, base } = await comCofre();
+  assert.match((await semVinculo('enviarComprovanteMensalidade', { mes: '2026-12', base64: JPG })).error, /Vincule/);
+  assert.match((await org('enviarComprovanteMensalidade', { mes: '2026-13', base64: JPG })).error, /Mês inválido/);
+  assert.match((await org('enviarComprovanteMensalidade', { mes: '2026-11', base64: JPG })).error, /mês atual ou para o próximo/);
+  assert.match((await org('enviarComprovanteMensalidade', { mes: '2027-02', base64: JPG })).error, /mês atual ou para o próximo/);
+  assert.match((await org('enviarComprovanteMensalidade', { mes: '2026-12', base64: b64([0x89, 0x50, 0x4e, 0x47, 1, 2]) })).error, /JPEG.*PDF/);
+  assert.match((await org('enviarComprovanteMensalidade', { mes: '2026-12', base64: 'não é base64!' })).error, /inválido/);
+  assert.match((await org('enviarComprovanteMensalidade', { mes: '2026-12', base64: '' })).error, /inválido/);
+  const grande = new Uint8Array(400 * 1024 + 1); grande[0] = 0xff; grande[1] = 0xd8; grande[2] = 0xff;
+  let bin = ''; for (const x of grande) bin += String.fromCharCode(x);
+  assert.match((await org('enviarComprovanteMensalidade', { mes: '2026-12', base64: btoa(bin) })).error, /grande demais/);
+  // quem saiu da lista não manda
+  await adm('definirMensalista', { jogadorId: 'p2', ativo: false });
+  hoje = '2027-01-05';
+  assert.match((await org('enviarComprovanteMensalidade', { mes: '2027-01', base64: JPG })).error, /não é mensalista/);
+  hoje = '2026-12-05';
+  // já pago: não aceita
+  await adm('marcarMensalidade', { jogadorId: 'p1', mes: '2026-12', pago: true });
+  assert.match((await adm('enviarComprovanteMensalidade', { mes: '2026-12', base64: JPG })).error, /já está marcada como paga/);
+  assert.equal(base.arquivos.size, 0, 'nenhuma recusa guardou arquivo');
+  // servidor sem cofre: erro claro, sem derrubar nada
+  const h2 = criarHandler({ repo, config: { adminPassword: '' }, verificarToken, avisar: () => {}, relogio });
+  assert.match((await h2.post({ action: 'enviarComprovanteMensalidade', idToken: 'tok-a', mes: '2026-12', base64: JPG })).error, /não configurado/);
+  assert.equal((await h.get()).mensalistas.comprovantes['2026-12'], undefined);
+});
+
+await ta('comprovante: pagamento adiantado do PRÓXIMO mês, e o admin dá baixa (o comprovante fica guardado)', async () => {
+  hoje = '2026-12-20';
+  const { adm, org, base } = await comCofre();
+  let r = await org('enviarComprovanteMensalidade', { mes: '2027-01', base64: PDF });
+  assert.equal(r.status, 'ok');
+  assert.ok(r.mensalistas.comprovantes['2027-01'].p2);
+  r = await adm('marcarMensalidade', { jogadorId: 'p2', mes: '2027-01', pago: true });
+  assert.equal(r.mensalistas.pagos['2027-01'].p2.valor, 80);
+  assert.equal(r.mensalistas.avisos['2027-01'], undefined, 'o já paguei foi atendido');
+  assert.ok(r.mensalistas.comprovantes['2027-01'].p2, 'o comprovante continua lá depois da baixa');
+  assert.equal(base.arquivos.size, 1);
+  // pago: a própria pessoa não apaga mais; o admin pode
+  assert.match((await org('removerComprovanteMensalidade', { jogadorId: 'p2', mes: '2027-01' })).error, /já foi paga/);
+  r = await adm('removerComprovanteMensalidade', { jogadorId: 'p2', mes: '2027-01' });
+  assert.equal(r.mensalistas.comprovantes['2027-01'], undefined);
+  assert.ok(r.mensalistas.pagos['2027-01'].p2, 'apagar o arquivo não desfaz a baixa');
+  assert.equal(base.arquivos.size, 0);
+});
+
+await ta('comprovante: só a própria pessoa e o admin abrem; o link é temporário e sai do cofre do grupo', async () => {
+  hoje = '2026-12-05';
+  const { adm, org, semVinculo, h } = await comCofre();
+  await org('enviarComprovanteMensalidade', { mes: '2026-12', base64: JPG });
+  let r = await org('verComprovanteMensalidade', { jogadorId: 'p2', mes: '2026-12' });
+  assert.equal(r.status, 'ok'); assert.equal(r.tipo, 'jpg'); assert.match(r.url, /^data:image\/jpeg;base64,/);
+  r = await adm('verComprovanteMensalidade', { jogadorId: 'p2', mes: '2026-12' });
+  assert.equal(r.status, 'ok');
+  // outro jogador (mesmo organizador) e conta sem vínculo não abrem; sem login também não
+  await adm('enviarComprovanteMensalidade', { mes: '2026-12', base64: PDF });
+  assert.match((await org('verComprovanteMensalidade', { jogadorId: 'p1', mes: '2026-12' })).error, /Só a própria pessoa e o admin/);
+  assert.match((await semVinculo('verComprovanteMensalidade', { jogadorId: 'p2', mes: '2026-12' })).error, /Só a própria pessoa e o admin/);
+  assert.ok((await h.post({ action: 'verComprovanteMensalidade', jogadorId: 'p2', mes: '2026-12' })).error);
+  assert.match((await adm('verComprovanteMensalidade', { jogadorId: 'p2', mes: '2026-11' })).error, /Não há comprovante/);
+  assert.match((await org('removerComprovanteMensalidade', { jogadorId: 'p1', mes: '2026-12' })).error, /Só a própria pessoa e o admin/);
+});
+
+await ta('comprovante: a própria pessoa apaga (desfaz o já paguei); o admin recusa (some o aviso e o arquivo)', async () => {
+  hoje = '2026-12-05';
+  const { adm, org, base } = await comCofre();
+  await org('enviarComprovanteMensalidade', { mes: '2026-12', base64: JPG });
+  let r = await org('removerComprovanteMensalidade', { jogadorId: 'p2', mes: '2026-12' });
+  assert.equal(r.mensalistas.comprovantes['2026-12'], undefined);
+  assert.equal(r.mensalistas.avisos['2026-12'], undefined);
+  assert.equal(base.arquivos.size, 0);
+  assert.match((await org('removerComprovanteMensalidade', { jogadorId: 'p2', mes: '2026-12' })).error, /Não há comprovante/);
+  await org('enviarComprovanteMensalidade', { mes: '2026-12', base64: JPG });
+  r = await adm('removerComprovanteMensalidade', { jogadorId: 'p2', mes: '2026-12' });
+  assert.equal(r.mensalistas.comprovantes['2026-12'], undefined);
+  assert.equal(r.mensalistas.avisos['2026-12'], undefined);
+  assert.equal(base.arquivos.size, 0);
+});
+
+await ta('comprovante: limpeza diária apaga o que tem mais de 12 meses; um grupo não alcança a pasta de outro', async () => {
+  hoje = '2026-12-05';
+  const { org, adm, base, repo } = await comCofre();
+  await org('enviarComprovanteMensalidade', { mes: '2026-12', base64: JPG });
+  await adm('marcarMensalidade', { jogadorId: 'p2', mes: '2026-12', pago: true });
+  const { limparComprovantesAntigos } = await import('../../backend/mensalistas.js');
+  const deps = { repo, relogio, cofre: cofreComPrefixo(base, 'terca') };
+  hoje = '2027-11-30';
+  assert.equal(await limparComprovantesAntigos(deps, await repo.lerTudo()), 0, 'com 11 meses ainda fica');
+  assert.equal(base.arquivos.size, 1);
+  hoje = '2027-12-01';
+  assert.equal(await limparComprovantesAntigos(deps, await repo.lerTudo()), 1);
+  assert.equal(base.arquivos.size, 0);
+  assert.equal(await limparComprovantesAntigos(deps, await repo.lerTudo()), 0);
+  hoje = '2026-12-05';
+  // pasta por grupo: caminho com ".." ou fora do formato é recusado antes de chegar ao bucket
+  const meme = cofreComPrefixo(base, 'meme');
+  await assert.rejects(() => meme.link('../terca/2026-12/p2-1-aa.jpg'), /caminho inválido/);
+  await assert.rejects(() => meme.apagar('2026-12/../../terca/x.jpg'), /caminho inválido/);
+  await assert.rejects(() => meme.enviar('qualquer.jpg', new Uint8Array(1), 'image/jpeg'), /caminho inválido/);
+  assert.throws(() => cofreComPrefixo(base, '../x'), /prefixo inválido/);
 });
 
 fim();

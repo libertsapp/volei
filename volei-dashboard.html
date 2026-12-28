@@ -2919,6 +2919,15 @@
   .mens-acoes{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;}
   .mens-acoes .btn{padding:6px 12px;font-size:12px;}
   @media (max-width:640px){ .mens-config{grid-template-columns:1fr 1fr;} .mens-config .btn{grid-column:1/-1;} }
+  /* 📎 v27.0: PIX à vista e comprovante no cartão "Minha mensalidade" */
+  .mens-pix{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;}
+  .mens-pix span{font-size:12px;color:var(--muted);}
+  .mens-pix strong{flex:1;min-width:120px;word-break:break-all;}
+  .mens-pagar-mes{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;}
+  .mens-pagar-mes p{margin:0 0 8px;}
+  .mens-pagar-mes small{color:var(--muted);}
+  .mens-comp-btn{cursor:pointer;font-family:inherit;background:none;}
+  .mens-comp-img{display:block;max-width:100%;max-height:60vh;margin:0 auto;border-radius:10px;border:1px solid var(--line);}
   /* 🏆 v26.0: campeonatos internos */
   .camp-topo{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap;}
   .camp-topo h2{flex:1;min-width:0;margin:0;}
@@ -3452,7 +3461,7 @@
             <p class="mens-resumo-config" id="mens-resumo-config" style="flex:1;margin:0;"></p>
             <button type="button" class="btn secondary" id="mens-config-btn" aria-expanded="false" aria-controls="mens-config" title="Configurações dos mensalistas" aria-label="Configurações dos mensalistas" style="flex:none;padding:6px 10px;"><i class="ti ti-settings" aria-hidden="true"></i></button>
           </div>
-          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (até o dobro das vagas do jogo, pensando em dia com dois horários; em dia de um horário só, quem passar das vagas fica na espera). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Para lançar alguém que só começa num mês que vem, escolha o mês em “Quem for lançado começa”.</p>
+          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (até o dobro das vagas do jogo, pensando em dia com dois horários; em dia de um horário só, quem passar das vagas fica na espera). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Para lançar alguém que só começa num mês que vem, escolha o mês em “Quem for lançado começa”. O mensalista pode anexar o comprovante (foto ou PDF) pelo Meu Perfil, do mês atual ou do próximo: aparece aqui o selo 📎, o admin abre, confere e dá baixa.</p>
           <div class="mens-config" id="mens-config">
             <label class="fin-campo">Valor mensal (R$)<input type="text" inputmode="decimal" id="mens-valor" placeholder="0,00" autocomplete="off"></label>
             <label class="fin-campo">Esse valor vale<select id="mens-apartir"></select></label>
@@ -3831,6 +3840,16 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v27.0: 📎 Comprovante da mensalidade e pagamento adiantado</summary>
+          <div>
+            <p style="line-height:1.6;"><strong>Para o mensalista:</strong> no <strong>Meu Perfil</strong>, o cartão da mensalidade agora mostra a <strong>chave PIX</strong> sempre à vista (com botão de copiar) e o botão <strong>📎 Enviar comprovante</strong>: escolha a foto ou o PDF do comprovante e pronto, quem organiza é avisado. Dá para trocar, ver ou apagar o arquivo enquanto o mês não foi baixado.</p>
+            <p style="line-height:1.6;"><strong>⏩ Pagar adiantado:</strong> o mesmo cartão traz o <strong>próximo mês</strong>, para quem quer pagar antes de vencer — é só mandar o comprovante dele.</p>
+            <p style="line-height:1.6;"><strong>Para o admin:</strong> em <strong>Jogadores &gt; Mensalistas</strong>, quem mandou comprovante ganha o selo <strong>📎 ver comprovante</strong>. Toque para abrir, conferir e <strong>dar baixa</strong> (ou recusar, e a pessoa é avisada). A baixa continua sendo só do admin.</p>
+            <p style="line-height:1.6;"><strong>🔒 Privacidade:</strong> o comprovante fica num espaço privado: só a própria pessoa e o admin conseguem abrir. Ele é apagado sozinho depois de 12 meses. Tamanho máximo: 400 KB (foto é reduzida automaticamente).</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>28/12/2026 — v26.1: 🗓️ Até o dobro de mensalistas, para dias com dois horários</summary>
           <div>
             <p style="line-height:1.6;">O <strong>número de mensalistas</strong> (em Jogadores &gt; Mensalistas, na engrenagem) agora pode ir até o <strong>dobro das vagas do jogo</strong> — com 16 vagas, até 32 — porque o dia pode ter dois horários. Cada mensalista continua com o seu horário preferido (1º ou 2º), e o resumo mostra quantos estão em cada um.</p>
@@ -4648,7 +4667,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 26.1">v26.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.0">v27.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4717,6 +4736,10 @@ const PERMISSOES_UI = {
   pedirMensalista:         ['jogador', 'organizador', 'admin'], // 🙋 quero ser mensalista: a própria conta entra na fila
   avisarPagamentoMensalidade: ['jogador', 'organizador', 'admin'], // 💬 "já paguei": só avisa, a baixa é do admin
   ausenciaMensalista:      ['jogador', 'organizador', 'admin'], // 🙅 "não vou no próximo jogo"
+  // 📎 comprovante da mensalidade (v27.0): o servidor só aceita da própria pessoa (ver/apagar: também do admin)
+  enviarComprovanteMensalidade:  ['jogador', 'organizador', 'admin'],
+  verComprovanteMensalidade:     ['jogador', 'organizador', 'admin'],
+  removerComprovanteMensalidade: ['jogador', 'organizador', 'admin'],
   removerReajusteMensalidade: ['admin'],
   marcarMensalidade:       ['admin'],
   saveSettings:        ['admin'], // visibilidade das estrelas pro público (config global)
@@ -4838,6 +4861,20 @@ function mensNormalizar(bruto){
       if(Object.keys(doMes).length) avisos[mes] = doMes;
     }
   }
+  // 📎 comprovantes anexados pelo próprio mensalista (v27.0): o app só recebe o tipo e quando (o caminho vem vazio)
+  const comprovantes = {};
+  if(o.comprovantes && typeof o.comprovantes === 'object' && !Array.isArray(o.comprovantes)){
+    for(const mes of Object.keys(o.comprovantes)){
+      if(!ehMes(mes) || !o.comprovantes[mes] || typeof o.comprovantes[mes] !== 'object') continue;
+      const doMes = {};
+      for(const id of Object.keys(o.comprovantes[mes])){
+        const c = o.comprovantes[mes][id];
+        if(!c || typeof c !== 'object' || !txt(c.em) || (c.tipo !== 'jpg' && c.tipo !== 'pdf')) continue;
+        doMes[id] = { caminho: txt(c.caminho), tipo: c.tipo, em: txt(c.em) };
+      }
+      if(Object.keys(doMes).length) comprovantes[mes] = doMes;
+    }
+  }
   // 🙅 "não vou no próximo jogo": só quem é mensalista, sem repetir
   const ausentes = [];
   for(const x of (Array.isArray(o.ausentes) ? o.ausentes : [])){
@@ -4847,7 +4884,7 @@ function mensNormalizar(bruto){
   return { valor: Number.isFinite(valor) && valor >= 0 ? Math.round(valor * 100) / 100 : 0, dia: dia >= 1 && dia <= 28 ? dia : 10,
     limite: limite >= 1 && limite <= 999 ? limite : 0, // máximo de mensalistas que o admin definiu; 0 = igual às vagas do jogo
     pix: txt(o.pix).trim().slice(0, 80),
-    valores, lista, espera, pagos, avisos, ausentes };
+    valores, lista, espera, pagos, avisos, ausentes, comprovantes };
 }
 // quantos mensalistas cabem: o número que o admin definiu, até o DOBRO das vagas do jogo (v26.1: o dia pode ter dois
 // horários, cada um com as suas vagas); sem número definido = as vagas de um jogo
@@ -9397,7 +9434,7 @@ function pendenciasDoOrganizador(d){
   if(d.mensalidades > 0) itens.push({ id: 'mensalidades', ic: 'calendar-dollar', n: d.mensalidades, acao: 'Ver',
     texto: pl(d.mensalidades, '1 mensalista com a mensalidade atrasada', '# mensalistas com a mensalidade atrasada') });
   if(d.jaPaguei > 0) itens.push({ id: 'japaguei', ic: 'message-dollar', n: d.jaPaguei, acao: 'Conferir',
-    texto: pl(d.jaPaguei, '1 mensalista avisou que pagou a mensalidade', '# mensalistas avisaram que pagaram a mensalidade') });
+    texto: pl(d.jaPaguei, '1 mensalista avisou que pagou (ou mandou comprovante)', '# mensalistas avisaram que pagaram (ou mandaram comprovante)') });
   const nFaltas = typeof MENS_FALTAS_ALERTA !== 'undefined' ? MENS_FALTAS_ALERTA : 3; // (o teste roda este bloco sozinho)
   if(d.faltasMens > 0) itens.push({ id: 'faltasmens', ic: 'user-x', n: d.faltasMens, acao: 'Ver',
     texto: pl(d.faltasMens, '1 mensalista com ' + nFaltas + ' ou mais faltas', '# mensalistas com ' + nFaltas + ' ou mais faltas') });
@@ -9723,7 +9760,13 @@ document.getElementById('inicio-pendencias').addEventListener('click', (e)=>{
   else if(id === 'pagamentos') pergunta('cobrar');
   else if(id === 'checkin') pergunta('abrircheckin');
   else if(id === 'dividas') buscaIr('financeiro', '#fin-pendencias-sec');
-  else if(id === 'mensalidades' || id === 'japaguei' || id === 'faltasmens') buscaIr('jogadores', '#mensalistas-sec');
+  else if(id === 'mensalidades' || id === 'japaguei' || id === 'faltasmens'){
+    if(id === 'japaguei'){ // o aviso pode ser do mês que vem (pagamento adiantado): abre a lista no mês certo
+      const comAviso = Object.keys(MENSALISTAS.avisos).sort(), mesHoje = hojeLocalIso().slice(0, 7);
+      MENS_MES = comAviso.length && !comAviso.includes(mesHoje) ? comAviso[0] : '';
+    }
+    buscaIr('jogadores', '#mensalistas-sec');
+  }
 });
 function renderResumoEu(){
   const caixa = document.getElementById('inicio-resumo');
@@ -10990,7 +11033,10 @@ function renderMensalistas(){
       + (ativo && !admin && ativo.jogo === 2 ? ' · prefere o 2º horário' : '')
       + (nFaltas ? ` · <span style="color:var(--danger);">🚫 ${nFaltas} ${nFaltas === 1 ? 'falta' : 'faltas'} em ${FALTAS_JANELA_DIAS} dias</span>` : '');
     const avisou = !pg && m.avisos[mes] && m.avisos[mes][id];
-    const selos = (avisou ? ` <span class="mens-chip prazo" title="Avisou pelo app em ${finQuando(avisou)}. Confira o pagamento e marque como pago.">💬 avisou que pagou</span>` : '')
+    const comp = m.comprovantes[mes] && m.comprovantes[mes][id]; // 📎 anexado pela própria pessoa: só o admin abre
+    const selos = (comp ? (admin ? ` <button type="button" class="mens-chip prazo mens-comp-btn" data-mens-comprovante="${eid}" title="Enviado em ${finQuando(comp.em)}. Toque para abrir o comprovante.">📎 ${pg ? 'comprovante' : 'ver comprovante'}</button>`
+        : ` <span class="mens-chip prazo" title="Enviado em ${finQuando(comp.em)}. Só o admin abre o comprovante.">📎 enviou comprovante</span>`)
+      : (avisou ? ` <span class="mens-chip prazo" title="Avisou pelo app em ${finQuando(avisou)}. Confira o pagamento e marque como pago.">💬 avisou que pagou</span>` : ''))
       + (ativo && m.ausentes.includes(id) ? ' <span class="mens-chip" title="Avisou que não vai: não entra sozinho no próximo check-in">🙅 não vai no próximo jogo</span>' : '')
       + (nFaltas >= MENS_FALTAS_ALERTA ? ` <span class="mens-chip atrasado" title="${nFaltas} faltas nos últimos ${FALTAS_JANELA_DIAS} dias">⚠️ ${nFaltas} faltas</span>` : '');
     let extra = '';
@@ -11050,6 +11096,92 @@ function mensCsvDoAno(ano){
 }
 // 🗓️ cartão do Meu Perfil (v25.2): o mensalista vê a situação, o PIX e os últimos 12 meses; quem não é pode pedir pra
 // entrar na fila de espera ("Quero ser mensalista"). Só aparece em grupo que usa mensalistas.
+// 📎 v27.0 — pagamento de UM mês no cartão do Meu Perfil: o mês atual ou o PRÓXIMO (adiantado = true). A pessoa anexa
+// o comprovante (foto ou PDF) e isso avisa o admin, que confere e dá baixa. Sem arquivo, ainda vale o "já paguei".
+function mensPagamentoPerfilHtml(m, id, mes, adiantado){
+  const pago = mensPago(m, mes, id), comp = m.comprovantes[mes] && m.comprovantes[mes][id];
+  const avisou = !pago && m.avisos[mes] && m.avisos[mes][id], valor = mensValorDoMes(m, mes), rot = mensRotuloMes(mes);
+  const ver = comp ? `<button type="button" class="btn secondary" data-mens-comp="ver" data-mes="${mes}">📎 Ver comprovante</button>` : '';
+  if(pago){
+    if(!adiantado && !comp) return ''; // mês atual pago e sem arquivo: o texto de cima já diz tudo
+    return `<div class="mens-pagar-mes"><p>✅ <strong>${rot}</strong>${adiantado ? ' já está pago (adiantado).' : ': comprovante guardado.'}</p>${ver ? `<div class="acoes-linha">${ver}</div>` : ''}</div>`;
+  }
+  const titulo = adiantado ? `⏩ Pagar adiantado: <strong>${rot}</strong>${valor ? ' · ' + finFormatar(finCentavos(valor)) : ''} <small>(vence dia ${m.dia})</small>`
+    : `💳 Pagar <strong>${rot}</strong>${valor ? ' · ' + finFormatar(finCentavos(valor)) : ''}`;
+  const estado = comp ? `<p>📎 Comprovante enviado em ${finQuando(comp.em)}. Falta o admin conferir e dar baixa.</p>`
+    : (avisou ? `<p>💬 Você avisou em ${finQuando(avisou)} que pagou. Falta o admin conferir e dar baixa. Anexar o comprovante ajuda na conferência.</p>` : '');
+  const botoes = (comp ? ver + `<button type="button" class="btn secondary" data-mens-comp="enviar" data-mes="${mes}">🔁 Trocar</button><button type="button" class="btn secondary" data-mens-comp="apagar" data-mes="${mes}">🗑️ Apagar</button>`
+      : `<button type="button" class="btn" data-mens-comp="enviar" data-mes="${mes}" title="Foto ou PDF do comprovante: avisa o admin, que confere e dá baixa">📎 Enviar comprovante</button>`)
+    + (comp ? '' : (avisou ? `<button type="button" class="btn secondary" data-mens-japaguei="0" data-mes="${mes}" title="Desfazer o aviso">↩️ Desfazer “já paguei”</button>`
+      : `<button type="button" class="btn secondary" data-mens-japaguei="1" data-mes="${mes}" title="Avisa quem organiza sem anexar nada; o admin confere e dá baixa">💬 Já paguei</button>`));
+  return `<div class="mens-pagar-mes"><p>${titulo}</p>${estado}<div class="acoes-linha">${botoes}</div></div>`;
+}
+// arquivo escolhido -> base64 que cabe no servidor (400 KB): PDF vai como está; foto é reduzida até caber
+const MENS_COMP_LIMITE = 400 * 1024;
+async function mensPrepararComprovante(file){
+  const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+  if(pdf){
+    if(file.size > MENS_COMP_LIMITE) throw new Error('Esse PDF tem ' + Math.round(file.size / 1024) + ' KB e o máximo é 400 KB. Mande uma foto (captura de tela) do comprovante.');
+    return new Promise((ok, erro)=>{
+      const r = new FileReader();
+      r.onload = ()=> ok(String(r.result).split(',')[1] || '');
+      r.onerror = ()=> erro(new Error('Não foi possível ler o arquivo.'));
+      r.readAsDataURL(file);
+    });
+  }
+  if(!/^image\//.test(file.type || '')) throw new Error('Escolha uma foto ou um PDF do comprovante.');
+  for(const [lado, q] of [[1600, 0.82], [1300, 0.75], [1000, 0.7], [800, 0.6]]){
+    const b64 = await resizeImageToBase64(file, lado, q);
+    if(b64.length * 3 / 4 <= MENS_COMP_LIMITE) return b64;
+  }
+  throw new Error('Não consegui reduzir essa foto. Tente uma captura de tela do comprovante.');
+}
+// escolher o arquivo e enviar (a própria pessoa, pelo Meu Perfil)
+function mensEnviarComprovante(mes){
+  const campo = document.createElement('input');
+  campo.type = 'file'; campo.accept = 'image/*,application/pdf';
+  campo.addEventListener('change', async ()=>{
+    const file = campo.files && campo.files[0];
+    if(!file) return;
+    let base64;
+    try { base64 = await mensPrepararComprovante(file); }
+    catch(e){ mostrarToast(e.message || 'Não foi possível ler o arquivo.', 'erro'); return; }
+    if(await finPost('enviarComprovanteMensalidade', { mes, base64 })){
+      mostrarToast('Comprovante de ' + mensRotuloMes(mes) + ' enviado. O admin confere e dá baixa.', 'sucesso');
+      renderMeuPerfil();
+    }
+  });
+  campo.click();
+}
+// abre o comprovante numa janela: a própria pessoa (Meu Perfil) ou o admin (lista de mensalistas, com atalho pra dar baixa)
+async function mensAbrirComprovante(id, mes, peloAdmin){
+  if(!(await finPost('verComprovanteMensalidade', { jogadorId: id, mes }))) return;
+  const r = ULTIMA_RESPOSTA_POST || {};
+  if(!r.url) return;
+  // o link vale 2 minutos: baixa o arquivo agora e mostra a cópia local
+  let endereco = r.url;
+  try { endereco = URL.createObjectURL(await (await fetch(r.url)).blob()); setTimeout(()=> URL.revokeObjectURL(endereco), 10 * 60000); } catch(e){ /* abre pelo link direto */ }
+  const pago = mensPago(MENSALISTAS, mes, id);
+  const corpo = `<p class="mens-resumo-config" style="margin:0 0 10px;">Enviado em ${finQuando(r.em)}. Só ${peloAdmin ? 'você (admin) e a própria pessoa veem' : 'você e o admin veem'} este arquivo.</p>`
+    + (r.tipo === 'pdf' ? `<a class="btn" href="${escapeHtml(endereco)}" target="_blank" rel="noopener">📄 Abrir o PDF</a>`
+      : `<a href="${escapeHtml(endereco)}" target="_blank" rel="noopener"><img class="mens-comp-img" src="${escapeHtml(endereco)}" alt="Comprovante de pagamento"></a>`)
+    + (peloAdmin ? `<div class="acoes-linha" style="margin-top:12px;"><button type="button" class="btn secondary" data-mens-comp-recusar="1">🗑️ ${pago ? 'Apagar o arquivo' : 'Recusar e apagar'}</button></div>` : '');
+  const ov = finAbrirModal('📎 Comprovante — ' + escapeHtml(mensNomeDe(id)) + ' · ' + mensRotuloMes(mes), corpo, async ()=>{
+    if(peloAdmin && !pago){ // atalho: abre o campo "valor recebido" dessa pessoa na lista
+      MENS_PAGANDO = id; MENS_HIST = ''; renderMensalistas();
+      const campo = document.getElementById('mens-valor-pago'); if(campo){ campo.focus(); campo.select(); }
+    }
+    return true;
+  }, peloAdmin && !pago ? 'Dar baixa' : 'Fechar');
+  if(!(peloAdmin && !pago)){ const c = ov.querySelector('[data-fin-cancelar]'); if(c) c.remove(); }
+  const recusar = ov.querySelector('[data-mens-comp-recusar]');
+  if(recusar) recusar.addEventListener('click', async ()=>{
+    if(!confirm(pago ? 'Apagar o arquivo do comprovante?\n\nA mensalidade continua paga.' : 'Recusar este comprovante?\n\nO arquivo é apagado, o aviso de pagamento some da lista e ' + mensNomeDe(id) + ' é avisado para mandar de novo.')) return;
+    recusar.disabled = true;
+    if(await mensPost('removerComprovanteMensalidade', { jogadorId: id, mes })){ ov.remove(); renderMensalistas(); mostrarToast(pago ? 'Arquivo apagado.' : 'Comprovante recusado.', 'sucesso'); }
+    else recusar.disabled = false;
+  });
+}
 function mensCartaoPerfilHtml(id){
   const m = MENSALISTAS, hoje = hojeLocalIso(), mes = hoje.slice(0, 7);
   if(!id || !(m.lista.length || m.valor || m.valores.length)) return '';
@@ -11065,21 +11197,23 @@ function mensCartaoPerfilHtml(id){
   if(ativo){
     const sit = mensSituacao(m, id, mes, hoje);
     const hist = mensHistorico(m, id, mes, hoje, 12);
-    const avisou = sit !== 'pago' && m.avisos[mes] && m.avisos[mes][id];
     const ausente = m.ausentes.includes(id);
     const checkinAberto = !!(SETTINGS.checkinDataAberta && SETTINGS.checkinDataAberta >= hoje);
-    const botoes = (sit !== 'pago' && m.pix ? `<button type="button" class="btn secondary" data-mens-copiar-pix="${escapeHtml(m.pix)}" title="Copiar a chave PIX">📌 PIX ${escapeHtml(m.pix)} <i class="ti ti-copy"></i></button>` : '')
-      + (sit !== 'pago' ? (avisou ? '<button type="button" class="btn secondary" data-mens-japaguei="0" title="Desfazer o aviso">↩️ Desfazer “já paguei”</button>'
-        : '<button type="button" class="btn" data-mens-japaguei="1" title="Avisa quem organiza; o admin confere e dá baixa">💬 Já paguei</button>') : '')
-      + (ausente ? '<button type="button" class="btn secondary" data-mens-ausente="0">↩️ Vou no próximo jogo</button>'
+    const proximo = mensMesVizinho(mes, 1), proximoPago = mensPago(m, proximo, id);
+    const botoes = (ausente ? '<button type="button" class="btn secondary" data-mens-ausente="0">↩️ Vou no próximo jogo</button>'
         : (!checkinAberto ? '<button type="button" class="btn secondary" data-mens-ausente="1" title="Você não entra sozinho no próximo check-in e a vaga fica livre">🙅 Não vou no próximo jogo</button>' : ''));
     const texto = sit === 'pago' ? 'Mensalidade de ' + mensRotuloMes(mes) + ' paga: você entra sozinho no check-in e o jogo já está coberto.'
       : (sit === 'prazo' ? 'Vence dia ' + m.dia + '. Até lá você entra sozinho no check-in.'
         : 'Venceu dia ' + m.dia + '. Até acertar, você não entra sozinho no check-in e paga o jogo como avulso.');
+    // 📌 a chave PIX fica sempre à vista enquanto houver o que pagar: o mês atual ou o próximo (adiantado)
+    const pixHtml = m.pix && (sit !== 'pago' || !proximoPago)
+      ? `<div class="mens-pix"><span>📌 Chave PIX</span><strong>${escapeHtml(m.pix)}</strong><button type="button" class="btn secondary" data-mens-copiar-pix="${escapeHtml(m.pix)}" title="Copiar a chave PIX"><i class="ti ti-copy"></i> Copiar</button></div>` : '';
     return `<div class="mens-perfil" role="group" aria-label="Minha mensalidade">
       <h3>🗓️ Minha mensalidade <span class="mens-chip ${sit}">${rotulos[sit]}</span></h3>
       <p>${valor ? finFormatar(finCentavos(valor)) + ' por mês · ' : ''}${texto}${ativo.jogo === 2 ? ' Em dia com dois jogos, seu horário preferido é o 2º.' : ''}</p>
-      ${avisou ? `<p>💬 Você avisou em ${finQuando(avisou)} que pagou. Falta o admin conferir e dar baixa.</p>` : ''}
+      ${pixHtml}
+      ${mensPagamentoPerfilHtml(m, id, mes, false)}
+      ${mensPagamentoPerfilHtml(m, id, proximo, true)}
       ${ausente ? '<p>🙅 Você avisou que não vai no próximo jogo: não entra sozinho no próximo check-in e a vaga fica livre.</p>' : ''}
       ${botoes ? `<div class="acoes-linha">${botoes}</div>` : ''}
       <div class="mens-hist">${hist.map(h=> `<span class="mens-chip ${h.situacao}" title="${rotulos[h.situacao]}">${h.situacao === 'pago' ? '✅' : h.situacao === 'atrasado' ? '⚠️' : h.situacao === 'prazo' ? '🕒' : '—'} ${mensRotuloMes(h.mes)}</span>`).join('')}</div>
@@ -11103,10 +11237,21 @@ document.getElementById('meuperfil-content').addEventListener('click', async (e)
   if(jaPaguei){
     const ativo = jaPaguei.dataset.mensJapaguei === '1';
     jaPaguei.disabled = true;
-    if(await finPost('avisarPagamentoMensalidade', { mes: hojeLocalIso().slice(0, 7), ativo })){
+    if(await finPost('avisarPagamentoMensalidade', { mes: jaPaguei.dataset.mes || hojeLocalIso().slice(0, 7), ativo })){
       mostrarToast(ativo ? 'Aviso enviado. O admin confere o pagamento e dá baixa.' : 'Aviso desfeito.', 'sucesso');
       renderMeuPerfil();
     } else jaPaguei.disabled = false;
+    return;
+  }
+  const comp = e.target.closest('[data-mens-comp]');
+  if(comp){
+    const mesC = comp.dataset.mes, meuId = AUTH.jogadorId;
+    if(comp.dataset.mensComp === 'enviar') return mensEnviarComprovante(mesC);
+    if(comp.dataset.mensComp === 'ver') return mensAbrirComprovante(meuId, mesC, false);
+    if(!confirm('Apagar o comprovante de ' + mensRotuloMes(mesC) + '?\n\nO aviso de pagamento também é desfeito.')) return;
+    comp.disabled = true;
+    if(await finPost('removerComprovanteMensalidade', { jogadorId: meuId, mes: mesC })){ mostrarToast('Comprovante apagado.', 'sucesso'); renderMeuPerfil(); }
+    else comp.disabled = false;
     return;
   }
   const ausente = e.target.closest('[data-mens-ausente]');
@@ -11230,6 +11375,8 @@ document.getElementById('mensalistas-corpo').addEventListener('click', async (e)
     } else definir.disabled = false;
     return;
   }
+  const verComp = e.target.closest('[data-mens-comprovante]');
+  if(verComp) return mensAbrirComprovante(verComp.dataset.mensComprovante, mensMesMostrado(), true);
   // "Marcar pago" abre o campo do valor recebido (já com o valor mensal); "Desfazer" estorna direto
   const pago = e.target.closest('[data-mens-pago]');
   if(pago){
@@ -16172,6 +16319,7 @@ const FIN_ACOES_ROTULO = {
   devolverCredito: 'devolveu um crédito', addPendencia: 'cadastrou uma pendência', baixarPendencia: 'marcou uma pendência como paga',
   salvarMensalistasConfig: 'configurou a mensalidade', definirMensalista: 'mudou a lista de mensalistas', filaMensalista: 'mexeu na fila de espera de mensalista',
   marcarMensalidade: 'marcou uma mensalidade como paga', desmarcarMensalidade: 'desmarcou uma mensalidade',
+  enviarComprovanteMensalidade: 'enviou o comprovante da mensalidade', removerComprovanteMensalidade: 'apagou um comprovante de mensalidade',
   criarCampeonato: 'criou um campeonato', removerCampeonato: 'excluiu um campeonato', lancarJogoCampeonato: 'lançou um placar de campeonato',
   reabrirJogoCampeonato: 'desfez um resultado de campeonato', iniciarJogoCampeonato: 'começou a transmitir um jogo de campeonato',
   fecharSetCampeonato: 'fechou um set de campeonato', editarTimeCampeonato: 'editou um time de campeonato',

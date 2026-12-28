@@ -38,7 +38,7 @@ import { comTrava } from './trava.js';
 import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
 import { lerBlocoLances, lerLancesAoVivo, marcarLance, desfazerLance, encerrarJogo } from './lances.js';
 import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
-import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, removerReajusteMensalidade } from './mensalistas.js';
+import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, removerReajusteMensalidade, enviarComprovanteMensalidade, verComprovanteMensalidade, removerComprovanteMensalidade } from './mensalistas.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
 
 const naoDisponivel = (acao) => ({ error: 'Esta ação ainda não está disponível na versão Supabase (' + acao + ').' });
@@ -47,12 +47,12 @@ const semLogin = async () => ({ ok: false, erro: 'Login do Google não configura
 // Handler do backend: mesma cara do doGet/doPost do Apps Script. Tudo entra por injeção: o repositório
 // (memória nos testes, Supabase de verdade no servidor e na Edge Function), a chave mestra, o verificador
 // do token do Google e o relógio.
-export function criarHandler({ repo, config = {}, verificarToken = semLogin, relogio = () => new Date(), armazenamento, gerarId, gerarDono = () => globalThis.crypto.randomUUID(), esperar, avisar = () => {}, limitador, ocultarErrosInternos = false, registrar = () => {}, enviarPush, liga }) {
+export function criarHandler({ repo, config = {}, verificarToken = semLogin, relogio = () => new Date(), armazenamento, cofre, gerarId, gerarDono = () => globalThis.crypto.randomUUID(), esperar, avisar = () => {}, limitador, ocultarErrosInternos = false, registrar = () => {}, enviarPush, liga }) {
   // gerarDono: dono da trava de gravação (separado de gerarId para não gastar ids de registros); esperar: pausa entre tentativas da trava
   // limitador (opcional): limita tentativas da chave mestra por IP; sem ele (servidor local, testes) nada muda
   // enviarPush (opcional): quem manda a notificação de verdade (VAPID/web-push); sem ele, enviarNotificacao dá erro claro
   // liga (opcional): { repo, grupoId } dos amistosos entre grupos (schema "liga"); sem ela o bloco vem vazio e as ações respondem erro claro
-  const deps = { repo, config, verificarToken, relogio, armazenamento, gerarId, gerarDono, esperar, avisar, limitador, liga, enviarPush: enviarPush || (async () => { throw new Error('Notificações push não configuradas neste servidor.'); }) };
+  const deps = { repo, config, verificarToken, relogio, armazenamento, cofre, gerarId, gerarDono, esperar, avisar, limitador, liga, enviarPush: enviarPush || (async () => { throw new Error('Notificações push não configuradas neste servidor.'); }) };
   // trava única 'gravacao' (o LockService do .gs): as ações do financeiro e o check-in (com seus ganchos) nunca se misturam.
   // As demais gravações (jogadores, rodadas, configurações, fotos) NÃO usam a trava hoje: para incluí-las, é só trocar
   // `return await acao(...)` por `return await travar(() => acao(...))` no case dela (uma linha por ação).
@@ -226,6 +226,9 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           case 'filaMensalista': return await travar(() => filaMensalista(deps, b, auth));
           case 'pedirMensalista': return await travar(() => pedirMensalista(deps, b, auth)); // o próprio jogador pede (v25.2)
           case 'avisarPagamentoMensalidade': return await travar(() => avisarPagamentoMensalidade(deps, b, auth)); // 💬 "já paguei" (v25.3)
+          case 'enviarComprovanteMensalidade': return await travar(() => enviarComprovanteMensalidade(deps, b, auth)); // 📎 comprovante anexado pelo próprio mensalista (v27.0)
+          case 'verComprovanteMensalidade': return await verComprovanteMensalidade(deps, b, auth); // só a própria pessoa e o admin (conferido lá dentro)
+          case 'removerComprovanteMensalidade': return await travar(() => removerComprovanteMensalidade(deps, b, auth));
           case 'ausenciaMensalista': return await travar(() => ausenciaMensalista(deps, b, auth)); // 🙅 "não vou no próximo jogo"
           case 'removerReajusteMensalidade': return await travar(() => removerReajusteMensalidade(deps, b, auth));
           case 'marcarMensalidade': return await travar(() => marcarMensalidade(deps, b, auth));

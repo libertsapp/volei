@@ -7,6 +7,7 @@ import { criarHandler } from './backend/handler.js';
 import { criarEdge } from './backend/edge.js';
 import { criarRepoSupabase } from './backend/repo-supabase.js';
 import { criarArmazenamentoSupabase } from './backend/armazenamento-supabase.js';
+import { criarCofreSupabase, cofreComPrefixo } from './backend/cofre.js';
 import { criarVerificadorGoogle } from './backend/auth.js';
 import { criarLimitador } from './backend/limitador.js';
 import { criarRepoLigaSupabase } from './backend/repo-liga-supabase.js';
@@ -47,6 +48,7 @@ if (faltando.length) {
   const handler = criarHandler({
     repo,
     armazenamento: criarArmazenamentoSupabase({ cliente, urlBase: env('SUPABASE_URL'), bucket: 'fotos-meme' }),
+    cofre: cofreComPrefixo(criarCofreSupabase({ cliente }), 'meme'), // 📎 comprovantes de mensalidade: bucket privado, pasta do Meme
     // sem chave mestra (v16.0): adminPassword vazio faz o porteiro e o bootstrapAdmin recusarem qualquer senha, mesmo que sobre um
     // MEME_ADMIN_PASSWORD esquecido nos segredos. Admin de emergência = SQL no painel do Supabase (ver CLAUDE.md).
     config: { adminPassword: '' },

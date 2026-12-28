@@ -4,6 +4,7 @@
 // grupo (verificarApelido, criarGrupo) vivem só aqui, com limite por IP numa tabela global.
 import { criarHandler } from './handler.js';
 import { armazenamentoDoGrupo } from './armazenamento-grupo.js';
+import { cofreComPrefixo } from './cofre.js';
 import { motivoDoApelido, validarCadastroGrupo, normalizarApelido, MENSAGENS_CADASTRO } from './grupos-cadastro.js';
 import { normalizarIp } from './limitador.js';
 import { mapearJogadores } from './mapeadores.js';
@@ -15,7 +16,7 @@ const INEXISTENTE = { error: 'Esse grupo não existe.', codigo: 'grupo_inexisten
 const SUSPENSO = { error: 'Grupo indisponível.', codigo: 'grupo_suspenso' };
 
 export function criarGruposApi({
-  cadastro, criarRepoDoGrupo, armazenamentoBase, repoLiga, verificarToken, relogio = () => new Date(),
+  cadastro, criarRepoDoGrupo, armazenamentoBase, cofreBase, repoLiga, verificarToken, relogio = () => new Date(),
   enviarPush, avisar = () => {}, registrar = () => {}, ocultarErrosInternos = false, cacheMs = 60000, lerVitrine = null
 }) {
   // cache curto só de grupos ACHADOS (nunca de "não existe"): um grupo recém-criado responde na hora
@@ -56,6 +57,7 @@ export function criarGruposApi({
     config: { adminPassword: '' }, // sem chave mestra nos grupos novos (como Terça e Meme desde a v16.0)
     verificarToken, relogio, enviarPush, avisar, registrar, ocultarErrosInternos,
     armazenamento: armazenamentoBase ? armazenamentoDoGrupo(armazenamentoBase, g.id) : undefined,
+    cofre: cofreBase ? cofreComPrefixo(cofreBase, 'grupo-' + String(g.id).toLowerCase().replace(/[^0-9a-z-]/g, '')) : undefined, // 📎 comprovantes: uma pasta privada por grupo
     liga: repoLiga ? { repo: repoLiga, grupoId: g.apelido } : undefined
   });
 

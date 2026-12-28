@@ -133,7 +133,7 @@ if(B.filtrarJogadores){
     assert.deepEqual(B.pendenciasDoOrganizador({ semPagar: 1 }).map(x=> x.texto), ['1 confirmado ainda não pagou o jogo']);
     // v25.3: "já paguei" esperando baixa e mensalista com muitas faltas
     assert.deepEqual(B.pendenciasDoOrganizador({ jaPaguei: 2, faltasMens: 1, dividas: 1 }).map(x=> [x.id, x.texto]),
-      [['japaguei', '2 mensalistas avisaram que pagaram a mensalidade'], ['faltasmens', '1 mensalista com 3 ou mais faltas'], ['dividas', '1 dívida antiga em aberto']]);
+      [['japaguei', '2 mensalistas avisaram que pagaram (ou mandaram comprovante)'], ['faltasmens', '1 mensalista com 3 ou mais faltas'], ['dividas', '1 dívida antiga em aberto']]);
   });
 }
 

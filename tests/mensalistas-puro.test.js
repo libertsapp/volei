@@ -40,7 +40,10 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     const avisos = {};
     ['2027-01', '2027-02', '2027-13'].forEach((mes) => { ids.forEach((id) => { if (sorteia(3) === 0) (avisos[mes] ||= {})[id] = sorteia(4) ? mes + '-06T12:00:00.000Z' : ''; }); });
     const ausentes = ['p1', 'p1', 'p2', 'p9', '', 'p4'].filter(() => sorteia(2) === 0);
-    return { valor: 80, dia: 1 + sorteia(28), limite: sorteia(3) ? sorteia(20) : undefined, pix: sorteia(2) ? ' chave@pix ' : undefined, valores, lista, espera, pagos, avisos, ausentes };
+    // 📎 comprovantes (v27.0): válidos e lixo misturados
+    const comprovantes = sorteia(2) ? { '2026-12': { p1: { caminho: '2026-12/p1-1-aa.jpg', tipo: 'jpg', em: '2026-12-03T10:00:00Z' }, p2: { tipo: 'png', em: 'x' }, p3: { tipo: 'pdf' }, p4: null },
+      '2027-01': { p2: { tipo: 'pdf', em: '2026-12-20T10:00:00Z' } }, 'lixo': { p1: { tipo: 'jpg', em: 'x' } }, '2026-11': 'texto' } : (sorteia(2) ? [] : undefined);
+    return { valor: 80, dia: 1 + sorteia(28), limite: sorteia(3) ? sorteia(20) : undefined, pix: sorteia(2) ? ' chave@pix ' : undefined, valores, lista, espera, pagos, avisos, ausentes, comprovantes };
   };
 
   t('500 cenários: app e servidor concordam em quem é mensalista, quem pagou e quem está coberto em cada data', () => {
@@ -49,7 +52,7 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
       const ma = A.mensNormalizar(JSON.stringify(bruto)), mb = B.mensNormalizar(JSON.stringify(bruto));
       assert.equal(ma.valor, mb.valor); assert.equal(ma.dia, mb.dia); assert.equal(ma.limite, mb.limite);
       for (const vagas of [0, 6, 12, 18]) assert.equal(A.mensLimite(ma, vagas), B.mensLimite(mb, vagas));
-      assert.deepEqual(ma.avisos, mb.avisos); assert.deepEqual(ma.ausentes, mb.ausentes);
+      assert.deepEqual(ma.avisos, mb.avisos); assert.deepEqual(ma.ausentes, mb.ausentes); assert.deepEqual(ma.comprovantes, mb.comprovantes);
       assert.deepEqual(ma.lista, mb.lista); assert.deepEqual(ma.espera, mb.espera); assert.equal(ma.pix, mb.pix); assert.deepEqual(ma.valores, mb.valores);
       for (const mes of ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05']) assert.equal(A.mensValorDoMes(ma, mes), B.mensValorDoMes(mb, mes));
       assert.deepEqual(A.mensAtivos(ma).map(x => x.id), B.mensAtivos(mb).map(x => x.id));
@@ -147,6 +150,12 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     assert.ok(A.mensTextoCobranca(m, '2026-12', ['Ana'], fmt).includes('R$ 80,00'));
   });
 
+  t('v27.0 — comprovantes: só mês válido, tipo jpg/pdf e com data; o resto é descartado', () => {
+    const m = A.mensNormalizar({ comprovantes: { '2026-12': { p1: { caminho: '', tipo: 'jpg', em: '2026-12-03T10:00:00Z' }, p2: { tipo: 'png', em: 'x' }, p3: { tipo: 'pdf' } }, 'lixo': { p1: { tipo: 'jpg', em: 'x' } } } });
+    assert.deepEqual(m.comprovantes, { '2026-12': { p1: { caminho: '', tipo: 'jpg', em: '2026-12-03T10:00:00Z' } } });
+    assert.deepEqual(A.mensNormalizar(null).comprovantes, {});
+    assert.deepEqual(A.mensNormalizar({ comprovantes: [] }).comprovantes, {});
+  });
   t('v25.3 — avisos e ausentes: "já paguei" de mês pago some; ausente só vale pra quem é mensalista, sem repetir', () => {
     const m = A.mensNormalizar({ valor: 80, lista: [{ id: 'p1', desde: '2027-01-01' }, { id: 'p2', desde: '2027-01-01', ate: '2027-01-31' }],
       pagos: { '2027-01': { p1: { em: 'x', por: 'A', valor: 80 } } },

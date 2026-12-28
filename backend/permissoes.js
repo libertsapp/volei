@@ -59,6 +59,10 @@ export const PERMISSOES = {
   filaMensalista:          ['admin'], // fila de espera de mensalista (v25.1)
   pedirMensalista:         ['jogador', 'organizador', 'admin'], // 🙋 quero ser mensalista (v25.2): só entra na fila, pela própria conta
   avisarPagamentoMensalidade: ['jogador', 'organizador', 'admin'], // 💬 "já paguei" (v25.3): só avisa; a baixa segue do admin
+  // 📎 comprovante da mensalidade (v27.0): qualquer conta chama, mas lá dentro só vale pra PRÓPRIA pessoa (e, ver/apagar, pro admin)
+  enviarComprovanteMensalidade:  ['jogador', 'organizador', 'admin'],
+  verComprovanteMensalidade:     ['jogador', 'organizador', 'admin'],
+  removerComprovanteMensalidade: ['jogador', 'organizador', 'admin'],
   ausenciaMensalista:      ['jogador', 'organizador', 'admin'], // 🙅 "não vou no próximo jogo", pela própria conta
   removerReajusteMensalidade: ['admin'],
   // 🏆 campeonatos internos (v26.0): quem organiza cria, lança placar e transmite; sumir com um campeonato é só do admin

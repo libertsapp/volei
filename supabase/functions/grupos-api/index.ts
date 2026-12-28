@@ -9,6 +9,7 @@ import { criarRepoMultigrupo } from './backend/repo-multigrupo.js';
 import { criarCadastroSupabase } from './backend/cadastro-grupos.js';
 import { criarRepoLigaSupabase } from './backend/repo-liga-supabase.js';
 import { criarArmazenamentoSupabase } from './backend/armazenamento-supabase.js';
+import { criarCofreSupabase } from './backend/cofre.js';
 import { criarVerificadorGoogle } from './backend/auth.js';
 import { criarLeitorVitrine } from './backend/vitrine-grupos.js';
 
@@ -42,6 +43,7 @@ if (faltando.length) {
     cadastro: criarCadastroSupabase(clienteGrupos),
     criarRepoDoGrupo: (grupoId: string) => criarRepoMultigrupo(clienteGrupos, grupoId),
     armazenamentoBase: criarArmazenamentoSupabase({ cliente: clienteGrupos, urlBase: env('SUPABASE_URL'), bucket: 'fotos-grupos' }),
+    cofreBase: criarCofreSupabase({ cliente: clienteGrupos }), // 📎 comprovantes de mensalidade: bucket privado, uma pasta por grupo
     repoLiga: criarRepoLigaSupabase(clienteLiga),
     verificarToken: criarVerificadorGoogle({ clientId: env('GOOGLE_CLIENT_ID') }),
     enviarPush,
