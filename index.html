@@ -3000,7 +3000,7 @@
   .camp-liga{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--chalk-dim);margin:0 0 12px;}
   .camp-nota{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 12px;}
   /* v25.2: cartão "Minha mensalidade" do Meu Perfil e tabela do Financeiro */
-  .mens-perfil{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb, var(--chalk) 3%, transparent);}
+  .mens-perfil{scroll-margin-top:84px;margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb, var(--chalk) 3%, transparent);}
   .mens-perfil h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .mens-perfil p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5;}
   .mens-perfil .mens-hist{margin-top:10px;}
@@ -3842,6 +3842,12 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v27.6: 👆 Aviso da mensalidade leva direto ao pagamento</summary>
+          <div>
+            <p style="line-height:1.6;">No Início, tocar no quadro da mensalidade em <strong>Seu resumo</strong> (“2 dias para vencer a mensalidade”, “mensalidade em aberto”...) agora abre o Perfil já no cartão <strong>Minha mensalidade</strong>, onde ficam a chave PIX e o botão de enviar o comprovante.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>28/12/2026 — v27.5: 💳 Quem começa no mês que vem já paga pelo app</summary>
           <div>
             <p style="line-height:1.6;">Quem foi lançado como mensalista <strong>a partir do mês que vem</strong> agora vê no Perfil a chave PIX e os botões <strong>Enviar comprovante</strong> e <strong>Já paguei</strong> da primeira mensalidade (antes o cartão só dizia que a vaga estava guardada). Com vencimento antecipado isso é necessário: a mensalidade de janeiro vence em dezembro, antes de a pessoa começar. O aviso de vencimento do Início também vale para essas pessoas.</p>
@@ -4703,7 +4709,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.5">v27.5</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.6">v27.6</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -9885,7 +9891,8 @@ function renderResumoEu(){
     + bloco('ranking', pos > -1 ? (pos + 1) + 'º' : '—', pos > -1 ? 'no ranking de ' + ano : 'ainda fora do ranking de ' + ano)
     + bloco('sequencia', sequencia, sequencia === 1 ? 'jogo seguido sem faltar' : 'jogos seguidos sem faltar')
     + bloco('aproveitamento', indice ? indice.valor + '%' : '—', 'de aproveitamento')
-    + bloco('financeiro', escapeHtml(fin.valor), escapeHtml(fin.rotulo), 'dinheiro tom-' + fin.tom)
+    // v27.6: quando o assunto do quadro é a mensalidade, o toque leva direto ao cartão de pagar (Perfil > Minha mensalidade)
+    + bloco(/mensalidade/.test(fin.rotulo) ? 'mensalidade' : 'financeiro', escapeHtml(fin.valor), escapeHtml(fin.rotulo), 'dinheiro tom-' + fin.tom)
     + '</div>';
   caixa.style.display = '';
   if(caixa.innerHTML !== html) caixa.innerHTML = html;
@@ -9898,6 +9905,11 @@ document.getElementById('inicio-resumo').addEventListener('click', (e)=>{
   else if(chave === 'sequencia') abrirTelaVia('meuperfil');
   else if(chave === 'aproveitamento'){ if(indiceDe(AUTH.jogadorId, 'geral')) abrirIndice(AUTH.jogadorId, 'geral'); else abrirTelaVia('meuperfil'); }
   else if(chave === 'financeiro') abrirTelaVia(telasDoMenu().includes('financeiro') ? 'financeiro' : 'checkin');
+  else if(chave === 'mensalidade'){
+    abrirTelaVia('meuperfil');
+    // o cartão fica no meio do Perfil: rola até ele (a chave PIX e o botão do comprovante estão ali)
+    setTimeout(()=>{ const c = document.querySelector('#meuperfil-content .mens-perfil'); if(c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+  }
 });
 // Um erro aqui não pode derrubar o resto do Início: os dois blocos são um extra.
 function renderPainelDoInicio(){
