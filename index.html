@@ -3370,7 +3370,11 @@
       <details class="sorteio-convidado" id="mensalistas-sec" style="display:none;">
         <summary><span class="linha-titulo" id="mensalistas-titulo">🗓️ Mensalistas</span></summary>
         <div class="mens-corpo" id="mensalistas-corpo">
-          <p class="removidos-aviso">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (no máximo, as vagas do jogo). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Para lançar alguém que só começa num mês que vem, escolha o mês em “Quem for lançado começa”.</p>
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <p class="mens-resumo-config" id="mens-resumo-config" style="flex:1;margin:0;"></p>
+            <button type="button" class="btn secondary" id="mens-config-btn" aria-expanded="false" aria-controls="mens-config" title="Configurações dos mensalistas" aria-label="Configurações dos mensalistas" style="flex:none;padding:6px 10px;"><i class="ti ti-settings" aria-hidden="true"></i></button>
+          </div>
+          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (no máximo, as vagas do jogo). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Para lançar alguém que só começa num mês que vem, escolha o mês em “Quem for lançado começa”.</p>
           <div class="mens-config" id="mens-config">
             <label class="fin-campo">Valor mensal (R$)<input type="text" inputmode="decimal" id="mens-valor" placeholder="0,00" autocomplete="off"></label>
             <label class="fin-campo">Esse valor vale<select id="mens-apartir"></select></label>
@@ -3379,7 +3383,6 @@
             <label class="fin-campo">PIX da mensalidade<input type="text" id="mens-pix" maxlength="80" placeholder="chave para a cobrança" autocomplete="off"></label>
             <button type="button" class="btn" id="mens-salvar-btn">Salvar</button>
           </div>
-          <p class="mens-resumo-config" id="mens-resumo-config"></p>
           <div class="mens-cobrar" id="mens-reajustes"></div>
           <div class="jog-busca" id="mens-busca-wrap">
             <i class="ti ti-search" aria-hidden="true"></i>
@@ -3746,6 +3749,13 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v25.4: ⚙️ Configurações dos mensalistas atrás da engrenagem</summary>
+          <div>
+            <p style="line-height:1.6;">Em <strong>Jogadores &gt; Mensalistas</strong>, o valor, o dia do pagamento, o número de mensalistas, o PIX, os reajustes marcados e a explicação agora ficam recolhidos. A tela abre direto na busca e na lista do mês; para mexer nas configurações, toque na <strong>⚙️ engrenagem</strong> ao lado do resumo. O campo “Quem for lançado começa” aparece quando você procura alguém para lançar.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>28/12/2026 — v25.3: 🗓️ “Já paguei”, “Não vou no próximo jogo”, início em mês futuro + 🔁 revanche</summary>
           <div>
             <p style="line-height:1.6;"><strong>💬 Já paguei:</strong> no <strong>Meu Perfil</strong>, o mensalista avisa que pagou o mês. Quem organiza recebe a notificação, a lista mostra “avisou que pagou” e o admin confere e dá baixa (o aviso sozinho não marca como pago).</p>
@@ -4539,7 +4549,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 25.3">v25.3</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 25.4">v25.4</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -10650,6 +10660,7 @@ var MENS_MES = '';          // mês mostrado na lista de pagamento ('aaaa-mm'); 
 var MENS_BUSCA = '';        // o que está digitado na busca de lançar/tirar
 var MENS_FORM_SUJO = false; // mexeu no valor/dia e ainda não salvou: redesenhar não pode apagar o que foi digitado
 var MENS_PAGANDO = '';      // jogador com o campo "valor recebido" aberto (um por vez)
+var MENS_CONFIG_ABERTA = null; // ⚙️ configurações à mostra? null = ainda não mexeu (abre sozinha só enquanto não há nada configurado)
 var MENS_HIST = '';         // jogador com o histórico de meses aberto (um por vez)
 function mensMesMostrado(){ return MENS_MES || hojeLocalIso().slice(0, 7); }
 function mensNomeDe(id){
@@ -10681,7 +10692,15 @@ function renderMensalistas(){
   // valor, dia, número e Pix (só admin edita; os outros leem a linha de resumo)
   const selDia = document.getElementById('mens-dia'), campoValor = document.getElementById('mens-valor');
   if(!selDia.options.length) selDia.innerHTML = Array.from({ length: 28 }, (_, i)=> `<option value="${i + 1}">Dia ${i + 1}</option>`).join('');
-  document.getElementById('mens-config').style.display = admin ? '' : 'none';
+  // ⚙️ v25.4: valor, dia, número, PIX, reajustes e a explicação ficam recolhidos atrás da engrenagem, pra tela começar na lista
+  const configurado = !!(m.lista.length || mensValorDoMes(m, hoje.slice(0, 7)) || m.valores.length);
+  const cfgAberta = MENS_CONFIG_ABERTA === null ? (admin && !configurado) : MENS_CONFIG_ABERTA;
+  const btnCfg = document.getElementById('mens-config-btn');
+  btnCfg.setAttribute('aria-expanded', cfgAberta ? 'true' : 'false');
+  btnCfg.classList.toggle('secondary', !cfgAberta);
+  document.getElementById('mens-ajuda').style.display = cfgAberta ? '' : 'none';
+  document.getElementById('mens-reajustes').style.display = cfgAberta ? '' : 'none';
+  document.getElementById('mens-config').style.display = admin && cfgAberta ? '' : 'none';
   document.getElementById('mens-busca-wrap').style.display = admin ? '' : 'none';
   const mesHoje = hoje.slice(0, 7), valorHoje = mensValorDoMes(m, mesHoje);
   const selApartir = document.getElementById('mens-apartir');
@@ -10703,7 +10722,8 @@ function renderMensalistas(){
     selDesde.innerHTML = '<option value="">já neste mês</option>'
       + [1, 2, 3, 4, 5, 6].map(i=>{ const k = mensMesVizinho(mesHoje, i); return `<option value="${k}">em ${mensRotuloMes(k)}</option>`; }).join('');
   }
-  document.getElementById('mens-desde-wrap').style.display = admin ? '' : 'none';
+  // o mês de início só aparece na hora de lançar alguém: com a busca em uso ou com a fila podendo ser atendida
+  document.getElementById('mens-desde-wrap').style.display = admin && (buscaNormalizar(MENS_BUSCA) || (m.espera.length && !cheio)) ? '' : 'none';
   // reajustes marcados pra um mês que ainda não chegou: o admin confere e pode desfazer
   poe('mens-reajustes', m.valores.filter(v=> v.desde > mesHoje).map(v=>
     `<span class="mens-chip prazo">💲 ${finFormatar(finCentavos(v.valor))} a partir de ${mensRotuloMes(v.desde)}${admin ? ` <button type="button" class="mens-nome" data-mens-reajuste="${v.desde}" title="Desfazer este reajuste" aria-label="Desfazer o reajuste de ${mensRotuloMes(v.desde)}">✕</button>` : ''}</span>`).join(' '));
@@ -10941,6 +10961,8 @@ async function mensPost(acao, payload){
 document.getElementById('mensalistas-corpo').addEventListener('click', async (e)=>{
   if(e.target.closest('#mens-mes-ant')){ MENS_MES = mensMesVizinho(mensMesMostrado(), -1); MENS_PAGANDO = ''; return renderMensalistas(); }
   if(e.target.closest('#mens-mes-prox')){ MENS_MES = mensMesVizinho(mensMesMostrado(), 1); MENS_PAGANDO = ''; return renderMensalistas(); }
+  const engrenagem = e.target.closest('#mens-config-btn');
+  if(engrenagem){ MENS_CONFIG_ABERTA = engrenagem.getAttribute('aria-expanded') !== 'true'; return renderMensalistas(); }
   if(e.target.closest('#mens-salvar-btn')){
     const dia = Number(document.getElementById('mens-dia').value);
     const valor = document.getElementById('mens-valor').value.trim();
@@ -10951,7 +10973,7 @@ document.getElementById('mensalistas-corpo').addEventListener('click', async (e)
     MENS_FORM_SUJO = false;
     const dados = { valor: valor || '0', dia, limite: limite ? Number(limite) : 0, pix: document.getElementById('mens-pix').value.trim() };
     if(aPartirDe) dados.aPartirDe = aPartirDe;
-    if(await mensPost('salvarMensalistasConfig', dados)) mostrarToast(aPartirDe ? 'Reajuste salvo: vale a partir de ' + mensRotuloMes(aPartirDe) + '.' : 'Mensalidade salva.', 'sucesso');
+    if(await mensPost('salvarMensalistasConfig', dados)){ MENS_CONFIG_ABERTA = false; renderMensalistas(); mostrarToast(aPartirDe ? 'Reajuste salvo: vale a partir de ' + mensRotuloMes(aPartirDe) + '.' : 'Mensalidade salva.', 'sucesso'); }
     else MENS_FORM_SUJO = true;
     return;
   }
