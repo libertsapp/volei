@@ -3841,6 +3841,13 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v27.2: 📋 Fila de mensalista por horário</summary>
+          <div>
+            <p style="line-height:1.6;">Em grupo que joga em dois horários, quem pede para ser mensalista no <strong>Meu Perfil</strong> agora escolhe a fila: <strong>1º horário</strong> ou <strong>2º horário</strong>. Cada horário tem a sua fila e o seu lugar (1º, 2º, 3º...).</p>
+            <p style="line-height:1.6;">Quem já estava na fila só marca o horário e <strong>não perde o lugar</strong>; trocar de uma fila para a outra é entrar no fim dela. O admin vê as duas filas separadas em Jogadores &gt; Mensalistas, pode pôr alguém direto na fila de um horário e, ao lançar pela fila, a pessoa já entra como mensalista do horário que escolheu.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>28/12/2026 — v27.1: 🗓️ Mensalidade com vencimento antecipado</summary>
           <div>
             <p style="line-height:1.6;">O admin agora escolhe, na engrenagem dos mensalistas, se a mensalidade <strong>vence no próprio mês</strong> (como sempre foi) ou <strong>no mês anterior</strong>. No antecipado, a mensalidade de janeiro vence, por exemplo, em <strong>30 de dezembro</strong>; em 31/12 ou 1º/01 já aparece como atrasada, e quem não pagou não entra sozinho no check-in de janeiro.</p>
@@ -4676,7 +4683,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.1">v27.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.2">v27.2</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4837,7 +4844,9 @@ function mensNormalizar(bruto){
     if(!x || typeof x !== 'object' || !txt(x.id) || !ehData(x.desde)) continue;
     const id = txt(x.id);
     if(espera.some((e)=> e.id === id) || lista.some((l)=> l.id === id && !l.ate)) continue;
-    espera.push(Object.assign({ id, desde: String(x.desde) }, x.pedido === true ? { pedido: true } : {}));
+    // jogo (v27.2) = fila do 1º ou do 2º horário; quem entrou antes disso fica sem horário escolhido
+    const jogoFila = Number(x.jogo) === 1 || Number(x.jogo) === 2 ? Number(x.jogo) : 0;
+    espera.push(Object.assign({ id, desde: String(x.desde) }, x.pedido === true ? { pedido: true } : {}, jogoFila ? { jogo: jogoFila } : {}));
   }
   // reajustes: um por mês (o último vence), em ordem, no máximo 24
   const porMes = {};
@@ -4901,6 +4910,14 @@ function mensNormalizar(bruto){
 function mensLimite(m, vagas){
   const v = Math.max(0, Math.trunc(Number(vagas)) || 0);
   return m && m.limite > 0 ? Math.min(m.limite, v * 2) : v;
+}
+// lugar de alguém na fila de espera (v27.2): cada horário tem a sua fila, então conta só quem está na frente NA MESMA
+// fila (1º horário, 2º horário ou "sem horário escolhido"). Grupo de um horário só = todos sem horário = a fila inteira.
+function mensFilaPosicao(m, id){
+  const i = m.espera.findIndex((e)=> e.id === id);
+  if(i < 0) return { posicao: 0, jogo: 0 };
+  const jogo = m.espera[i].jogo || 0;
+  return { posicao: 1 + m.espera.slice(0, i).filter((e)=> (e.jogo || 0) === jogo).length, jogo };
 }
 function mensMesDe(data){ return String(data || '').slice(0, 7); }
 // quanto custa a mensalidade de um mês: o último reajuste que já vale nele; sem reajuste, o valor base (v25.2)
@@ -5004,6 +5021,11 @@ function mensRelatorioAno(m, ano, hojeIso){
   return Object.keys(linhas).map((id)=> linhas[id]).filter((l)=> l.meses > 0);
 }
 // </mensalistas-puro>
+// o grupo joga em dois horários? (mais mensalistas do que cabe num jogo, alguém que prefere o 2º, ou fila já dividida)
+// Só nesse caso o app pergunta "fila do 1º ou do 2º horário" (v27.2); grupo de um horário só segue com a fila única.
+function mensDoisHorarios(m){
+  return m.limite > (SETTINGS.checkinVagas || 16) || mensAtivos(m).some(x=> x.jogo === 2) || m.espera.some(e=> e.jogo);
+}
 // 🗓️ quem ainda deve o valor do dia: os confirmados MENOS os mensalistas em dia (o jogo deles a mensalidade já pagou)
 function finCobraveis(dentro, data){ return (dentro || []).filter(c=> !mensCoberto(MENSALISTAS, data, c.jogadorId)); }
 
@@ -11000,17 +11022,21 @@ function renderMensalistas(){
     : (admin ? 'Defina o valor e o dia do pagamento, depois procure os jogadores para lançar como mensalistas.' : 'O admin ainda não configurou os mensalistas.');
   // busca: lançar, tirar ou pôr na fila de espera (quando o número de mensalistas está cheio)
   let htmlBusca = '';
+  const dois = mensDoisHorarios(m);
   if(admin && buscaNormalizar(MENS_BUSCA)){
     const achados = filtrarJogadores(sortByName(DATA.players), MENS_BUSCA).slice(0, 8);
     htmlBusca = achados.length ? achados.map(p=>{
       const eh = ativos.some(x=> x.id === p.id), naFila = m.espera.some(e=> e.id === p.id), pid = escapeHtml(p.id);
+      const filaJogo = (m.espera.find(e=> e.id === p.id) || {}).jogo;
       const comeca = (ativos.find(x=> x.id === p.id && x.desde > hoje) || {}).desde;
       const botao = eh ? `<button type="button" class="btn secondary" data-mens-definir="${pid}" data-mens-ativo="0">Tirar</button>`
         : (!cheio ? `<button type="button" class="btn" data-mens-definir="${pid}" data-mens-ativo="1">Lançar</button>`
           : (naFila ? `<button type="button" class="btn secondary" data-mens-fila="${pid}" data-mens-ativo="0">Tirar da fila</button>`
-            : `<button type="button" class="btn" data-mens-fila="${pid}" data-mens-ativo="1" title="O número de mensalistas está completo: guarda o lugar para a próxima vaga">Pôr na fila</button>`));
+            : (dois ? `<button type="button" class="btn" data-mens-fila="${pid}" data-mens-ativo="1" data-mens-fila-jogo="1" title="Guarda o lugar para a próxima vaga do 1º horário">Fila 1º</button>
+               <button type="button" class="btn" data-mens-fila="${pid}" data-mens-ativo="1" data-mens-fila-jogo="2" title="Guarda o lugar para a próxima vaga do 2º horário">Fila 2º</button>`
+              : `<button type="button" class="btn" data-mens-fila="${pid}" data-mens-ativo="1" title="O número de mensalistas está completo: guarda o lugar para a próxima vaga">Pôr na fila</button>`)));
       return `<div class="removido-linha">${avatarHtml(p, 'sm')}
-        <div class="removido-info"><div class="removido-nome">${nomeComApelidoHtml(p)}</div><div class="removido-jogos">${eh ? (comeca ? 'Mensalista a partir de ' + mensRotuloMes(comeca.slice(0, 7)) : 'Já é mensalista') : (naFila ? 'Na fila de espera' : (cheio ? 'Avulso · mensalistas completos' : 'Avulso'))}</div></div>
+        <div class="removido-info"><div class="removido-nome">${nomeComApelidoHtml(p)}</div><div class="removido-jogos">${eh ? (comeca ? 'Mensalista a partir de ' + mensRotuloMes(comeca.slice(0, 7)) : 'Já é mensalista') : (naFila ? 'Na fila de espera' + (filaJogo ? ' do ' + filaJogo + 'º horário' : '') : (cheio ? 'Avulso · mensalistas completos' : 'Avulso'))}</div></div>
         <div class="mens-acoes">${botao}</div></div>`;
     }).join('') : '<div class="removido-jogos" style="padding:8px 0;">Nenhum jogador com esse nome.</div>';
   }
@@ -11027,17 +11053,26 @@ function renderMensalistas(){
         ${admin ? `<div class="mens-acoes"><button type="button" class="btn secondary" data-mens-definir="${eid}" data-mens-ativo="0" title="Desistir do lançamento">✕</button></div>` : ''}
       </div>`;
     }).join('') : '';
-  poe('mens-fila', htmlFuturos + (m.espera.length ? `<div class="mens-fila-titulo">📋 Fila de espera para mensalista (${m.espera.length})</div>`
-    + m.espera.map((e, i)=>{
-      const p = getPlayer(e.id), eid = escapeHtml(e.id);
-      return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
-        <div class="removido-info"><div class="removido-nome">${i + 1}º ${escapeHtml(mensNomeDe(e.id))}</div>
-          <div class="removido-jogos">na fila desde ${dataCurta(e.desde)}${e.pedido ? ' · pediu pelo app' : ''}${i === 0 && !cheio ? ' · <strong>abriu vaga: pode lançar</strong>' : ''}</div></div>
-        ${admin ? `<div class="mens-acoes">
-          <button type="button" class="btn${cheio ? ' secondary' : ''}" data-mens-definir="${eid}" data-mens-ativo="1"${cheio ? ' disabled title="Sem vaga de mensalista no momento"' : ''}>Lançar</button>
-          <button type="button" class="btn secondary" data-mens-fila="${eid}" data-mens-ativo="0" title="Tirar da fila">✕</button></div>` : ''}
-      </div>`;
-    }).join('') : ''));
+  // v27.2: com dois horários, uma fila para cada um (e uma terceira com quem ainda não escolheu)
+  const filaLinha = (e)=>{
+    const p = getPlayer(e.id), eid = escapeHtml(e.id), lugar = mensFilaPosicao(m, e.id).posicao;
+    // "abriu vaga" olha o horário da fila: só vale se aquele horário ainda tem lugar (as vagas de um jogo)
+    const temLugar = !cheio && (!e.jogo || ativos.filter(x=> x.jogo === e.jogo).length < vagas);
+    return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
+      <div class="removido-info"><div class="removido-nome">${lugar}º ${escapeHtml(mensNomeDe(e.id))}</div>
+        <div class="removido-jogos">na fila desde ${dataCurta(e.desde)}${e.pedido ? ' · pediu pelo app' : ''}${lugar === 1 && temLugar ? ' · <strong>abriu vaga: pode lançar</strong>' : ''}</div></div>
+      ${admin ? `<div class="mens-acoes">
+        ${dois ? `<button type="button" class="btn secondary" data-mens-fila="${eid}" data-mens-ativo="1" data-mens-fila-jogo="${e.jogo === 1 ? 2 : 1}" title="Fila em que a pessoa espera. Toque para trocar (ela não perde o lugar).">${e.jogo ? e.jogo + 'º horário' : 'Escolher horário'}</button>` : ''}
+        <button type="button" class="btn${cheio ? ' secondary' : ''}" data-mens-definir="${eid}" data-mens-ativo="1"${cheio ? ' disabled title="Sem vaga de mensalista no momento"' : ''}>Lançar</button>
+        <button type="button" class="btn secondary" data-mens-fila="${eid}" data-mens-ativo="0" title="Tirar da fila">✕</button></div>` : ''}
+    </div>`;
+  };
+  const filaGrupo = (titulo, itens)=> itens.length ? `<div class="mens-fila-titulo">${titulo} (${itens.length})</div>` + itens.map(filaLinha).join('') : '';
+  poe('mens-fila', htmlFuturos + (!m.espera.length ? '' : (m.espera.some(e=> e.jogo)
+    ? filaGrupo('📋 Fila de espera · 1º horário', m.espera.filter(e=> e.jogo === 1))
+      + filaGrupo('📋 Fila de espera · 2º horário', m.espera.filter(e=> e.jogo === 2))
+      + filaGrupo('📋 Fila de espera · sem horário escolhido', m.espera.filter(e=> !e.jogo))
+    : filaGrupo('📋 Fila de espera para mensalista', m.espera))));
   // lista de pagamento do mês
   document.getElementById('mens-mes-rotulo').textContent = mensRotuloMes(mes);
   const ids = mensDoMes(m, mes).sort((a, b)=> mensNomeDe(a).localeCompare(mensNomeDe(b), 'pt-BR'));
@@ -11251,15 +11286,25 @@ function mensCartaoPerfilHtml(id){
       <div class="mens-hist">${hist.map(h=> `<span class="mens-chip ${h.situacao}" title="${rotulos[h.situacao]}">${h.situacao === 'pago' ? '✅' : h.situacao === 'atrasado' ? '⚠️' : h.situacao === 'prazo' ? '🕒' : '—'} ${mensRotuloMes(h.mes)}</span>`).join('')}</div>
     </div>`;
   }
-  const pos = m.espera.findIndex(e=> e.id === id);
+  const lugar = mensFilaPosicao(m, id), naFila = lugar.posicao > 0, dois = mensDoisHorarios(m);
   const cheio = mensAtivos(m).length >= mensLimite(m, SETTINGS.checkinVagas || 16);
+  // v27.2: em grupo de dois horários a pessoa escolhe a fila (1º ou 2º) ao pedir, e pode trocar depois
+  let botoes;
+  if(!naFila) botoes = dois
+    ? '<button type="button" class="btn" data-mens-pedir="1" data-mens-pedir-jogo="1">🙋 Quero o 1º horário</button><button type="button" class="btn" data-mens-pedir="1" data-mens-pedir-jogo="2">🙋 Quero o 2º horário</button>'
+    : '<button type="button" class="btn" data-mens-pedir="1">🙋 Quero ser mensalista</button>';
+  else botoes = (dois ? (lugar.jogo
+      ? `<button type="button" class="btn secondary" data-mens-pedir="1" data-mens-pedir-jogo="${lugar.jogo === 1 ? 2 : 1}" data-mens-pedir-troca="1">Trocar para o ${lugar.jogo === 1 ? 2 : 1}º horário</button>`
+      : '<button type="button" class="btn" data-mens-pedir="1" data-mens-pedir-jogo="1">Prefiro o 1º horário</button><button type="button" class="btn" data-mens-pedir="1" data-mens-pedir-jogo="2">Prefiro o 2º horário</button>') : '')
+    + '<button type="button" class="btn secondary" data-mens-pedir="0">Sair da fila</button>';
   return `<div class="mens-perfil" role="group" aria-label="Mensalistas do grupo">
     <h3>🗓️ Mensalista</h3>
-    <p>${pos > -1 ? 'Você está na fila de espera para mensalista (' + (pos + 1) + 'º). O admin lança quando houver vaga.'
+    <p>${naFila ? 'Você está na fila de espera para mensalista' + (lugar.jogo ? ' do <strong>' + lugar.jogo + 'º horário</strong>' : '') + ' (' + lugar.posicao + 'º). O admin lança quando houver vaga.'
+        + (dois && !lugar.jogo ? ' Diga qual horário você prefere (você não perde o lugar).' : '')
       : 'Mensalista paga ' + (valor ? finFormatar(finCentavos(valor)) + ' ' : '') + 'por mês (' + mensRegraDia(m) + '), entra sozinho no check-in e não paga o valor de cada jogo.'
-        + (cheio ? ' As vagas de mensalista estão completas: seu pedido entra na fila de espera.' : '')}</p>
-    <div class="acoes-linha">${pos > -1 ? '<button type="button" class="btn secondary" data-mens-pedir="0">Sair da fila</button>'
-      : '<button type="button" class="btn" data-mens-pedir="1">🙋 Quero ser mensalista</button>'}</div>
+        + (cheio ? ' As vagas de mensalista estão completas: seu pedido entra na fila de espera.' : '')
+        + (dois ? ' Escolha o horário em que você quer jogar: cada horário tem a sua fila.' : '')}</p>
+    <div class="acoes-linha">${botoes}</div>
   </div>`;
 }
 document.getElementById('meuperfil-content').addEventListener('click', async (e)=>{
@@ -11298,10 +11343,12 @@ document.getElementById('meuperfil-content').addEventListener('click', async (e)
   }
   const pedir = e.target.closest('[data-mens-pedir]');
   if(!pedir) return;
-  const ativo = pedir.dataset.mensPedir === '1';
+  const ativo = pedir.dataset.mensPedir === '1', jogoFila = Number(pedir.dataset.mensPedirJogo) || 0;
+  // trocar de uma fila para a outra é entrar no fim dela: avisa antes
+  if(pedir.dataset.mensPedirTroca && !confirm('Trocar para a fila do ' + jogoFila + 'º horário?\n\nVocê entra no fim dessa fila e perde o lugar que tinha na outra.')) return;
   pedir.disabled = true;
-  if(await finPost('pedirMensalista', { ativo })){
-    mostrarToast(ativo ? 'Pedido enviado: você está na fila de espera para mensalista.' : 'Você saiu da fila de espera.', 'sucesso');
+  if(await finPost('pedirMensalista', Object.assign({ ativo }, jogoFila ? { jogo: jogoFila } : {}))){
+    mostrarToast(ativo ? (jogoFila ? 'Você está na fila de espera do ' + jogoFila + 'º horário.' : 'Pedido enviado: você está na fila de espera para mensalista.') : 'Você saiu da fila de espera.', 'sucesso');
     renderMeuPerfil();
   } else pedir.disabled = false;
 });
@@ -11396,7 +11443,8 @@ document.getElementById('mensalistas-corpo').addEventListener('click', async (e)
   if(fila){
     const id = fila.dataset.mensFila, ativo = fila.dataset.mensAtivo === '1', nome = mensNomeDe(id);
     fila.disabled = true;
-    if(await mensPost('filaMensalista', { jogadorId: id, ativo })) mostrarToast(ativo ? nome + ' entrou na fila de espera para mensalista.' : nome + ' saiu da fila de espera.', 'sucesso');
+    const filaJogo = Number(fila.dataset.mensFilaJogo) || 0; // 1 ou 2 = fila daquele horário (v27.2)
+    if(await mensPost('filaMensalista', Object.assign({ jogadorId: id, ativo }, filaJogo ? { jogo: filaJogo } : {}))) mostrarToast(ativo ? nome + ' está na fila de espera' + (filaJogo ? ' do ' + filaJogo + 'º horário.' : ' para mensalista.') : nome + ' saiu da fila de espera.', 'sucesso');
     else fila.disabled = false;
     return;
   }
@@ -16390,7 +16438,7 @@ function finDetalheLegivel(acao, detalhe){
     return `${escapeHtml(d.jogadorNome || '')} — ${finFormatar(finCentavos(d.valor))}${quando ? ' (' + quando + ')' : ''}${d.observacao ? ' · ' + escapeHtml(d.observacao) : ''}`;
   if(acao === 'salvarMensalistasConfig' && d.depois) return `${finFormatar(finCentavos(d.depois.valor))} por mês · pagamento até o dia ${d.depois.dia}${d.depois.limite ? ' · até ' + d.depois.limite + ' mensalistas' : ''}${(d.depois.valores || []).map(v=> ' · ' + finFormatar(finCentavos(v.valor)) + ' a partir de ' + mensRotuloMes(v.desde)).join('')}`;
   if(acao === 'definirMensalista') return `${escapeHtml(d.jogadorNome || '')} ${d.jogo ? 'passou a preferir o ' + d.jogo + 'º horário' : (d.ativo ? 'virou mensalista' : 'deixou de ser mensalista')}`;
-  if(acao === 'filaMensalista') return `${escapeHtml(d.jogadorNome || '')} ${d.ativo ? (d.pedido ? 'pediu para ser mensalista (fila de espera)' : 'entrou na fila de espera') : 'saiu da fila de espera'}`;
+  if(acao === 'filaMensalista') return `${escapeHtml(d.jogadorNome || '')} ${d.ativo ? (d.pedido ? 'pediu para ser mensalista (fila de espera)' : 'entrou na fila de espera') + (d.jogo ? ' do ' + d.jogo + 'º horário' : '') : 'saiu da fila de espera'}`;
   if(acao === 'marcarMensalidade' || acao === 'desmarcarMensalidade')
     return `${escapeHtml(d.jogadorNome || '')} — ${finFormatar(finCentavos(d.valor))} (${d.mes ? mensRotuloMes(d.mes) : ''})`;
   if(acao === 'salvarFinDia' && d.depois)
