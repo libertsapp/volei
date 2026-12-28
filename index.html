@@ -671,14 +671,14 @@
   .removido-linha .removido-info{flex:1;min-width:0;}
   .removido-linha .removido-nome{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .removido-linha .removido-jogos{color:var(--muted);font-size:12px;}
-  /* celular/tablet (toque sem hover): editar/excluir jogador saem do cartão e passam a ser por pressão longa
-     (ver ligarPressaoLongaJogadores). No computador nada muda: os botões continuam no cartão e o aviso não aparece. */
-  .player-list-aviso{display:none;color:var(--danger);font-size:11px;opacity:.85;margin:0 2px;}
+  /* celular/tablet (toque sem hover): os dois botões de editar/excluir viram um só, "⋯", que abre o menu
+     (abrirMenuAcoesJogador). No computador nada muda: os dois botões continuam no cartão. */
+  .player-list .icon-btn.jc-mais{display:none;width:44px;height:30px;padding:0;border-radius:20px;border:1px solid var(--glass-borda);cursor:pointer;
+    background:color-mix(in srgb, var(--accent) 7%, transparent);color:var(--accent);font:700 20px/1 'Work Sans',sans-serif;letter-spacing:1px;
+    -webkit-tap-highlight-color:transparent;}
   @media (hover:none) and (pointer:coarse){
-    .player-list-aviso{display:block;}
     .player-list .icon-btn[data-edit], .player-list .icon-btn[data-remove]{display:none;}
-    /* sem isso o segurar do dedo seleciona o texto / abre o menu do navegador antes dos 2 segundos */
-    .player-list .jogador-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+    .player-list .icon-btn.jc-mais{display:grid;place-items:center;}
   }
   .player-row{
     display:flex;align-items:center;justify-content:space-between;
@@ -2871,6 +2871,38 @@
     .tab-btn.active .tab-icon{transform:translateY(-1px) scale(1.13);}
   }
   @media (prefers-reduced-motion: reduce){ .hud-cta::after{display:none;} }
+  /* ---------- v24.1: "Seu resumo", pendências de quem organiza e busca em Jogadores ---------- */
+  .resumo-eu, .pend-painel{margin:0 0 16px;}
+  .resumo-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .resumo-bloco{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:12px 14px;border:none;border-radius:14px;cursor:pointer;
+    text-align:left;font-family:'Work Sans',sans-serif;color:var(--chalk);background:var(--grad-neutro);-webkit-tap-highlight-color:transparent;
+    box-shadow:inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255,255,255,.08), 0 var(--lip) 0 var(--lip-neutro);
+    transition:transform .12s var(--ease-out), box-shadow .12s var(--ease-out);animation:v24-sobe .4s var(--ease-out) both;}
+  .resumo-bloco:active{transform:translateY(var(--lip));box-shadow:inset 0 2px 5px rgba(0,0,0,.3), inset 0 0 0 1px var(--accent);}
+  .resumo-bloco b{font:400 26px/1.1 'Anton',sans-serif;letter-spacing:.5px;color:var(--accent);white-space:nowrap;}
+  .resumo-bloco.dinheiro b{font-size:20px;line-height:1.43;}
+  .resumo-bloco small{font-size:11px;line-height:1.3;color:var(--muted);}
+  .resumo-bloco.tom-alerta b{color:var(--danger);}
+  .resumo-bloco.tom-ok b{color:#3fbf74;}
+  .resumo-bloco:nth-child(2){animation-delay:.04s;} .resumo-bloco:nth-child(3){animation-delay:.08s;} .resumo-bloco:nth-child(4){animation-delay:.12s;}
+  .pend-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;
+    background:var(--ball-yellow);color:#111;font:700 11px 'Work Sans',sans-serif;letter-spacing:0;vertical-align:middle;}
+  .pend-lista{display:flex;flex-direction:column;gap:8px;}
+  .pend-item{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:none;border-radius:14px;cursor:pointer;text-align:left;
+    font:600 13px 'Work Sans',sans-serif;color:var(--chalk);background:var(--grad-neutro);-webkit-tap-highlight-color:transparent;
+    box-shadow:inset 0 0 0 1px var(--line), inset 4px 0 0 var(--ball-yellow), 0 var(--lip) 0 var(--lip-neutro);
+    transition:transform .12s var(--ease-out), box-shadow .12s var(--ease-out);}
+  .pend-item:active{transform:translateY(var(--lip));box-shadow:inset 0 2px 5px rgba(0,0,0,.3), inset 4px 0 0 var(--ball-yellow);}
+  .pend-item > i{flex:none;font-size:19px;color:var(--ball-yellow);}
+  .pend-item > span{flex:1;min-width:0;line-height:1.35;}
+  .pend-item > b{flex:none;font-size:12px;color:var(--accent);white-space:nowrap;}
+  .jog-busca{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 12px;}
+  .jog-busca > i{position:absolute;left:12px;font-size:17px;color:var(--muted);pointer-events:none;}
+  .jog-busca input{flex:1;min-width:0;padding-left:36px;}
+  .jog-busca span{flex:none;font-size:12px;color:var(--muted);white-space:nowrap;}
+  @media (max-width:640px){ .resumo-grade{grid-template-columns:repeat(2,1fr);} }
+  @media (min-width:1100px){ .pend-lista{display:grid;grid-template-columns:1fr 1fr;} }
+  @media (prefers-reduced-motion:reduce){ .resumo-bloco{animation:none;} }
 </style>
 </head>
 <body>
@@ -3045,6 +3077,9 @@
       <div id="destaque-ano-card" class="destaque-ano" style="display:none;"></div>
       <!-- 🚀 HUD do próximo jogo (v22.0): data, hora, vagas e quem já confirmou (renderHuds) -->
       <div id="inicio-hud"></div>
+      <!-- 📌 o que espera ação de quem organiza e 👤 "Seu resumo" (v24.1): ver renderPainelDoInicio -->
+      <div id="inicio-pendencias" class="pend-painel" style="display:none;"></div>
+      <div id="inicio-resumo" class="resumo-eu" style="display:none;"></div>
       <!-- 🔎 atalhos "Descobrir" (v24.0): perguntas prontas que levam direto ao dado (ver renderAtalhosDoInicio) -->
       <div id="inicio-atalhos" class="atalhos" style="display:none;"></div>
       <!-- 🗳️ votação do Craque/Bola Murcha (v19.1): aberta = convite pra votar; fechada há pouco = resultado (renderVotacaoCard) -->
@@ -3348,6 +3383,12 @@
           <div id="faltas-lista"></div>
         </div>
       </details>
+      <!-- 🔎 filtro da lista (v24.1): some quando o grupo ainda tem poucos jogadores (renderPlayers) -->
+      <div class="jog-busca" id="jog-busca-wrap" style="display:none;">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="search" id="player-search" placeholder="Procurar jogador pelo nome" autocomplete="off" aria-label="Procurar jogador pelo nome ou apelido">
+        <span id="player-search-conta" aria-live="polite"></span>
+      </div>
       <div class="player-list" id="player-list"></div>
       <!-- jogadores removidos que têm jogos: começa fechado; visível (mesmo vazio) só pra quem pode reativar (renderJogadoresRemovidos) -->
       <details class="dash-accordion" id="removidos-sec" style="display:none;margin-top:14px;">
@@ -3609,16 +3650,27 @@
       <h2 class="section-title">Informações</h2>
 
       <div class="subtabs" id="info-subtabs">
-        <button data-infomode="changelog" class="active">📋 Log de Alterações</button>
-        <button data-infomode="comofunciona">ℹ️ Como funciona</button>
+        <button data-infomode="comofunciona" class="active">ℹ️ Como funciona</button>
+        <button data-infomode="changelog">📋 Novidades</button>
       </div>
 
-      <div id="info-changelog">
+      <div id="info-changelog" style="display:none;">
         <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px;">
           Resumo das principais mudanças e correções do app — mais recente primeiro.
         </p>
 
         <details class="dash-accordion" open>
+          <summary>27/12/2026 — v24.1: 👤 Seu resumo + 📌 pendências de quem organiza</summary>
+          <div>
+            <p style="line-height:1.6;"><strong>👤 Seu resumo:</strong> quem entra com a conta e está ligado a um jogador vê, logo no Início, sua <strong>posição no ranking</strong>, a <strong>sequência sem faltar</strong>, o <strong>aproveitamento</strong> e a <strong>situação do pagamento</strong> (em dia, valor em aberto ou crédito). Cada quadro leva ao detalhe.</p>
+            <p style="line-height:1.6;"><strong>📌 Esperando você:</strong> para quem organiza, o Início lista o que está parado — rodada sorteada sem placar, pedidos de conta para aprovar, confirmados que ainda não pagaram, dívidas em aberto e check-in por abrir. Um toque leva ao lugar certo. Sem nada pendente, a lista some.</p>
+            <p style="line-height:1.6;"><strong>🔎 Procurar jogador:</strong> a tela Jogadores ganhou um campo que filtra a lista pelo nome ou apelido, sem ligar para acento.</p>
+            <p style="line-height:1.6;"><strong>⋯ Editar ou excluir no celular:</strong> em vez de segurar o dedo no cartão por 2 segundos, agora há um botão <strong>⋯</strong> no próprio cartão do jogador (só para quem pode editar).</p>
+            <p style="line-height:1.6;"><strong>ℹ️ Como funciona primeiro:</strong> a tela de informações abre na explicação do app; as novidades ficam na aba ao lado.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>27/12/2026 — v24.0: ✨ Visual novo + 🔍 busca no app</summary>
           <div>
             <p style="line-height:1.6;"><strong>🔍 O que você procura?</strong> O app ganhou uma <strong>busca</strong> (a lupa no topo; no computador, <strong>Ctrl+K</strong>). Digite o que quer — um nome de jogador, “pix”, “times”, “ranking” — e ela leva direto ao lugar certo. Sem digitar nada, já mostra sugestões.</p>
@@ -4246,7 +4298,7 @@
         </details>
       </div>
 
-      <div id="info-comofunciona" style="display:none;">
+      <div id="info-comofunciona">
       <p style="font-size:13px;color:var(--chalk-dim);line-height:1.7;">
         <strong>Login com Google:</strong> entrar não é obrigatório — qualquer pessoa vê tudo e faz check-in sem login.
         Entrar serve pra dizer <em>quem</em> você é: o administrador define seu perfil
@@ -4353,7 +4405,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 24.0">v24.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 24.1">v24.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -6288,6 +6340,8 @@ async function atualizarAvisoUsuariosPendentes(){
     if(banner) banner.style.display = 'none';
     if(navBadge) navBadge.style.display = 'none';
     if(maisBadge) maisBadge.style.display = 'none';
+    CONTAS_PENDENTES = 0;
+    if(typeof renderPainelDoInicio === 'function') renderPainelDoInicio();
     return;
   }
   const usuarios = await carregarUsuarios(true); // automático: sem pop-up (ver carregarUsuarios)
@@ -6298,8 +6352,12 @@ async function atualizarAvisoUsuariosPendentes(){
     el.textContent = String(pendentes);
     el.style.display = pendentes > 0 ? 'inline-flex' : 'none';
   });
+  // v24.1: o aviso solto no topo do Início deu lugar a um item da lista "Esperando você" (renderPendenciasDoOrganizador);
+  // só continua aparecendo para quem aprova contas mas não organiza rodada, que não vê essa lista
+  CONTAS_PENDENTES = pendentes;
+  if(typeof renderPainelDoInicio === 'function') renderPainelDoInicio();
   if(banner){
-    if(pendentes > 0){
+    if(pendentes > 0 && !temPermissao('addRound')){
       document.getElementById('usuarios-pendentes-texto').textContent = pendentes === 1
         ? 'Há 1 pedido (vínculo de conta ou entrada no grupo) aguardando sua aprovação.'
         : 'Há ' + pendentes + ' pedidos (vínculo de conta ou entrada no grupo) aguardando sua aprovação.';
@@ -8721,6 +8779,41 @@ function telaDoEndereco(hash, telas){
   const v = String(hash || '').replace(/^#/, '');
   return v && (telas || []).includes(v) ? v : '';
 }
+// Lista de jogadores filtrada pelo que foi digitado (nome ou apelido, sem ligar para acento). Campo vazio = todos.
+function filtrarJogadores(lista, termo){
+  const t = buscaNormalizar(termo);
+  if(!t) return lista || [];
+  return (lista || []).filter(p=> buscaNormalizar((p.apelido || '') + ' ' + (p.nome || '')).includes(t));
+}
+// 💰 Situação de pagamento de uma pessoa. d (centavos): dividas = pendências antigas; jogo = o que falta pagar do jogo
+// com check-in aberto; credito = saldo a favor. fmt escreve o dinheiro. Dívida fala mais alto que crédito.
+function resumoFinanceiro(d, fmt){
+  const n = (v)=> Math.max(0, Math.round(Number(v) || 0));
+  const dividas = n(d && d.dividas), jogo = n(d && d.jogo), credito = n(d && d.credito);
+  if(dividas > 0) return { tom: 'alerta', valor: fmt(dividas + jogo), rotulo: jogo ? 'em aberto, somando o jogo da lista' : 'em aberto' };
+  if(jogo > 0 && credito >= jogo) return { tom: 'credito', valor: fmt(credito), rotulo: 'de crédito: cobre o jogo da lista' };
+  if(jogo > 0) return { tom: 'alerta', valor: fmt(jogo), rotulo: 'a pagar do jogo da lista' };
+  if(credito > 0) return { tom: 'credito', valor: fmt(credito), rotulo: 'de crédito' };
+  return { tom: 'ok', valor: 'Em dia', rotulo: 'nada a pagar' };
+}
+// 📌 O que espera ação de quem organiza, do mais urgente para o menos. d = contagens (semCheckin é sim/não);
+// o que está zerado fica de fora, então lista vazia = nada pendente. Só entra o que se resolve com uma ação:
+// "sumidos" ficou de fora de propósito (é um estado que dura meses e deixaria a lista sempre cheia).
+function pendenciasDoOrganizador(d){
+  d = d || {};
+  const pl = (n, um, varios)=> n === 1 ? um : varios.replace('#', n);
+  const itens = [];
+  if(d.rascunhos > 0) itens.push({ id: 'placar', ic: 'broadcast', n: d.rascunhos, acao: 'Lançar',
+    texto: pl(d.rascunhos, '1 rodada sorteada aguardando o placar', '# rodadas sorteadas aguardando o placar') });
+  if(d.contas > 0) itens.push({ id: 'contas', ic: 'user-check', n: d.contas, acao: 'Aprovar',
+    texto: pl(d.contas, '1 pedido de conta para aprovar', '# pedidos de conta para aprovar') });
+  if(d.semPagar > 0) itens.push({ id: 'pagamentos', ic: 'cash', n: d.semPagar, acao: 'Marcar',
+    texto: pl(d.semPagar, '1 confirmado ainda não pagou o jogo', '# confirmados ainda não pagaram o jogo') });
+  if(d.semCheckin) itens.push({ id: 'checkin', ic: 'lock-open', n: 1, acao: 'Abrir', texto: 'O check-in do próximo jogo ainda não foi aberto' });
+  if(d.dividas > 0) itens.push({ id: 'dividas', ic: 'alert-triangle', n: d.dividas, acao: 'Ver',
+    texto: pl(d.dividas, '1 dívida antiga em aberto', '# dívidas antigas em aberto') });
+  return itens;
+}
 // </busca-puro>
 
 // Palavras que as pessoas usam para cada tela (o rótulo do menu já entra sozinho).
@@ -8740,7 +8833,7 @@ const BUSCA_TELAS = {
   amistosos: { chaves: ['outro grupo', 'desafio', 'jogo contra', 'liga'], sub: 'Jogos contra outros grupos' },
   financeiro: { chaves: ['dinheiro', 'pix', 'pagar', 'caixa', 'mensalidade', 'quanto devo', 'credito'], sub: 'Caixa, pagamentos e créditos' },
   usuarios: { chaves: ['contas', 'aprovar', 'vinculo', 'cargo', 'organizador', 'admin', 'usuarios'], sub: 'Aprovar contas e definir cargos' },
-  info: { chaves: ['ajuda', 'info', 'novidades', 'regras', 'log de alteracoes', 'versao'], sub: 'Novidades e explicação de cada parte do app' }
+  info: { chaves: ['ajuda', 'info', 'novidades', 'regras', 'log de alteracoes', 'versao'], sub: 'Explicação de cada parte do app e novidades' }
 };
 // Vai para uma tela e, logo depois, rola até um bloco dela e pisca um contorno nele.
 function buscaIr(tela, seletor, antes){
@@ -8787,6 +8880,8 @@ const BUSCA_PERGUNTAS = [
     ir: ()=> buscaIr('dashboard', '#view-dashboard details.dash-accordion:not([open])') },
   { id: 'passoapasso', ic: 'route', rotulo: 'Passo a passo do app', sub: 'Uma volta rápida para quem está chegando', chaves: ['tour', 'tutorial', 'como usar', 'primeira vez', 'ajuda'],
     ir: ()=> abrirTour() },
+  { id: 'novidades', ic: 'news', rotulo: 'O que mudou no app (novidades)', sub: 'A lista de versões, a mais recente primeiro', chaves: ['novidades', 'versao', 'atualizacao', 'log de alteracoes', 'mudancas', 'o que ha de novo'],
+    ir: ()=> buscaIr('info', null, ()=> document.querySelector('[data-infomode="changelog"]')?.click()) },
   { id: 'sugestao', ic: 'message-report', rotulo: 'Relatar um problema ou dar uma ideia', sub: 'Mensagem direto para quem cuida do app', chaves: ['bug', 'erro', 'sugestao', 'ideia', 'problema', 'reclamar'],
     ir: ()=> abrirRelatarBug() },
   { id: 'conta', ic: 'user-circle', rotulo: 'Minha conta e sair', sub: 'Sair deste aparelho ou de todos', chaves: ['sair', 'logout', 'deslogar', 'conta', 'trocar conta'], para: 'logado',
@@ -8974,6 +9069,101 @@ document.getElementById('inicio-atalhos').addEventListener('click', (e)=>{
   BUSCA_PERGUNTAS.find(p=> p.id === b.dataset.atalho)?.ir();
 });
 
+/* ---------- v24.1: 📌 pendências de quem organiza e 👤 "Seu resumo" no Início ---------- */
+var CONTAS_PENDENTES = 0; // pedidos de vínculo/entrada aguardando (quem conta é atualizarAvisoUsuariosPendentes)
+// as chaves do financeiro que valem na data: uma só (o dia inteiro) ou uma por jogo, quando o dia é "separado por jogo"
+function chavesFinDoDia(data){
+  const dia = finDia(FINANCEIRO, data);
+  return (dia && dia.porJogo && jogosDoDia(SETTINGS, CHECKINS, data).length > 1) ? [1, 2] : [null];
+}
+// quem está confirmado (dentro das vagas) no check-in aberto e ainda não pagou: [{ jogadorId, valor em centavos }]
+function semPagarNoCheckin(){
+  const data = SETTINGS.checkinDataAberta;
+  if(!data) return [];
+  const out = [];
+  chavesFinDoDia(data).forEach(chave=>{
+    const cfg = cfgFinDaChave(FINANCEIRO, data, chave);
+    if(!cfg || finSemJogo(cfg) || !(finCentavos(cfg.valorPessoa) > 0)) return;
+    const view = finViewDaChave(FINANCEIRO, data, chave);
+    finPendentes(view, data, confirmadosPelaChave(SETTINGS, CHECKINS, data, chave))
+      .forEach(c=> out.push({ jogadorId: c.jogadorId, valor: finCentavos(cfg.valorPessoa) }));
+  });
+  return out;
+}
+function renderPendenciasDoOrganizador(){
+  const caixa = document.getElementById('inicio-pendencias');
+  if(!caixa) return;
+  let itens = [];
+  if(temPermissao('addRound')){
+    const hoje = hojeLocalIso(), data = SETTINGS.checkinDataAberta;
+    itens = pendenciasDoOrganizador({
+      rascunhos: DATA.rounds.filter(r=> r.rascunho).length,
+      contas: temPermissao('listarUsuarios') ? CONTAS_PENDENTES : 0,
+      // antes do dia do jogo ninguém pagou ainda mesmo: só vira pendência a partir do dia
+      semPagar: (data && data <= hoje && temPermissao('marcarPagamento')) ? semPagarNoCheckin().length : 0,
+      semCheckin: !data,
+      dividas: finPendenciasAtivas(FINANCEIRO).length
+    });
+  }
+  caixa.style.display = itens.length ? '' : 'none';
+  const html = !itens.length ? '' : `<p class="atalhos-titulo">Esperando você<span class="pend-n">${itens.length}</span></p><div class="pend-lista">`
+    + itens.map(it=> `<button type="button" class="pend-item" data-pend="${it.id}" data-som="nav"><i class="ti ti-${it.ic}" aria-hidden="true"></i><span>${escapeHtml(it.texto)}</span><b>${it.acao} ›</b></button>`).join('')
+    + '</div>';
+  if(caixa.innerHTML !== html) caixa.innerHTML = html;
+}
+document.getElementById('inicio-pendencias').addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-pend]');
+  if(!b) return;
+  const pergunta = (id)=> BUSCA_PERGUNTAS.find(p=> p.id === id)?.ir();
+  const id = b.dataset.pend;
+  if(id === 'placar') pergunta('lancar');
+  else if(id === 'contas') abrirTelaVia('usuarios');
+  else if(id === 'pagamentos') pergunta('cobrar');
+  else if(id === 'checkin') pergunta('abrircheckin');
+  else if(id === 'dividas') buscaIr('financeiro', '#fin-pendencias-sec');
+});
+function renderResumoEu(){
+  const caixa = document.getElementById('inicio-resumo');
+  if(!caixa) return;
+  const id = AUTH.logado ? AUTH.jogadorId : '';
+  if(!id || !getPlayer(id)){ caixa.style.display = 'none'; if(caixa.innerHTML) caixa.innerHTML = ''; return; }
+  // ranking do ano; na virada (ainda sem rodada no ano novo) vale o do ano que acabou
+  let ano = new Date().getFullYear(), ranking = computeRanking(String(ano));
+  if(!ranking.length){ ano -= 1; ranking = computeRanking(String(ano)); }
+  const pos = ranking.findIndex(r=> r.id === id);
+  const sequencia = computeSequenciaAtualPresenca(id);
+  const indice = indiceDe(id, 'geral');
+  const devoDoJogo = semPagarNoCheckin().filter(x=> String(x.jogadorId) === String(id)).reduce((s, x)=> s + x.valor, 0);
+  const fin = resumoFinanceiro({
+    dividas: finPendenciasDe(FINANCEIRO, id).reduce((s, p)=> s + finCentavos(p.valor), 0),
+    jogo: devoDoJogo,
+    credito: finCreditoDe(FINANCEIRO, id)
+  }, finFormatar);
+  const bloco = (chave, valor, legenda, classe)=> `<button type="button" class="resumo-bloco${classe ? ' ' + classe : ''}" data-resumo="${chave}" data-som="nav"><b>${valor}</b><small>${legenda}</small></button>`;
+  const html = '<p class="atalhos-titulo">Seu resumo</p><div class="resumo-grade">'
+    + bloco('ranking', pos > -1 ? (pos + 1) + 'º' : '—', pos > -1 ? 'no ranking de ' + ano : 'ainda fora do ranking de ' + ano)
+    + bloco('sequencia', sequencia, sequencia === 1 ? 'jogo seguido sem faltar' : 'jogos seguidos sem faltar')
+    + bloco('aproveitamento', indice ? indice.valor + '%' : '—', 'de aproveitamento')
+    + bloco('financeiro', escapeHtml(fin.valor), escapeHtml(fin.rotulo), 'dinheiro tom-' + fin.tom)
+    + '</div>';
+  caixa.style.display = '';
+  if(caixa.innerHTML !== html) caixa.innerHTML = html;
+}
+document.getElementById('inicio-resumo').addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-resumo]');
+  if(!b || !AUTH.jogadorId) return;
+  const chave = b.dataset.resumo;
+  if(chave === 'ranking') BUSCA_PERGUNTAS.find(p=> p.id === 'posicao')?.ir();
+  else if(chave === 'sequencia') abrirTelaVia('meuperfil');
+  else if(chave === 'aproveitamento'){ if(indiceDe(AUTH.jogadorId, 'geral')) abrirIndice(AUTH.jogadorId, 'geral'); else abrirTelaVia('meuperfil'); }
+  else if(chave === 'financeiro') abrirTelaVia(telasDoMenu().includes('financeiro') ? 'financeiro' : 'checkin');
+});
+// Um erro aqui não pode derrubar o resto do Início: os dois blocos são um extra.
+function renderPainelDoInicio(){
+  try{ renderPendenciasDoOrganizador(); renderResumoEu(); }
+  catch(e){ console.error('Falha ao montar o painel do Início', e); }
+}
+
 /* ---------- menu: grupos sem botão visível somem; marcador da barra de baixo ---------- */
 function menuAtualizarGrupos(){
   document.querySelectorAll('.nav-grupo, .mais-grupo').forEach(g=>{
@@ -8982,6 +9172,7 @@ function menuAtualizarGrupos(){
   });
   renderPassosDoJogo();
   renderAtalhosDoInicio();
+  renderPainelDoInicio();
   tabIndPosicionar();
 }
 function tabIndPosicionar(){
@@ -10244,6 +10435,7 @@ async function reativarJogadorRemovido(id){
   renderPlayers();
 }
 
+var JOG_BUSCA = ''; // o que está digitado no campo "Procurar jogador" (var: renderPlayers pode rodar cedo)
 function renderPlayers(){
   const selRecrutador = document.getElementById('new-player-recrutador');
   if(selRecrutador) selRecrutador.innerHTML = opcoesRecrutadorHtml(selRecrutador.value, '');
@@ -10256,21 +10448,26 @@ function renderPlayers(){
   renderConvidadosFrequentes();
   renderListaFaltas();
   const list = document.getElementById('player-list');
+  // o campo de busca só ajuda quando a lista já é comprida; com filtro ativo ele nunca some
+  const buscaWrap = document.getElementById('jog-busca-wrap');
+  if(buscaWrap) buscaWrap.style.display = (DATA.players.length > 5 || JOG_BUSCA) ? '' : 'none';
   if(DATA.players.length===0){
     list.innerHTML = '<div class="empty"><i class="ti ti-users"></i>Nenhum jogador cadastrado ainda. Adicione o primeiro acima.</div>';
     return;
   }
-  const sorted = sortByName(DATA.players);
+  const sorted = filtrarJogadores(sortByName(DATA.players), JOG_BUSCA);
+  const conta = document.getElementById('player-search-conta');
+  if(conta) conta.textContent = buscaNormalizar(JOG_BUSCA) ? sorted.length + ' de ' + DATA.players.length : DATA.players.length + ' jogadores';
+  if(sorted.length === 0){
+    list.innerHTML = `<div class="empty"><i class="ti ti-search"></i>Nenhum jogador com “${escapeHtml(JOG_BUSCA.trim())}”.</div>`;
+    return;
+  }
   const ctxCards = contextoCards();
   const ultimaVez = computeUltimaParticipacao();
   const agora = Date.now();
   const podeEditar = temPermissao('updatePlayer');
   const podeRemover = temPermissao('removePlayer');
-  // só aparece em celular/tablet (CSS) e só pra quem tem permissão de editar ou remover
-  const avisoHtml = (podeEditar || podeRemover)
-    ? `<div class="player-list-aviso">Segure o dedo no card por 2 segundos para editar ou excluir.</div>`
-    : '';
-  list.innerHTML = avisoHtml + sorted.map(p=>{
+  list.innerHTML = sorted.map(p=>{
     if(p.id === EDITING_PLAYER_ID) return editPlayerRowHtml(p);
     let ausenciaHtml;
     if(ultimaVez[p.id]===undefined){
@@ -10286,7 +10483,9 @@ function renderPlayers(){
     }
     const acoesHtml =
       (podeEditar ? `<button class="icon-btn" data-edit="${p.id}" title="Editar jogador" aria-label="Editar jogador">✏️</button>` : '')
-      + (podeRemover ? `<button class="icon-btn" data-remove="${p.id}" title="Remover" aria-label="Remover jogador">✕</button>` : '');
+      + (podeRemover ? `<button class="icon-btn" data-remove="${p.id}" title="Remover" aria-label="Remover jogador">✕</button>` : '')
+      // celular/tablet: os dois botões acima somem (CSS) e fica só este, que abre o menu Editar / Excluir
+      + ((podeEditar || podeRemover) ? `<button type="button" class="icon-btn jc-mais" data-acoes="${p.id}" title="Editar ou excluir" aria-label="Editar ou excluir ${escapeHtml(p.apelido || p.nome || 'jogador')}">⋯</button>` : '');
     // sem participações: a própria "ausência" já diz isso e o cartão nasce sem painel de métricas
     return jogadorCardHtml(
       montarDadosCard(p, ctxCards, { ausenciaHtml, acoesHtml }),
@@ -10302,9 +10501,13 @@ function renderPlayers(){
   list.querySelectorAll('[data-remove]').forEach(btn=>{
     btn.addEventListener('click', ()=> removerJogadorDaLista(btn.dataset.remove));
   });
+  list.querySelectorAll('[data-acoes]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{ e.stopPropagation(); abrirMenuAcoesJogador(btn.dataset.acoes); });
+  });
 }
+document.getElementById('player-search').addEventListener('input', (e)=>{ JOG_BUSCA = e.target.value; renderPlayers(); });
 
-// Editar/remover são chamados tanto pelos botões do cartão (computador) quanto pelo menu da pressão longa (celular/tablet)
+// Editar/remover são chamados tanto pelos botões do cartão (computador) quanto pelo menu do botão "⋯" (celular/tablet)
 async function editarJogadorNaLista(id){
   const cred = await requireAuth('updatePlayer');
   if(!cred) return;
@@ -10326,7 +10529,7 @@ async function removerJogadorDaLista(id){
   renderPlayers();
 }
 
-// Menu "EDITAR / EXCLUIR" que abre depois de segurar o dedo no cartão. Só oferece o que o perfil pode fazer
+// Menu "EDITAR / EXCLUIR" que abre pelo botão "⋯" do cartão (celular/tablet). Só oferece o que o perfil pode fazer
 // (a checagem de verdade continua no requireAuth e no backend).
 function abrirMenuAcoesJogador(id){
   const p = DATA.players.find(x=>x.id===id);
@@ -10349,7 +10552,7 @@ function abrirMenuAcoesJogador(id){
   overlay.addEventListener('click', (e)=>{
     const acao = e.target.dataset && e.target.dataset.acao;
     if(e.target !== overlay && !acao) return;
-    // o "click" de quando o dedo solta logo depois dos 2s não pode fechar o menu recém-aberto
+    // o mesmo toque que abriu o menu não pode fechá-lo logo em seguida
     if(e.target === overlay && Date.now() - abertoEm < 500) return;
     overlay.remove();
     if(acao === 'editar') editarJogadorNaLista(id);
@@ -10357,41 +10560,6 @@ function abrirMenuAcoesJogador(id){
   });
 }
 
-// Pressão longa (2s) no cartão, só com toque. Ligado uma vez na #player-list (o renderPlayers troca o innerHTML,
-// então listener por cartão se perderia). Mexeu o dedo ou soltou antes do tempo = era rolagem/toque normal, cancela.
-(function ligarPressaoLongaJogadores(){
-  const list = document.getElementById('player-list');
-  const TEMPO_MS = 2000, TOLERANCIA_PX = 10;
-  let timer = null, origem = null, disparou = false;
-  function cancelar(){ clearTimeout(timer); timer = null; }
-  list.addEventListener('pointerdown', (e)=>{
-    if(e.pointerType !== 'touch') return;
-    const card = e.target.closest('.jogador-card');
-    if(!card) return;
-    if(!temPermissao('updatePlayer') && !temPermissao('removePlayer')) return;
-    disparou = false;
-    origem = { x: e.clientX, y: e.clientY };
-    cancelar();
-    timer = setTimeout(()=>{
-      timer = null;
-      disparou = true;
-      if(navigator.vibrate) navigator.vibrate(30);
-      abrirMenuAcoesJogador(card.dataset.jcId);
-    }, TEMPO_MS);
-  });
-  list.addEventListener('pointermove', (e)=>{
-    if(timer && origem && Math.hypot(e.clientX-origem.x, e.clientY-origem.y) > TOLERANCIA_PX) cancelar();
-  });
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=> list.addEventListener(ev, cancelar));
-  // soltar o dedo depois do menu aberto geraria um "click" no cartão (abriria perfil/estatísticas por baixo): engole esse
-  list.addEventListener('click', (e)=>{
-    if(!disparou) return;
-    disparou = false;
-    e.stopPropagation();
-    e.preventDefault();
-  }, true);
-  list.addEventListener('contextmenu', (e)=>{ if(e.target.closest('.jogador-card')) e.preventDefault(); });
-})();
 
 
 
@@ -12229,6 +12397,7 @@ window.addEventListener('resize', ()=>{ clearTimeout(QUADRO_RESIZE_TIMER); QUADR
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(igualarCartoesDoQuadro); // a fonte carregada muda a altura do texto
 function renderDashboard(){
   atualizarAlertaRascunhos(); // salvar/finalizar rascunho redesenha o Início por aqui
+  if(typeof renderPainelDoInicio === 'function') renderPainelDoInicio();
   const ctxCards = contextoCards(); // uma vez por render: o cartão precisa de emblemas e da posição no ranking
   const hero = document.getElementById('dash-hero');
   const sorted = roundsOficiais().sort((a,b)=> toTimestamp(b.data) - toTimestamp(a.data));
