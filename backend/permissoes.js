@@ -58,6 +58,9 @@ export const PERMISSOES = {
   definirMensalista:       ['admin'],
   filaMensalista:          ['admin'], // fila de espera de mensalista (v25.1)
   pedirMensalista:         ['jogador', 'organizador', 'admin'], // 🙋 quero ser mensalista (v25.2): só entra na fila, pela própria conta
+  avisarPagamentoMensalidade: ['jogador', 'organizador', 'admin'], // 💬 "já paguei" (v25.3): só avisa; a baixa segue do admin
+  ausenciaMensalista:      ['jogador', 'organizador', 'admin'], // 🙅 "não vou no próximo jogo", pela própria conta
+  removerReajusteMensalidade: ['admin'],
   marcarMensalidade:       ['admin'],
   // amistosos entre grupos (2026-10-12). entrarAmistoso/sairAmistoso ficam FORA da matriz de propósito: são como o
   // check-in (só pedem login, qualquer perfil) e o handler trata antes do porteiro

@@ -9,6 +9,7 @@ import {
   entrarAmistoso, sairAmistoso, confirmarEscalado, desconfirmarEscalado, travarEscalacao, destravarEscalacao,
   lancarPlacar, confirmarPlacar, contestarPlacar
 } from '../../backend/amistosos.js';
+import { avisarConvitesVencidos } from '../../backend/avisos-push.js';
 
 const GRUPOS = [{ id: 'terca', nome: 'Vôlei de Terça', cor: '#ffd700' }, { id: 'meme', nome: 'Vôlei Meme Brasil', cor: '#b3790a' }, { id: 'outro', nome: 'Outro' }];
 const linha = (id, extra = {}) => ({
@@ -435,6 +436,24 @@ await ta('responderConvite: não aceita convite com a data passada, mas a contra
   const r = await responderConvite(m.meme, { id, resposta: 'contrapropor', ...CONVITE }, ORG);
   assert.equal(r.status, 'ok');
   assert.equal(r.liga.amistosos.find((a) => a.id === id).status, 'pendente');
+});
+
+await ta('v25.3 — convite vencido: no dia seguinte, quem organiza cada grupo é avisado uma vez só', async () => {
+  const m = mundo();
+  await convidar(m); // jogo em 2026-10-20, sem resposta
+  const roda = async (s) => avisarConvitesVencidos(s, await s.repo.lerTudo());
+  m.avancar('2026-10-20T15:00:00.000Z');
+  assert.equal(await roda(m.terca), 0);          // no dia do jogo ainda vale
+  m.avancar('2026-10-21T10:00:00.000Z');         // 7h em Brasília: cedo demais
+  assert.equal(await roda(m.terca), 0);
+  m.avancar('2026-10-21T15:00:00.000Z');
+  assert.equal(await roda(m.terca), 1);          // venceu ontem
+  assert.equal(await roda(m.terca), 0);          // de novo no mesmo dia: nada
+  assert.equal(await roda(m.meme), 1);           // o outro grupo recebe o aviso dele
+  assert.equal(await roda(m.outro), 0);          // quem não participa não recebe
+  m.avancar('2026-10-22T15:00:00.000Z');
+  assert.equal(await roda(m.terca), 0);          // só avisa no dia seguinte ao vencimento
+  assert.equal(await avisarConvitesVencidos({ repo: m.terca.repo, relogio: () => new Date('2026-10-23T15:00:00.000Z') }, await m.terca.repo.lerTudo()), 0); // sem liga
 });
 
 fim();

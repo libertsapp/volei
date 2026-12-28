@@ -245,7 +245,7 @@ export async function avisarMensalidades(deps, t) {
       const venc = mes + '-' + String(m.dia).padStart(2, '0');
       const faltam = Math.round((Date.parse(venc + 'T12:00:00Z') - Date.parse(hoje + 'T12:00:00Z')) / 86400000);
       if (faltam !== 3 && faltam !== 0 && faltam !== -1) continue;
-      const ids = ativos.filter((x) => !mensPago(m, mes, x.id)).map((x) => x.id);
+      const ids = ativos.filter((x) => x.desde.slice(0, 7) <= mes && !mensPago(m, mes, x.id)).map((x) => x.id); // só quem já era mensalista nesse mês
       if (!ids.length) continue;
       const rotulo = mes.slice(5) + '/' + mes.slice(0, 4);
       const doMes = mensValorDoMes(m, mes);
@@ -271,10 +271,36 @@ export async function avisarMensalidades(deps, t) {
   } catch (e) { avisar(deps, 'avisarMensalidades', e); return 0; }
 }
 
+// ⌛ Convite de amistoso vencido (v25.3): o convite que ficou sem resposta até o dia do jogo passa a "vencido" em
+// silêncio. UMA vez por dia (config "pushConviteVencidoDia"), quem organiza ESTE grupo é avisado dos convites que
+// venceram ontem — o outro grupo recebe o aviso dele pelo lembrete da função dele.
+export async function avisarConvitesVencidos(deps, t) {
+  try {
+    if (!deps.liga || !deps.liga.repo || !deps.liga.grupoId) return 0;
+    const brasil = new Date(deps.relogio().getTime() - 3 * 3600000);
+    if (brasil.getUTCHours() < MENSALIDADE_HORA) return 0;
+    const hoje = brasil.toISOString().slice(0, 10);
+    if (texto(((t.config || []).find((l) => l.chave === 'pushConviteVencidoDia') || {}).valor) === hoje) return 0;
+    const { repo, grupoId } = deps.liga;
+    const [grupos, resto] = await Promise.all([repo.lerGrupos(), repo.lerAmistososDoGrupo(grupoId)]);
+    await deps.repo.gravarConfig([{ chave: 'pushConviteVencidoDia', valor: hoje }]);
+    const ontem = new Date(Date.parse(hoje + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+    const vencidos = ((resto && resto.amistosos) || []).filter((a) => a.status === 'pendente' && texto(a.data) === ontem);
+    for (const a of vencidos) {
+      const outro = texto(a.grupo_convidante) === grupoId ? texto(a.grupo_convidado) : texto(a.grupo_convidante);
+      const nome = texto(((grupos || []).find((g) => texto(g.id) === outro) || {}).nome) || 'o outro grupo';
+      await enviarParaOrganizadores(deps, { titulo: '⌛ Convite de amistoso venceu',
+        corpo: 'O convite com ' + nome + ' para ' + ontem.slice(8, 10) + '/' + ontem.slice(5, 7) + ' ficou sem resposta. Em Amistosos dá para convidar de novo com outra data.' });
+    }
+    return vencidos.length;
+  } catch (e) { avisar(deps, 'avisarConvitesVencidos', e); return 0; }
+}
+
 export async function lembreteDoDia(deps) {
   const t = await deps.repo.lerTudo();
   const aniversarios = await avisarAniversarios(deps, t);
   await avisarMensalidades(deps, t);
+  await avisarConvitesVencidos(deps, t);
   const cfg = mapearConfig(t.config);
   const data = texto(cfg.checkinDataAberta);
   const agora = deps.relogio();

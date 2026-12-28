@@ -16,9 +16,12 @@
 // As contas puras daqui têm uma cópia no app (bloco <mensalistas-puro> do volei-dashboard.html): mexeu numa, mexa na outra.
 import { texto, mapearConfig, mapearFinanceiro, mapearCheckins } from './mapeadores.js';
 import { aposAdicionarCheckin } from './financeiro.js'; // (financeiro.js também importa daqui: só funções, usadas depois de carregar)
-import { enviarParaOrganizadores } from './notificacoes.js';
+import { enviarParaOrganizadores, enviarParaJogadores } from './notificacoes.js';
 // v25.2: "valores" = reajustes com data ([{ desde: 'aaaa-mm', valor }]): cada mês usa o último reajuste que já vale nele
 // (mês atrasado continua com o valor antigo); "pedido: true" na fila = foi o próprio jogador que pediu pelo Meu Perfil.
+// v25.3: "avisos" = { 'aaaa-mm': { <jogadorId>: quando } }, quem avisou "já paguei" e espera a baixa do admin; "ausentes" =
+// [jogadorId], mensalistas que avisaram que não vão no PRÓXIMO jogo (não entram sozinhos; a lista zera ao lançar); "desde"
+// no futuro = mensalista que só começa num mês que vem (já guarda a vaga, mas ainda não é cobrado nem entra sozinho).
 
 export const CHAVE = 'mensalistas';
 export const CHAVE_LANCADO = 'mensalistasLancadosEm'; // data do check-in em que os mensalistas já foram lançados (uma vez por data)
@@ -70,12 +73,28 @@ export function mensNormalizar(bruto) {
       if (Object.keys(doMes).length) pagos[mes] = doMes;
     }
   }
+  // 💬 "já paguei": só de mês ainda não pago
+  const avisos = {};
+  if (o.avisos && typeof o.avisos === 'object' && !Array.isArray(o.avisos)) {
+    for (const mes of Object.keys(o.avisos)) {
+      if (!ehMes(mes) || !o.avisos[mes] || typeof o.avisos[mes] !== 'object') continue;
+      const doMes = {};
+      for (const id of Object.keys(o.avisos[mes])) if (texto(o.avisos[mes][id]) && !(pagos[mes] && pagos[mes][id])) doMes[id] = texto(o.avisos[mes][id]);
+      if (Object.keys(doMes).length) avisos[mes] = doMes;
+    }
+  }
+  // 🙅 "não vou no próximo jogo": só quem é mensalista, sem repetir
+  const ausentes = [];
+  for (const x of (Array.isArray(o.ausentes) ? o.ausentes : [])) {
+    const id = texto(x);
+    if (id && !ausentes.includes(id) && lista.some((l) => l.id === id && !l.ate)) ausentes.push(id);
+  }
   return {
     valor: Number.isFinite(valor) && valor >= 0 ? Math.round(valor * 100) / 100 : 0,
     dia: dia >= 1 && dia <= 28 ? dia : 10,
     limite: limite >= 1 && limite <= 999 ? limite : 0, // máximo de mensalistas que o admin definiu; 0 = igual às vagas do jogo
     pix: texto(o.pix).trim().slice(0, 80),
-    valores, lista, espera, pagos
+    valores, lista, espera, pagos, avisos, ausentes
   };
 }
 // quantos mensalistas cabem: o número que o admin definiu, nunca acima das vagas do jogo (sem número definido = as vagas)
@@ -130,7 +149,7 @@ export function blocoMensalistas(t) {
     pagos[mes] = {};
     for (const id of Object.keys(m.pagos[mes])) { const p = m.pagos[mes][id]; pagos[mes][id] = { em: p.em, por: p.por, valor: p.valor }; }
   }
-  return { valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos };
+  return { valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos: m.avisos, ausentes: m.ausentes };
 }
 
 // ---------- gravação ----------
@@ -142,7 +161,10 @@ async function gravar(deps, m) {
   const meses = Object.keys(m.pagos).sort().reverse().slice(0, MESES_GUARDADOS);
   const pagos = {};
   for (const mes of meses) pagos[mes] = m.pagos[mes];
-  await deps.repo.gravarConfig([{ chave: CHAVE, valor: JSON.stringify({ valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos }) }]);
+  // "já paguei" só interessa enquanto o mês é recente: ficam os 3 últimos meses avisados
+  const avisos = {};
+  for (const mes of Object.keys(m.avisos || {}).sort().slice(-3)) avisos[mes] = m.avisos[mes];
+  await deps.repo.gravarConfig([{ chave: CHAVE, valor: JSON.stringify({ valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos, ausentes: m.ausentes || [] }) }]);
 }
 async function log(deps, auth, acao, detalhe) {
   await deps.repo.inserirFinLog({ timestamp: agora(deps), nome: nomeDe(auth), email: (auth && auth.email) || '', acao, detalhe: { texto: JSON.stringify(detalhe) } });
@@ -209,11 +231,18 @@ export async function definirMensalista(deps, b, auth) {
     const jogador = jogadorDoGrupo(t, id);
     if (!jogador) return { error: 'Jogador não encontrado no cadastro.' };
     const jogoPedido = b.jogo === undefined || b.jogo === null || b.jogo === '' ? 0 : (Number(b.jogo) === 2 ? 2 : 1);
+    // b.desdeMes ('aaaa-mm', opcional; v25.3) = começa só nesse mês: até lá guarda a vaga, sem cobrança nem entrada automática
+    const mesHoje = hoje.slice(0, 7), desdeMes = texto(b.desdeMes);
+    if (desdeMes && !ehMes(desdeMes)) return { error: 'Mês de início inválido.' };
+    if (desdeMes && desdeMes < mesHoje) return { error: 'O início só pode ser deste mês em diante.' };
+    const desde = desdeMes && desdeMes > mesHoje ? desdeMes + '-01' : hoje;
     if (atual) {
-      if (jogoPedido && atual.jogo !== jogoPedido) {
-        atual.jogo = jogoPedido;
+      const mudou = {};
+      if (jogoPedido && atual.jogo !== jogoPedido) { atual.jogo = jogoPedido; mudou.jogo = jogoPedido; }
+      if (desdeMes && atual.desde > hoje && atual.desde !== desde) { atual.desde = desde; mudou.desde = desde; } // ainda não começou: dá pra trocar o mês
+      if (Object.keys(mudou).length) {
         await gravar(deps, m);
-        await log(deps, auth, 'definirMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true, jogo: jogoPedido });
+        await log(deps, auth, 'definirMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true, ...mudou });
       }
       return ok(deps);
     }
@@ -224,10 +253,17 @@ export async function definirMensalista(deps, b, auth) {
     if (mensAtivos(m).length >= vagas) {
       return { error: 'O limite de mensalistas é o número de vagas do jogo (' + vagas + '). Tire um mensalista ou aumente as vagas antes.' };
     }
-    m.lista.push({ id, desde: hoje, ate: null, jogo: jogoPedido || 1 });
+    m.lista.push({ id, desde, ate: null, jogo: jogoPedido || 1 });
     m.espera = m.espera.filter((e) => e.id !== id); // saiu da fila: virou mensalista
     await gravar(deps, m);
-    await log(deps, auth, 'definirMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true });
+    await log(deps, auth, 'definirMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true, desde });
+    // quem foi lançado fica sabendo (v25.3) — principalmente quem estava na fila de espera
+    try {
+      const doMes = mensValorDoMes(m, desde.slice(0, 7));
+      await enviarParaJogadores(deps, [id], { titulo: '🗓️ Você agora é mensalista',
+        corpo: (desde > hoje ? 'A partir de ' + desde.slice(5, 7) + '/' + desde.slice(0, 4) + '. ' : '')
+          + 'Mensalidade' + (doMes > 0 ? ' de R$ ' + doMes.toFixed(2).replace('.', ',') : '') + ' até o dia ' + m.dia + ' de cada mês. Em dia, você entra sozinho no check-in.' });
+    } catch { /* o aviso é bônus: nunca derruba o lançamento */ }
     return ok(deps);
   }
   if (!atual) return ok(deps);
@@ -293,6 +329,72 @@ export async function pedirMensalista(deps, b, auth) {
     await log(deps, auth, 'filaMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: false, pedido: true });
   }
   return { status: 'ok', mensalistas: blocoMensalistas(await deps.repo.lerTudo()) };
+}
+
+// 💬 "Já paguei" (v25.3): o PRÓPRIO mensalista avisa que pagou um mês. Não dá baixa (isso é só do admin): deixa a marca
+// na lista e avisa quem organiza. b.ativo = false desfaz o aviso.
+export async function avisarPagamentoMensalidade(deps, b, auth) {
+  const id = texto(auth && auth.jogadorId), mes = texto(b && b.mes);
+  if (!id) return { error: 'Vincule sua conta a um jogador antes.' };
+  if (!ehMes(mes)) return { error: 'Mês inválido.' };
+  const t = await deps.repo.lerTudo();
+  const m = lerMensalistas(t);
+  const noMes = m.lista.some((x) => x.id === id && mensMesDe(x.desde) <= mes && (!x.ate || mensMesDe(x.ate) >= mes));
+  if (!noMes) return { error: 'Você não é mensalista nesse mês.' };
+  if (mensPago(m, mes, id)) return { error: 'Essa mensalidade já está marcada como paga.' };
+  const ja = !!(m.avisos[mes] && m.avisos[mes][id]);
+  if (b.ativo === false) {
+    if (ja) { delete m.avisos[mes][id]; if (!Object.keys(m.avisos[mes]).length) delete m.avisos[mes]; await gravar(deps, m); }
+  } else if (!ja) {
+    if (!m.avisos[mes]) m.avisos[mes] = {};
+    m.avisos[mes][id] = agora(deps);
+    await gravar(deps, m);
+    const nome = nomeDoJogador(jogadorDoGrupo(t, id));
+    await log(deps, auth, 'avisarPagamentoMensalidade', { jogadorId: id, jogadorNome: nome, mes });
+    try {
+      await enviarParaOrganizadores(deps, { titulo: '💬 ' + nome + ' avisou que pagou a mensalidade',
+        corpo: 'Mensalidade de ' + mes.slice(5) + '/' + mes.slice(0, 4) + '. Confira o pagamento; o admin dá baixa em Jogadores > Mensalistas.' });
+    } catch { /* o aviso é bônus */ }
+  }
+  return { status: 'ok', mensalistas: blocoMensalistas(await deps.repo.lerTudo()) };
+}
+
+// 🙅 "Não vou no próximo jogo" (v25.3): o PRÓPRIO mensalista avisa antes de o check-in abrir, e a vaga dele já nasce
+// livre pros avulsos. Vale só pro próximo lançamento automático. Com o check-in já aberto não serve: é só tirar o nome.
+export async function ausenciaMensalista(deps, b, auth) {
+  const id = texto(auth && auth.jogadorId);
+  if (!id) return { error: 'Vincule sua conta a um jogador antes.' };
+  const t = await deps.repo.lerTudo();
+  const m = lerMensalistas(t);
+  if (!mensAtivos(m).some((x) => x.id === id)) return { error: 'Só mensalista usa este aviso.' };
+  const aberta = texto(mapearConfig(t.config).checkinDataAberta);
+  const marca = (t.config || []).find((c) => c.chave === CHAVE_LANCADO);
+  const jaLancou = ehData(aberta) && aberta >= hojeBrasil(deps.relogio()) && marca && texto(marca.valor) === aberta;
+  const esta = m.ausentes.includes(id);
+  if (b && b.ativo === false) {
+    if (esta) { m.ausentes = m.ausentes.filter((x) => x !== id); await gravar(deps, m); }
+  } else if (!esta) {
+    if (jaLancou) return { error: 'O check-in já está aberto: é só tirar seu nome da lista.' };
+    m.ausentes.push(id);
+    await gravar(deps, m);
+    await log(deps, auth, 'ausenciaMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogadorDoGrupo(t, id)) });
+  }
+  return { status: 'ok', mensalistas: blocoMensalistas(await deps.repo.lerTudo()) };
+}
+
+// ✕ desfaz um reajuste marcado pra um mês que ainda não chegou (v25.3). Reajuste que já vale não sai por aqui.
+export async function removerReajusteMensalidade(deps, b, auth) {
+  const desde = texto(b && b.desde);
+  if (!ehMes(desde)) return { error: 'Mês do reajuste inválido.' };
+  const t = await deps.repo.lerTudo();
+  const m = lerMensalistas(t);
+  if (desde <= hojeBrasil(deps.relogio()).slice(0, 7)) return { error: 'Esse reajuste já está valendo. Para mudar o valor, salve um valor novo.' };
+  const alvo = m.valores.find((v) => v.desde === desde);
+  if (!alvo) return ok(deps);
+  m.valores = m.valores.filter((v) => v !== alvo);
+  await gravar(deps, m);
+  await log(deps, auth, 'removerReajusteMensalidade', { desde, valor: alvo.valor });
+  return ok(deps);
 }
 
 // 2º jogo criado DEPOIS de o check-in abrir (v25.2): quem prefere o 2º horário já tinha entrado sozinho no 1º. Leva pro
@@ -362,6 +464,7 @@ export async function marcarMensalidade(deps, b, auth) {
     }
     if (!m.pagos[mes]) m.pagos[mes] = {};
     m.pagos[mes][id] = { em: agora(deps), por: nomeDe(auth), valor, lancamentoId };
+    if (m.avisos[mes] && m.avisos[mes][id]) { delete m.avisos[mes][id]; if (!Object.keys(m.avisos[mes]).length) delete m.avisos[mes]; } // o "já paguei" foi atendido
     await gravar(deps, m);
     await log(deps, auth, 'marcarMensalidade', { jogadorId: id, jogadorNome: nome, mes, valor });
     // pagou com o check-in do mês já aberto: se não estava coberto (atrasado) e agora está, entra na lista (fim da fila do dia)
@@ -400,7 +503,10 @@ export async function lancarMensalistasNoCheckin(deps, data) {
   if (data < diaAnterior(hojeBrasil(deps.relogio()))) return 0;
   const m = lerMensalistas(t);
   const mes = mensMesDe(data);
-  const emDia = mensAtivos(m).filter((x) => mensCoberto(m, data, x.id));
+  // 🙅 quem avisou "não vou no próximo jogo" fica de fora desta vez, e o aviso se gasta aqui
+  const ausentes = new Set(m.ausentes);
+  if (m.ausentes.length) { m.ausentes = []; await gravar(deps, m); }
+  const emDia = mensAtivos(m).filter((x) => mensCoberto(m, data, x.id) && !ausentes.has(x.id));
   const quando = (x) => (mensPago(m, mes, x.id) ? m.pagos[mes][x.id].em || '0' : '9999');
   emDia.sort((a, b) => (quando(a) < quando(b) ? -1 : quando(a) > quando(b) ? 1 : 0)); // sort estável: empate mantém a ordem da lista
   let lancados = 0;

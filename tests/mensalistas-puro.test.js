@@ -10,7 +10,7 @@ const ini = html.indexOf('// <mensalistas-puro>');
 const fim = html.indexOf('// </mensalistas-puro>');
 assert.ok(ini > -1 && fim > ini, 'bloco <mensalistas-puro> não encontrado');
 const A = new Function(html.slice(ini, fim) + `
-  return { mensNormalizar, mensLimite, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca, mensValorDoMes, mensResumoMeses };`)();
+  return { mensNormalizar, mensLimite, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca, mensValorDoMes, mensResumoMeses, mensVigentes, mensRelatorioAno, MENS_FALTAS_ALERTA };`)();
 
 let falhas = 0;
 const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e) { falhas++; console.log('FALHA - ' + nome + '\n        ' + e.message); } };
@@ -37,7 +37,10 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     });
     const espera = ids.filter(() => sorteia(3) === 0).map((id) => ({ id, desde: dia(), pedido: sorteia(2) === 0 }));
     const valores = [0, 1, 2].filter(() => sorteia(2) === 0).map(() => ({ desde: dia().slice(0, 7), valor: 50 + sorteia(60) }));
-    return { valor: 80, dia: 1 + sorteia(28), limite: sorteia(3) ? sorteia(20) : undefined, pix: sorteia(2) ? ' chave@pix ' : undefined, valores, lista, espera, pagos };
+    const avisos = {};
+    ['2027-01', '2027-02', '2027-13'].forEach((mes) => { ids.forEach((id) => { if (sorteia(3) === 0) (avisos[mes] ||= {})[id] = sorteia(4) ? mes + '-06T12:00:00.000Z' : ''; }); });
+    const ausentes = ['p1', 'p1', 'p2', 'p9', '', 'p4'].filter(() => sorteia(2) === 0);
+    return { valor: 80, dia: 1 + sorteia(28), limite: sorteia(3) ? sorteia(20) : undefined, pix: sorteia(2) ? ' chave@pix ' : undefined, valores, lista, espera, pagos, avisos, ausentes };
   };
 
   t('500 cenários: app e servidor concordam em quem é mensalista, quem pagou e quem está coberto em cada data', () => {
@@ -46,6 +49,7 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
       const ma = A.mensNormalizar(JSON.stringify(bruto)), mb = B.mensNormalizar(JSON.stringify(bruto));
       assert.equal(ma.valor, mb.valor); assert.equal(ma.dia, mb.dia); assert.equal(ma.limite, mb.limite);
       for (const vagas of [0, 6, 12, 18]) assert.equal(A.mensLimite(ma, vagas), B.mensLimite(mb, vagas));
+      assert.deepEqual(ma.avisos, mb.avisos); assert.deepEqual(ma.ausentes, mb.ausentes);
       assert.deepEqual(ma.lista, mb.lista); assert.deepEqual(ma.espera, mb.espera); assert.equal(ma.pix, mb.pix); assert.deepEqual(ma.valores, mb.valores);
       for (const mes of ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05']) assert.equal(A.mensValorDoMes(ma, mes), B.mensValorDoMes(mb, mes));
       assert.deepEqual(A.mensAtivos(ma).map(x => x.id), B.mensAtivos(mb).map(x => x.id));
@@ -139,6 +143,40 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     const fmt = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
     assert.ok(A.mensTextoCobranca(m, '2027-03', ['Ana'], fmt).includes('R$ 95,00'));
     assert.ok(A.mensTextoCobranca(m, '2026-12', ['Ana'], fmt).includes('R$ 80,00'));
+  });
+
+  t('v25.3 — avisos e ausentes: "já paguei" de mês pago some; ausente só vale pra quem é mensalista, sem repetir', () => {
+    const m = A.mensNormalizar({ valor: 80, lista: [{ id: 'p1', desde: '2027-01-01' }, { id: 'p2', desde: '2027-01-01', ate: '2027-01-31' }],
+      pagos: { '2027-01': { p1: { em: 'x', por: 'A', valor: 80 } } },
+      avisos: { '2027-01': { p1: '2027-01-03T10:00:00.000Z' }, '2027-02': { p1: '2027-02-03T10:00:00.000Z', p3: '' }, lixo: { p1: 'x' } },
+      ausentes: ['p1', 'p1', 'p2', 'p9'] });
+    assert.deepEqual(m.avisos, { '2027-02': { p1: '2027-02-03T10:00:00.000Z' } });
+    assert.deepEqual(m.ausentes, ['p1']);
+    assert.deepEqual(A.mensNormalizar(null).avisos, {});
+    assert.deepEqual(A.mensNormalizar(null).ausentes, []);
+  });
+
+  t('v25.3 — mensalista que começa num mês que vem: guarda a vaga, mas ainda não está vigente nem coberto', () => {
+    const m = A.mensNormalizar({ valor: 80, dia: 10, lista: [{ id: 'p1', desde: '2026-12-05' }, { id: 'p2', desde: '2027-02-01' }] });
+    assert.deepEqual(A.mensAtivos(m).map(x => x.id), ['p1', 'p2']);
+    assert.deepEqual(A.mensVigentes(m, '2026-12-28').map(x => x.id), ['p1']);
+    assert.deepEqual(A.mensVigentes(m, '2027-02-01').map(x => x.id), ['p1', 'p2']);
+    assert.equal(A.mensCoberto(m, '2027-01-05', 'p2'), false);
+    assert.equal(A.mensCoberto(m, '2027-02-05', 'p2'), true);
+    assert.deepEqual(A.mensDoMes(m, '2027-01'), ['p1']);
+    assert.deepEqual(A.mensDoMes(m, '2027-02'), ['p1', 'p2']);
+    assert.equal(A.MENS_FALTAS_ALERTA, 3);
+  });
+
+  t('v25.3 — relatório do ano: meses contados até hoje, pagos, atrasados e total; mês futuro só conta se pago', () => {
+    const m = A.mensNormalizar({ valor: 80, dia: 10,
+      lista: [{ id: 'p1', desde: '2027-01-01' }, { id: 'p2', desde: '2027-02-15', ate: '2027-03-31' }, { id: 'p3', desde: '2027-06-01' }],
+      pagos: { '2027-01': { p1: { em: 'x', por: 'A', valor: 80 } }, '2027-02': { p2: { em: 'x', por: 'A', valor: 45.5 } }, '2027-05': { p1: { em: 'x', por: 'A', valor: 90 } } } });
+    const r = A.mensRelatorioAno(m, '2027', '2027-04-05'); // abril ainda no prazo (vence dia 10)
+    assert.deepEqual(r, [
+      { id: 'p1', meses: 5, pagos: 2, atrasados: 2, total: 17000 }, // jan pago, fev e mar atrasados, abr no prazo, mai pago adiantado
+      { id: 'p2', meses: 2, pagos: 1, atrasados: 1, total: 4550 }]);
+    assert.deepEqual(A.mensRelatorioAno(m, '2026', '2027-04-05'), []);
   });
 
   t('mensalidades x avulsos: soma por mês, do mais novo ao mais antigo, sem estornado e sem pagamento por crédito', () => {

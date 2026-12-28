@@ -36,7 +36,7 @@ import { comTrava } from './trava.js';
 import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
 import { lerBlocoLances, lerLancesAoVivo, marcarLance, desfazerLance, encerrarJogo } from './lances.js';
 import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
-import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista } from './mensalistas.js';
+import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, removerReajusteMensalidade } from './mensalistas.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
 
 const naoDisponivel = (acao) => ({ error: 'Esta ação ainda não está disponível na versão Supabase (' + acao + ').' });
@@ -221,6 +221,9 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           case 'definirMensalista': return await travar(() => definirMensalista(deps, b, auth));
           case 'filaMensalista': return await travar(() => filaMensalista(deps, b, auth));
           case 'pedirMensalista': return await travar(() => pedirMensalista(deps, b, auth)); // o próprio jogador pede (v25.2)
+          case 'avisarPagamentoMensalidade': return await travar(() => avisarPagamentoMensalidade(deps, b, auth)); // 💬 "já paguei" (v25.3)
+          case 'ausenciaMensalista': return await travar(() => ausenciaMensalista(deps, b, auth)); // 🙅 "não vou no próximo jogo"
+          case 'removerReajusteMensalidade': return await travar(() => removerReajusteMensalidade(deps, b, auth));
           case 'marcarMensalidade': return await travar(() => marcarMensalidade(deps, b, auth));
           case 'enviarNotificacao': return await enviarNotificacao(deps, b.mensagem, auth);
           case 'criarEnquete': return await travar(() => criarEnquete(deps, b, auth)); // 📊 enquete rápida no mural (v22.7)

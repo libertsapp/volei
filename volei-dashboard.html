@@ -3370,7 +3370,7 @@
       <details class="sorteio-convidado" id="mensalistas-sec" style="display:none;">
         <summary><span class="linha-titulo" id="mensalistas-titulo">🗓️ Mensalistas</span></summary>
         <div class="mens-corpo" id="mensalistas-corpo">
-          <p class="removidos-aviso">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (no máximo, as vagas do jogo). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa.</p>
+          <p class="removidos-aviso">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (no máximo, as vagas do jogo). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Para lançar alguém que só começa num mês que vem, escolha o mês em “Quem for lançado começa”.</p>
           <div class="mens-config" id="mens-config">
             <label class="fin-campo">Valor mensal (R$)<input type="text" inputmode="decimal" id="mens-valor" placeholder="0,00" autocomplete="off"></label>
             <label class="fin-campo">Esse valor vale<select id="mens-apartir"></select></label>
@@ -3380,10 +3380,12 @@
             <button type="button" class="btn" id="mens-salvar-btn">Salvar</button>
           </div>
           <p class="mens-resumo-config" id="mens-resumo-config"></p>
+          <div class="mens-cobrar" id="mens-reajustes"></div>
           <div class="jog-busca" id="mens-busca-wrap">
             <i class="ti ti-search" aria-hidden="true"></i>
             <input type="search" id="mens-busca" placeholder="Procurar jogador para lançar ou tirar" autocomplete="off" aria-label="Procurar jogador para lançar ou tirar como mensalista">
           </div>
+          <label class="fin-campo" id="mens-desde-wrap" style="max-width:260px;margin-top:8px;">Quem for lançado começa<select id="mens-desde"></select></label>
           <div id="mens-busca-resultados"></div>
           <div id="mens-fila"></div>
           <div class="mens-mes">
@@ -3395,6 +3397,10 @@
           <div class="mens-cobrar" id="mens-cobrar"></div>
           <div id="mens-lista"></div>
           <p class="mens-resumo-config" id="mens-ano"></p>
+          <details class="ami-msgs" id="mens-relatorio-sec" style="margin-top:10px;">
+            <summary id="mens-relatorio-titulo">📊 Relatório do ano</summary>
+            <div id="mens-relatorio"></div>
+          </details>
         </div>
       </details>
       <details class="sorteio-convidado" id="add-player-row">
@@ -3740,6 +3746,19 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v25.3: 🗓️ “Já paguei”, “Não vou no próximo jogo”, início em mês futuro + 🔁 revanche</summary>
+          <div>
+            <p style="line-height:1.6;"><strong>💬 Já paguei:</strong> no <strong>Meu Perfil</strong>, o mensalista avisa que pagou o mês. Quem organiza recebe a notificação, a lista mostra “avisou que pagou” e o admin confere e dá baixa (o aviso sozinho não marca como pago).</p>
+            <p style="line-height:1.6;"><strong>🙅 Não vou no próximo jogo:</strong> o mensalista avisa antes de o check-in abrir e não entra sozinho naquela vez, deixando a vaga livre. Vale só para o próximo jogo; depois volta ao normal. Com o check-in já aberto, é só tirar o nome da lista.</p>
+            <p style="line-height:1.6;"><strong>⏳ Mensalista a partir de um mês que vem:</strong> ao lançar, o admin escolhe em “Quem for lançado começa” o mês de início. A vaga fica guardada, mas a pessoa só é cobrada e só entra sozinha quando o mês chegar. Quem é lançado recebe um aviso no celular.</p>
+            <p style="line-height:1.6;"><strong>💲 Reajustes marcados:</strong> aparecem abaixo da configuração, e o admin pode desfazer um reajuste que ainda não começou.</p>
+            <p style="line-height:1.6;"><strong>⚠️ Faltas:</strong> mensalista com 3 ou mais faltas em 90 dias ganha um alerta na lista e vira pendência do admin no Início.</p>
+            <p style="line-height:1.6;"><strong>📊 Relatório do ano:</strong> no fim da tela de mensalistas, uma tabela por pessoa (meses pagos, atrasados e total) com botão para baixar a planilha.</p>
+            <p style="line-height:1.6;"><strong>🤝 Amistosos:</strong> quem organiza é avisado quando um convite vence sem resposta; o último jogo contra cada adversário ganha o botão <strong>🔁 Revanche</strong>, que abre o convite já preenchido; e o Meu Perfil mostra quantos amistosos você jogou e o retrospecto.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>28/12/2026 — v25.2: 🗓️ Minha mensalidade no perfil, reajuste com data + 🤝 ajustes nos amistosos</summary>
           <div>
             <p style="line-height:1.6;"><strong>👤 Minha mensalidade:</strong> no <strong>Meu Perfil</strong> o mensalista vê se o mês está pago, o vencimento, o PIX para copiar e os últimos 12 meses. Quem não é mensalista ganha o botão <strong>🙋 Quero ser mensalista</strong>, que coloca o nome na fila de espera e avisa quem organiza.</p>
@@ -4520,7 +4539,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 25.2">v25.2</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 25.3">v25.3</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4585,6 +4604,9 @@ const PERMISSOES_UI = {
   definirMensalista:       ['admin'],
   filaMensalista:          ['admin'],
   pedirMensalista:         ['jogador', 'organizador', 'admin'], // 🙋 quero ser mensalista: a própria conta entra na fila
+  avisarPagamentoMensalidade: ['jogador', 'organizador', 'admin'], // 💬 "já paguei": só avisa, a baixa é do admin
+  ausenciaMensalista:      ['jogador', 'organizador', 'admin'], // 🙅 "não vou no próximo jogo"
+  removerReajusteMensalidade: ['admin'],
   marcarMensalidade:       ['admin'],
   saveSettings:        ['admin'], // visibilidade das estrelas pro público (config global)
   saveCheckinSettings: ['organizador','admin'], // travar/abrir/fechar check-in
@@ -4683,10 +4705,26 @@ function mensNormalizar(bruto){
       if(Object.keys(doMes).length) pagos[mes] = doMes;
     }
   }
+  // 💬 "já paguei" (v25.3): quem avisou que pagou e espera a baixa do admin — só de mês ainda não pago
+  const avisos = {};
+  if(o.avisos && typeof o.avisos === 'object' && !Array.isArray(o.avisos)){
+    for(const mes of Object.keys(o.avisos)){
+      if(!ehMes(mes) || !o.avisos[mes] || typeof o.avisos[mes] !== 'object') continue;
+      const doMes = {};
+      for(const id of Object.keys(o.avisos[mes])) if(txt(o.avisos[mes][id]) && !(pagos[mes] && pagos[mes][id])) doMes[id] = txt(o.avisos[mes][id]);
+      if(Object.keys(doMes).length) avisos[mes] = doMes;
+    }
+  }
+  // 🙅 "não vou no próximo jogo": só quem é mensalista, sem repetir
+  const ausentes = [];
+  for(const x of (Array.isArray(o.ausentes) ? o.ausentes : [])){
+    const id = txt(x);
+    if(id && !ausentes.includes(id) && lista.some((l)=> l.id === id && !l.ate)) ausentes.push(id);
+  }
   return { valor: Number.isFinite(valor) && valor >= 0 ? Math.round(valor * 100) / 100 : 0, dia: dia >= 1 && dia <= 28 ? dia : 10,
     limite: limite >= 1 && limite <= 999 ? limite : 0, // máximo de mensalistas que o admin definiu; 0 = igual às vagas do jogo
     pix: txt(o.pix).trim().slice(0, 80),
-    valores, lista, espera, pagos };
+    valores, lista, espera, pagos, avisos, ausentes };
 }
 // quantos mensalistas cabem: o número que o admin definiu, nunca acima das vagas do jogo (sem número definido = as vagas)
 function mensLimite(m, vagas){
@@ -4712,6 +4750,10 @@ function mensCoberto(m, data, id){
 }
 // quem é mensalista hoje (sem "ate"), na ordem em que foi lançado
 function mensAtivos(m){ return (m.lista || []).filter((x)=> !x.ate); }
+// v25.3: mensalista pode ser lançado pra começar num mês que vem ("desde" no futuro): já guarda a vaga (conta em
+// mensAtivos), mas só é cobrado e só entra sozinho quando começa. Estes são os que JÁ começaram.
+function mensVigentes(m, hojeIso){ return mensAtivos(m).filter((x)=> x.desde <= String(hojeIso || '')); }
+var MENS_FALTAS_ALERTA = 3; // faltas em 90 dias a partir das quais o admin é alertado (decisão do grupo)
 // quem foi mensalista em algum dia do mês (é quem aparece na lista de pagamento daquele mês), sem repetir
 function mensDoMes(m, mes){
   const ids = [];
@@ -4764,6 +4806,20 @@ function mensResumoMeses(m, pagamentos, mesFinal, n){
       avulsos: avulsos.reduce((s, p)=> s + centavos(p.valor), 0), nAvulsos: avulsos.length });
   }
   return linhas;
+}
+// 📊 relatório do ano por pessoa (v25.3): meses em que foi mensalista (até o mês de hoje, ou pagos adiantado), quantos
+// pagou, quanto (centavos) e quantos estão atrasados. Quem não teve nenhum mês contado fica de fora.
+function mensRelatorioAno(m, ano, hojeIso){
+  const mesHoje = String(hojeIso || '').slice(0, 7), linhas = {};
+  for(let i = 1; i <= 12; i++){
+    const mes = ano + '-' + String(i).padStart(2, '0');
+    mensDoMes(m, mes).forEach((id)=>{
+      const l = linhas[id] || (linhas[id] = { id, meses: 0, pagos: 0, atrasados: 0, total: 0 });
+      if(mensPago(m, mes, id)){ l.meses++; l.pagos++; l.total += Math.round((Number(m.pagos[mes][id].valor) || 0) * 100); }
+      else if(mes <= mesHoje){ l.meses++; if(mensSituacao(m, id, mes, hojeIso) === 'atrasado') l.atrasados++; }
+    });
+  }
+  return Object.keys(linhas).map((id)=> linhas[id]).filter((l)=> l.meses > 0);
 }
 // </mensalistas-puro>
 // 🗓️ quem ainda deve o valor do dia: os confirmados MENOS os mensalistas em dia (o jogo deles a mensalidade já pagou)
@@ -7971,6 +8027,7 @@ async function renderMeuPerfil(){
       { variante: 'perfil', tituloId: 'meuperfil-titulos-clicavel' }
     )}
     ${mensCartaoPerfilHtml(player.id)}
+    ${amiCartaoPerfilHtml(player.id)}
     <div class="usuario-sub" style="margin:-6px 0 6px;">${escapeHtml(AUTH.email)}</div>
     ${AUTH.sessaoExpiraEm ? `<div class="usuario-sub" style="margin:0 0 8px;">${escapeHtml(textoValidadeSessao(AUTH.sessaoExpiraEm))}</div>` : ''}
     <button class="btn secondary" id="meuperfil-conta-btn" style="margin-bottom:14px;">Gerenciar conta</button>
@@ -8680,6 +8737,10 @@ function amiCartaoHtml(a){
   if(org && a.status === 'aguardando_confirmacao' && a.placarLancadoPorGrupo !== LIGA.grupoId) acoes += amiBotao('confirmarPlacar', 'Confirmar placar', a.id) + amiBotao('contestarPlacar', 'Contestar', a.id, { secundario: true });
   if(org && AMI_ATIVOS.indexOf(a.status) > -1) acoes += amiBotao('recado', '💬 Recado', a.id, { secundario: true });
   if(org && (a.status === 'pendente' || a.status === 'marcado')) acoes += amiBotao('cancelar', 'Cancelar', a.id, { secundario: true });
+  // 🔁 revanche (v25.3): só no último jogo encerrado contra esse adversário, e se não há outro em andamento com ele
+  if(a.status === 'encerrado' && temPermissao('convidarGrupo')
+    && !LIGA.amistosos.some(x => x.adversario === a.adversario && x.id !== a.id && (AMI_ATIVOS.indexOf(x.status) > -1 || (x.status === 'encerrado' && x.data > a.data))))
+    acoes += amiBotao('revanche', '🔁 Revanche', a.id, { secundario: true });
   if(a.status === 'marcado') acoes += `<button type="button" class="btn secondary" data-agenda-ami="${escapeHtml(a.id)}" title="Salvar o amistoso na agenda do celular">📅 Agenda</button>`;
   const esperandoOutro = a.status === 'pendente' && !nossaVez ? `<div class="ami-info">Esperando ${escapeHtml(adv.nome)} responder</div>` : '';
   const esperandoPlacar = a.status === 'aguardando_confirmacao' && a.placarLancadoPorGrupo === LIGA.grupoId ? `<div class="ami-info">Esperando ${escapeHtml(adv.nome)} confirmar o placar</div>` : '';
@@ -8760,16 +8821,18 @@ function amiOpcoesConvite(ufFiltro){
   if(!naCidade.length) return opcoes(outras);
   return `<optgroup label="📍 Na sua cidade">${opcoes(naCidade)}</optgroup>` + (outras.length ? `<optgroup label="Outras cidades">${opcoes(outras)}</optgroup>` : '');
 }
-document.getElementById('ami-convidar-btn').addEventListener('click', ()=>{
+// pre (opcional) = revanche: já vem com o adversário, o horário, o local e as vagas do último jogo; falta só a data
+function amiAbrirConvite(pre){
+  pre = pre || {};
   const { naCidade, outras, ufs } = amiGruposParaConvite(LIGA, '');
   if(!naCidade.length && !outras.length){ mostrarToast('Ainda não há outro grupo cadastrado pra convidar.', 'erro'); return; }
   // filtro por estado só faz sentido quando há grupos de 2+ estados
   const filtroUf = ufs.length > 1
     ? `<label class="fin-campo">Estado<select id="ami-m-uf"><option value="">Todos os estados</option>${ufs.map(uf => `<option value="${escapeHtml(uf)}">${escapeHtml(uf)}</option>`).join('')}</select></label>` : '';
-  const ov = finAbrirModal('🤝 Convidar para amistoso', `
+  const ov = finAbrirModal(pre.grupo ? '🔁 Revanche' : '🤝 Convidar para amistoso', `
     ${filtroUf}
     <label class="fin-campo">Grupo<select id="ami-m-grupo">${amiOpcoesConvite('')}</select></label>
-    ${amiCamposHtml({})}`, async (ov)=>{
+    ${amiCamposHtml({ horario: pre.horario, local: pre.local, vagasPorGrupo: pre.vagasPorGrupo })}`, async (ov)=>{
     const c = amiLerCampos(ov);
     const grupo = ov.querySelector('#ami-m-grupo').value;
     if(!grupo){ mostrarToast('Escolha o grupo que vai receber o convite.', 'erro'); return false; }
@@ -8778,7 +8841,29 @@ document.getElementById('ami-convidar-btn').addEventListener('click', ()=>{
   }, 'Enviar convite');
   const selUf = ov.querySelector('#ami-m-uf');
   if(selUf) selUf.addEventListener('change', ()=>{ ov.querySelector('#ami-m-grupo').innerHTML = amiOpcoesConvite(selUf.value); });
-});
+  const selGrupo = ov.querySelector('#ami-m-grupo');
+  if(pre.grupo && Array.from(selGrupo.options).some(o => o.value === pre.grupo)) selGrupo.value = pre.grupo;
+}
+document.getElementById('ami-convidar-btn').addEventListener('click', ()=> amiAbrirConvite());
+// 🤝 amistosos de UM jogador (v25.3): jogos encerrados em que ele estava confirmado na escalação do grupo
+function amiDoJogador(liga, id){
+  const r = { jogos: 0, vitorias: 0, derrotas: 0, empates: 0 };
+  ((liga && liga.amistosos) || []).forEach(a => {
+    if(a.status !== 'encerrado' || !a.minhaEscalacao.jogadores.some(j => String(j.jogadorId) === String(id) && j.status === 'confirmado')) return;
+    const p = amiPlacarNosso(liga, a);
+    r.jogos++;
+    if(p.nos > p.eles) r.vitorias++; else if(p.nos < p.eles) r.derrotas++; else r.empates++;
+  });
+  return r;
+}
+function amiCartaoPerfilHtml(id){
+  const r = amiDoJogador(LIGA, id);
+  if(!r.jogos) return '';
+  return `<div class="mens-perfil" role="group" aria-label="Meus amistosos">
+    <h3>🤝 Amistosos</h3>
+    <p style="margin:0;">${r.jogos} ${r.jogos === 1 ? 'amistoso jogado' : 'amistosos jogados'} pelo ${escapeHtml(amiNomeGrupo(LIGA, LIGA.grupoId))}: <strong>${r.vitorias}V ${r.derrotas}D${r.empates ? ' ' + r.empates + 'E' : ''}</strong></p>
+  </div>`;
+}
 
 // "Vou jogar": escolhe o jogador da lista do grupo (já vem marcado quem está vinculado à conta), igual ao check-in
 function amiEscolherJogador(id){
@@ -8818,6 +8903,7 @@ document.getElementById('view-amistosos').addEventListener('click', (e)=>{
   if(acao === 'cancelar') return amiPedirTexto('Cancelar amistoso — motivo', 'Cancelar amistoso', a.status === 'marcado', (t)=> amiPost('cancelarAmistoso', { id, motivo: t }));
   if(acao === 'recado') return amiPedirTexto('💬 Recado para o outro grupo', 'Enviar', true, (t)=> amiPost('recadoAmistoso', { id, texto: t }));
   if(acao === 'lancarPlacar') return amiLancarPlacar(a);
+  if(acao === 'revanche') return amiAbrirConvite({ grupo: a.adversario, horario: a.horario, local: a.local, vagasPorGrupo: a.vagasPorGrupo });
   if(acao === 'confirmarPlacar') return amiPost('confirmarPlacar', { id, versao });
   if(acao === 'contestarPlacar') return amiPedirTexto('Contestar placar — o que está errado?', 'Contestar', true, (t)=> amiPost('contestarPlacar', { id, texto: t, versao }));
   if(acao === 'entrarAmistoso') return amiEscolherJogador(id);
@@ -9109,6 +9195,11 @@ function pendenciasDoOrganizador(d){
   if(d.semCheckin) itens.push({ id: 'checkin', ic: 'lock-open', n: 1, acao: 'Abrir', texto: 'O check-in do próximo jogo ainda não foi aberto' });
   if(d.mensalidades > 0) itens.push({ id: 'mensalidades', ic: 'calendar-dollar', n: d.mensalidades, acao: 'Ver',
     texto: pl(d.mensalidades, '1 mensalista com a mensalidade atrasada', '# mensalistas com a mensalidade atrasada') });
+  if(d.jaPaguei > 0) itens.push({ id: 'japaguei', ic: 'message-dollar', n: d.jaPaguei, acao: 'Conferir',
+    texto: pl(d.jaPaguei, '1 mensalista avisou que pagou a mensalidade', '# mensalistas avisaram que pagaram a mensalidade') });
+  const nFaltas = typeof MENS_FALTAS_ALERTA !== 'undefined' ? MENS_FALTAS_ALERTA : 3; // (o teste roda este bloco sozinho)
+  if(d.faltasMens > 0) itens.push({ id: 'faltasmens', ic: 'user-x', n: d.faltasMens, acao: 'Ver',
+    texto: pl(d.faltasMens, '1 mensalista com ' + nFaltas + ' ou mais faltas', '# mensalistas com ' + nFaltas + ' ou mais faltas') });
   if(d.dividas > 0) itens.push({ id: 'dividas', ic: 'alert-triangle', n: d.dividas, acao: 'Ver',
     texto: pl(d.dividas, '1 dívida antiga em aberto', '# dívidas antigas em aberto') });
   return itens;
@@ -9406,7 +9497,12 @@ function renderPendenciasDoOrganizador(){
       dividas: finPendenciasAtivas(FINANCEIRO).length,
       // 🗓️ só o admin acerta mensalidade, então só ele vê esta pendência
       mensalidades: temPermissao('marcarMensalidade')
-        ? mensAtivos(MENSALISTAS).filter(x=> getPlayer(x.id) && mensSituacao(MENSALISTAS, x.id, hoje.slice(0, 7), hoje) === 'atrasado').length : 0
+        ? mensVigentes(MENSALISTAS, hoje).filter(x=> getPlayer(x.id) && mensSituacao(MENSALISTAS, x.id, hoje.slice(0, 7), hoje) === 'atrasado').length : 0,
+      // 💬 "já paguei" esperando a baixa e ⚠️ mensalista faltoso: também só o admin resolve
+      jaPaguei: temPermissao('marcarMensalidade')
+        ? Object.keys(MENSALISTAS.avisos).reduce((s, mes)=> s + Object.keys(MENSALISTAS.avisos[mes]).filter(id=> getPlayer(id)).length, 0) : 0,
+      faltasMens: temPermissao('definirMensalista') && mensAtivos(MENSALISTAS).length
+        ? (()=>{ const f = computeFaltas(CHECKINS, hoje); return mensVigentes(MENSALISTAS, hoje).filter(x=> getPlayer(x.id) && (f[x.id] || 0) >= MENS_FALTAS_ALERTA).length; })() : 0
     });
   }
   caixa.style.display = itens.length ? '' : 'none';
@@ -9425,7 +9521,7 @@ document.getElementById('inicio-pendencias').addEventListener('click', (e)=>{
   else if(id === 'pagamentos') pergunta('cobrar');
   else if(id === 'checkin') pergunta('abrircheckin');
   else if(id === 'dividas') buscaIr('financeiro', '#fin-pendencias-sec');
-  else if(id === 'mensalidades') buscaIr('jogadores', '#mensalistas-sec');
+  else if(id === 'mensalidades' || id === 'japaguei' || id === 'faltasmens') buscaIr('jogadores', '#mensalistas-sec');
 });
 function renderResumoEu(){
   const caixa = document.getElementById('inicio-resumo');
@@ -9443,7 +9539,7 @@ function renderResumoEu(){
     dividas: finPendenciasDe(FINANCEIRO, id).reduce((s, p)=> s + finCentavos(p.valor), 0),
     jogo: devoDoJogo,
     credito: finCreditoDe(FINANCEIRO, id),
-    mensal: mensAtivos(MENSALISTAS).some(x=> x.id === id)
+    mensal: mensVigentes(MENSALISTAS, hojeLocalIso()).some(x=> x.id === id)
       ? { situacao: mensSituacao(MENSALISTAS, id, hojeLocalIso().slice(0, 7), hojeLocalIso()), valor: finCentavos(mensValorDoMes(MENSALISTAS, hojeLocalIso().slice(0, 7))), dia: MENSALISTAS.dia } : null
   }, finFormatar);
   const bloco = (chave, valor, legenda, classe)=> `<button type="button" class="resumo-bloco${classe ? ' ' + classe : ''}" data-resumo="${chave}" data-som="nav"><b>${valor}</b><small>${legenda}</small></button>`;
@@ -10601,6 +10697,16 @@ function renderMensalistas(){
     document.getElementById('mens-limite').value = m.limite ? String(m.limite) : '';
     document.getElementById('mens-pix').value = m.pix || '';
   }
+  const selDesde = document.getElementById('mens-desde');
+  if(selDesde.dataset.mes !== mesHoje){ // meses de início de quem for lançado: refeitos só quando vira o mês
+    selDesde.dataset.mes = mesHoje;
+    selDesde.innerHTML = '<option value="">já neste mês</option>'
+      + [1, 2, 3, 4, 5, 6].map(i=>{ const k = mensMesVizinho(mesHoje, i); return `<option value="${k}">em ${mensRotuloMes(k)}</option>`; }).join('');
+  }
+  document.getElementById('mens-desde-wrap').style.display = admin ? '' : 'none';
+  // reajustes marcados pra um mês que ainda não chegou: o admin confere e pode desfazer
+  poe('mens-reajustes', m.valores.filter(v=> v.desde > mesHoje).map(v=>
+    `<span class="mens-chip prazo">💲 ${finFormatar(finCentavos(v.valor))} a partir de ${mensRotuloMes(v.desde)}${admin ? ` <button type="button" class="mens-nome" data-mens-reajuste="${v.desde}" title="Desfazer este reajuste" aria-label="Desfazer o reajuste de ${mensRotuloMes(v.desde)}">✕</button>` : ''}</span>`).join(' '));
   const reajustes = m.valores.filter(v=> v.desde > mesHoje).map(v=> ' (' + finFormatar(finCentavos(v.valor)) + ' a partir de ' + mensRotuloMes(v.desde) + ')').join('');
   document.getElementById('mens-resumo-config').textContent = m.lista.length || valorHoje || m.valores.length
     ? 'Mensalidade de ' + finFormatar(finCentavos(valorHoje)) + reajustes + ' · pagamento até o dia ' + m.dia + ' de cada mês · '
@@ -10613,18 +10719,30 @@ function renderMensalistas(){
     const achados = filtrarJogadores(sortByName(DATA.players), MENS_BUSCA).slice(0, 8);
     htmlBusca = achados.length ? achados.map(p=>{
       const eh = ativos.some(x=> x.id === p.id), naFila = m.espera.some(e=> e.id === p.id), pid = escapeHtml(p.id);
+      const comeca = (ativos.find(x=> x.id === p.id && x.desde > hoje) || {}).desde;
       const botao = eh ? `<button type="button" class="btn secondary" data-mens-definir="${pid}" data-mens-ativo="0">Tirar</button>`
         : (!cheio ? `<button type="button" class="btn" data-mens-definir="${pid}" data-mens-ativo="1">Lançar</button>`
           : (naFila ? `<button type="button" class="btn secondary" data-mens-fila="${pid}" data-mens-ativo="0">Tirar da fila</button>`
             : `<button type="button" class="btn" data-mens-fila="${pid}" data-mens-ativo="1" title="O número de mensalistas está completo: guarda o lugar para a próxima vaga">Pôr na fila</button>`));
       return `<div class="removido-linha">${avatarHtml(p, 'sm')}
-        <div class="removido-info"><div class="removido-nome">${nomeComApelidoHtml(p)}</div><div class="removido-jogos">${eh ? 'Já é mensalista' : (naFila ? 'Na fila de espera' : (cheio ? 'Avulso · mensalistas completos' : 'Avulso'))}</div></div>
+        <div class="removido-info"><div class="removido-nome">${nomeComApelidoHtml(p)}</div><div class="removido-jogos">${eh ? (comeca ? 'Mensalista a partir de ' + mensRotuloMes(comeca.slice(0, 7)) : 'Já é mensalista') : (naFila ? 'Na fila de espera' : (cheio ? 'Avulso · mensalistas completos' : 'Avulso'))}</div></div>
         <div class="mens-acoes">${botao}</div></div>`;
     }).join('') : '<div class="removido-jogos" style="padding:8px 0;">Nenhum jogador com esse nome.</div>';
   }
   poe('mens-busca-resultados', htmlBusca);
   // 📋 fila de espera de mensalista
-  poe('mens-fila', m.espera.length ? `<div class="mens-fila-titulo">📋 Fila de espera para mensalista (${m.espera.length})</div>`
+  // ⏳ quem já foi lançado mas só começa num mês que vem (a vaga já está guardada)
+  const futuros = ativos.filter(x=> x.desde > hoje);
+  const htmlFuturos = futuros.length ? `<div class="mens-fila-titulo">⏳ Começam depois (${futuros.length})</div>`
+    + futuros.map(x=>{
+      const p = getPlayer(x.id), eid = escapeHtml(x.id);
+      return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
+        <div class="removido-info"><div class="removido-nome">${escapeHtml(mensNomeDe(x.id))}</div>
+          <div class="removido-jogos">mensalista a partir de ${mensRotuloMes(x.desde.slice(0, 7))} · a vaga já está guardada</div></div>
+        ${admin ? `<div class="mens-acoes"><button type="button" class="btn secondary" data-mens-definir="${eid}" data-mens-ativo="0" title="Desistir do lançamento">✕</button></div>` : ''}
+      </div>`;
+    }).join('') : '';
+  poe('mens-fila', htmlFuturos + (m.espera.length ? `<div class="mens-fila-titulo">📋 Fila de espera para mensalista (${m.espera.length})</div>`
     + m.espera.map((e, i)=>{
       const p = getPlayer(e.id), eid = escapeHtml(e.id);
       return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
@@ -10634,7 +10752,7 @@ function renderMensalistas(){
           <button type="button" class="btn${cheio ? ' secondary' : ''}" data-mens-definir="${eid}" data-mens-ativo="1"${cheio ? ' disabled title="Sem vaga de mensalista no momento"' : ''}>Lançar</button>
           <button type="button" class="btn secondary" data-mens-fila="${eid}" data-mens-ativo="0" title="Tirar da fila">✕</button></div>` : ''}
       </div>`;
-    }).join('') : '');
+    }).join('') : ''));
   // lista de pagamento do mês
   document.getElementById('mens-mes-rotulo').textContent = mensRotuloMes(mes);
   const ids = mensDoMes(m, mes).sort((a, b)=> mensNomeDe(a).localeCompare(mensNomeDe(b), 'pt-BR'));
@@ -10657,6 +10775,10 @@ function renderMensalistas(){
       : (sit === 'prazo' ? 'vence dia ' + m.dia + ': até lá entra sozinho no check-in' : 'venceu dia ' + m.dia + ': paga o valor do dia até acertar'))
       + (ativo && !admin && ativo.jogo === 2 ? ' · prefere o 2º horário' : '')
       + (nFaltas ? ` · <span style="color:var(--danger);">🚫 ${nFaltas} ${nFaltas === 1 ? 'falta' : 'faltas'} em ${FALTAS_JANELA_DIAS} dias</span>` : '');
+    const avisou = !pg && m.avisos[mes] && m.avisos[mes][id];
+    const selos = (avisou ? ` <span class="mens-chip prazo" title="Avisou pelo app em ${finQuando(avisou)}. Confira o pagamento e marque como pago.">💬 avisou que pagou</span>` : '')
+      + (ativo && m.ausentes.includes(id) ? ' <span class="mens-chip" title="Avisou que não vai: não entra sozinho no próximo check-in">🙅 não vai no próximo jogo</span>' : '')
+      + (nFaltas >= MENS_FALTAS_ALERTA ? ` <span class="mens-chip atrasado" title="${nFaltas} faltas nos últimos ${FALTAS_JANELA_DIAS} dias">⚠️ ${nFaltas} faltas</span>` : '');
     let extra = '';
     if(admin && MENS_PAGANDO === id && !pg){
       extra = `<div class="mens-extra mens-pagar">
@@ -10670,7 +10792,7 @@ function renderMensalistas(){
         <div class="mens-hist-total">Últimos 12 meses: ${nPagos} ${nPagos === 1 ? 'mensalidade paga' : 'mensalidades pagas'} · ${finFormatar(total)}</div></div>`;
     }
     return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
-      <div class="removido-info"><div class="removido-nome"><button type="button" class="mens-nome" data-mens-hist="${eid}" title="Ver os últimos 12 meses">${escapeHtml(mensNomeDe(id))}</button> <span class="mens-chip ${sit}">${rotulos[sit]}</span>${ativo ? '' : ' <span class="mens-chip">saiu</span>'}</div>
+      <div class="removido-info"><div class="removido-nome"><button type="button" class="mens-nome" data-mens-hist="${eid}" title="Ver os últimos 12 meses">${escapeHtml(mensNomeDe(id))}</button> <span class="mens-chip ${sit}">${rotulos[sit]}</span>${ativo ? '' : ' <span class="mens-chip">saiu</span>'}${selos}</div>
         <div class="removido-jogos">${detalhe}</div></div>
       ${admin ? `<div class="mens-acoes">
         ${ativo ? `<button type="button" class="btn secondary" data-mens-jogo="${eid}" data-mens-para="${ativo.jogo === 2 ? 1 : 2}" title="Horário preferido em dia com dois jogos (é nele que entra sozinho). Toque para trocar.">${ativo.jogo === 2 ? '2º' : '1º'} horário</button>` : ''}
@@ -10684,6 +10806,33 @@ function renderMensalistas(){
   let totalAno = 0, nAno = 0;
   Object.keys(m.pagos).filter(k=> k.slice(0, 4) === ano).forEach(k=> Object.keys(m.pagos[k]).forEach(id=>{ totalAno += finCentavos(m.pagos[k][id].valor); nAno++; }));
   document.getElementById('mens-ano').textContent = nAno ? 'Em ' + ano + ': ' + finFormatar(totalAno) + ' em ' + nAno + (nAno === 1 ? ' mensalidade paga.' : ' mensalidades pagas.') : '';
+  // 📊 relatório do ano por pessoa (o ano do mês mostrado)
+  const rel = mensRelatorioDoAno(ano);
+  document.getElementById('mens-relatorio-sec').style.display = rel.length ? '' : 'none';
+  document.getElementById('mens-relatorio-titulo').textContent = '📊 Relatório de ' + ano + ' por pessoa';
+  poe('mens-relatorio', rel.length ? `<table class="mens-tabela"><thead><tr><th>Mensalista</th><th>Pagos</th><th>Atrasados</th><th>Total</th></tr></thead><tbody>`
+    + rel.map(l=> `<tr><td>${escapeHtml(l.nome)}</td><td>${l.pagos} de ${l.meses}</td><td>${l.atrasados ? `<span style="color:var(--danger);">${l.atrasados}</span>` : '0'}</td><td><strong>${finFormatar(l.total)}</strong></td></tr>`).join('')
+    + `</tbody></table><div class="mens-cobrar" style="margin-top:8px;"><button type="button" class="btn secondary" data-mens-csv="${ano}"><i class="ti ti-download"></i> Baixar planilha (CSV)</button></div>` : '');
+}
+// linhas do relatório do ano com o nome de cada pessoa, em ordem alfabética
+function mensRelatorioDoAno(ano){
+  return mensRelatorioAno(MENSALISTAS, ano, hojeLocalIso()).map(l=> Object.assign({ nome: mensNomeDe(l.id) }, l))
+    .sort((a, b)=> a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+// planilha do ano: uma linha por pessoa, uma coluna por mês (valor pago, "atrasado", "em aberto" ou vazio se não era mensalista)
+function mensCsvDoAno(ano){
+  const m = MENSALISTAS, hoje = hojeLocalIso(), meses = Array.from({ length: 12 }, (_, i)=> ano + '-' + String(i + 1).padStart(2, '0'));
+  const cel = (v)=> '"' + String(v).replace(/"/g, '""') + '"';
+  const linhas = [['Mensalista'].concat(meses.map(mensRotuloMes), ['Meses pagos', 'Meses atrasados', 'Total pago']).map(cel).join(';')];
+  mensRelatorioDoAno(ano).forEach(l=>{
+    const porMes = meses.map(mes=>{
+      if(mensPago(m, mes, l.id)) return mensValorTexto(m.pagos[mes][l.id].valor);
+      if(!mensDoMes(m, mes).includes(l.id) || mes > hoje.slice(0, 7)) return '';
+      return mensSituacao(m, l.id, mes, hoje) === 'atrasado' ? 'atrasado' : 'em aberto';
+    });
+    linhas.push([l.nome].concat(porMes, [l.pagos, l.atrasados, mensValorTexto(l.total / 100)]).map(cel).join(';'));
+  });
+  return '\ufeff' + linhas.join('\r\n'); // BOM: o Excel abre com os acentos certos
 }
 // 🗓️ cartão do Meu Perfil (v25.2): o mensalista vê a situação, o PIX e os últimos 12 meses; quem não é pode pedir pra
 // entrar na fila de espera ("Quero ser mensalista"). Só aparece em grupo que usa mensalistas.
@@ -10693,16 +10842,32 @@ function mensCartaoPerfilHtml(id){
   const valor = mensValorDoMes(m, mes);
   const ativo = mensAtivos(m).find(x=> x.id === id);
   const rotulos = { pago: '✅ pago', prazo: '🕒 no prazo', atrasado: '⚠️ atrasado', fora: '—' };
+  if(ativo && ativo.desde > hoje){ // já lançado, mas só começa num mês que vem
+    return `<div class="mens-perfil" role="group" aria-label="Minha mensalidade">
+      <h3>🗓️ Minha mensalidade</h3>
+      <p>Você será mensalista a partir de <strong>${mensRotuloMes(ativo.desde.slice(0, 7))}</strong>${mensValorDoMes(m, ativo.desde.slice(0, 7)) ? ' (' + finFormatar(finCentavos(mensValorDoMes(m, ativo.desde.slice(0, 7)))) + ' por mês, até o dia ' + m.dia + ')' : ''}. Sua vaga já está guardada; até lá você joga como avulso.</p>
+    </div>`;
+  }
   if(ativo){
     const sit = mensSituacao(m, id, mes, hoje);
     const hist = mensHistorico(m, id, mes, hoje, 12);
+    const avisou = sit !== 'pago' && m.avisos[mes] && m.avisos[mes][id];
+    const ausente = m.ausentes.includes(id);
+    const checkinAberto = !!(SETTINGS.checkinDataAberta && SETTINGS.checkinDataAberta >= hoje);
+    const botoes = (sit !== 'pago' && m.pix ? `<button type="button" class="btn secondary" data-mens-copiar-pix="${escapeHtml(m.pix)}" title="Copiar a chave PIX">📌 PIX ${escapeHtml(m.pix)} <i class="ti ti-copy"></i></button>` : '')
+      + (sit !== 'pago' ? (avisou ? '<button type="button" class="btn secondary" data-mens-japaguei="0" title="Desfazer o aviso">↩️ Desfazer “já paguei”</button>'
+        : '<button type="button" class="btn" data-mens-japaguei="1" title="Avisa quem organiza; o admin confere e dá baixa">💬 Já paguei</button>') : '')
+      + (ausente ? '<button type="button" class="btn secondary" data-mens-ausente="0">↩️ Vou no próximo jogo</button>'
+        : (!checkinAberto ? '<button type="button" class="btn secondary" data-mens-ausente="1" title="Você não entra sozinho no próximo check-in e a vaga fica livre">🙅 Não vou no próximo jogo</button>' : ''));
     const texto = sit === 'pago' ? 'Mensalidade de ' + mensRotuloMes(mes) + ' paga: você entra sozinho no check-in e o jogo já está coberto.'
       : (sit === 'prazo' ? 'Vence dia ' + m.dia + '. Até lá você entra sozinho no check-in.'
         : 'Venceu dia ' + m.dia + '. Até acertar, você não entra sozinho no check-in e paga o jogo como avulso.');
     return `<div class="mens-perfil" role="group" aria-label="Minha mensalidade">
       <h3>🗓️ Minha mensalidade <span class="mens-chip ${sit}">${rotulos[sit]}</span></h3>
       <p>${valor ? finFormatar(finCentavos(valor)) + ' por mês · ' : ''}${texto}${ativo.jogo === 2 ? ' Em dia com dois jogos, seu horário preferido é o 2º.' : ''}</p>
-      ${sit !== 'pago' && m.pix ? `<div class="acoes-linha"><button type="button" class="btn secondary" data-mens-copiar-pix="${escapeHtml(m.pix)}" title="Copiar a chave PIX">📌 PIX ${escapeHtml(m.pix)} <i class="ti ti-copy"></i></button></div>` : ''}
+      ${avisou ? `<p>💬 Você avisou em ${finQuando(avisou)} que pagou. Falta o admin conferir e dar baixa.</p>` : ''}
+      ${ausente ? '<p>🙅 Você avisou que não vai no próximo jogo: não entra sozinho no próximo check-in e a vaga fica livre.</p>' : ''}
+      ${botoes ? `<div class="acoes-linha">${botoes}</div>` : ''}
       <div class="mens-hist">${hist.map(h=> `<span class="mens-chip ${h.situacao}" title="${rotulos[h.situacao]}">${h.situacao === 'pago' ? '✅' : h.situacao === 'atrasado' ? '⚠️' : h.situacao === 'prazo' ? '🕒' : '—'} ${mensRotuloMes(h.mes)}</span>`).join('')}</div>
     </div>`;
   }
@@ -10720,6 +10885,26 @@ function mensCartaoPerfilHtml(id){
 document.getElementById('meuperfil-content').addEventListener('click', async (e)=>{
   const pix = e.target.closest('[data-mens-copiar-pix]');
   if(pix) return copiarTexto(pix.dataset.mensCopiarPix, pix);
+  const jaPaguei = e.target.closest('[data-mens-japaguei]');
+  if(jaPaguei){
+    const ativo = jaPaguei.dataset.mensJapaguei === '1';
+    jaPaguei.disabled = true;
+    if(await finPost('avisarPagamentoMensalidade', { mes: hojeLocalIso().slice(0, 7), ativo })){
+      mostrarToast(ativo ? 'Aviso enviado. O admin confere o pagamento e dá baixa.' : 'Aviso desfeito.', 'sucesso');
+      renderMeuPerfil();
+    } else jaPaguei.disabled = false;
+    return;
+  }
+  const ausente = e.target.closest('[data-mens-ausente]');
+  if(ausente){
+    const ativo = ausente.dataset.mensAusente === '1';
+    ausente.disabled = true;
+    if(await finPost('ausenciaMensalista', { ativo })){
+      mostrarToast(ativo ? 'Combinado: você não entra sozinho no próximo check-in.' : 'Combinado: você entra sozinho no próximo check-in.', 'sucesso');
+      renderMeuPerfil();
+    } else ausente.disabled = false;
+    return;
+  }
   const pedir = e.target.closest('[data-mens-pedir]');
   if(!pedir) return;
   const ativo = pedir.dataset.mensPedir === '1';
@@ -10770,6 +10955,25 @@ document.getElementById('mensalistas-corpo').addEventListener('click', async (e)
     else MENS_FORM_SUJO = true;
     return;
   }
+  const reaj = e.target.closest('[data-mens-reajuste]');
+  if(reaj){
+    const desde = reaj.dataset.mensReajuste;
+    if(!confirm('Desfazer o reajuste marcado para ' + mensRotuloMes(desde) + '?\n\nO valor atual continua valendo.')) return;
+    reaj.disabled = true;
+    if(await mensPost('removerReajusteMensalidade', { desde })) mostrarToast('Reajuste de ' + mensRotuloMes(desde) + ' desfeito.', 'sucesso');
+    else reaj.disabled = false;
+    return;
+  }
+  const csv = e.target.closest('[data-mens-csv]');
+  if(csv){
+    const ano = csv.dataset.mensCsv;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([mensCsvDoAno(ano)], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'mensalidades-' + ano + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 2000);
+    return;
+  }
   const cobrar = e.target.closest('[data-mens-cobrar]');
   if(cobrar){
     const texto = mensTextoCobrancaDoMes();
@@ -10801,9 +11005,10 @@ document.getElementById('mensalistas-corpo').addEventListener('click', async (e)
     const id = definir.dataset.mensDefinir, ativo = definir.dataset.mensAtivo === '1', nome = mensNomeDe(id);
     if(!ativo && !confirm('Tirar ' + nome + ' dos mensalistas?\n\nA partir de hoje volta a ser avulso: não entra mais sozinho no check-in e paga o valor do dia. O que já foi pago continua registrado.')) return;
     definir.disabled = true;
-    if(await mensPost('definirMensalista', { jogadorId: id, ativo })){
+    const desdeMes = ativo ? document.getElementById('mens-desde').value : ''; // começa já ou só num mês que vem
+    if(await mensPost('definirMensalista', Object.assign({ jogadorId: id, ativo }, desdeMes ? { desdeMes } : {}))){
       const proximo = !ativo && MENSALISTAS.espera.length ? ' Próximo da fila de espera: ' + mensNomeDe(MENSALISTAS.espera[0].id) + '.' : '';
-      mostrarToast(ativo ? nome + ' agora é mensalista.' : nome + ' saiu dos mensalistas.' + proximo, 'sucesso');
+      mostrarToast(ativo ? (desdeMes ? nome + ' será mensalista a partir de ' + mensRotuloMes(desdeMes) + '.' : nome + ' agora é mensalista.') : nome + ' saiu dos mensalistas.' + proximo, 'sucesso');
     } else definir.disabled = false;
     return;
   }

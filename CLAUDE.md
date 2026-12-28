@@ -159,6 +159,12 @@ v25.2: `valores` = reajustes com data (`mensValorDoMes(m, mes)`; use SEMPRE ela,
 próprio jogador entra na fila pelo Meu Perfil, `pedido: true`); `moverMensalistasParaJogo2` ao criar o 2º jogo com o check-in aberto;
 aviso a quem organiza sobre quem o lembrete não alcançou; cartão "Minha mensalidade" no Meu Perfil; "Mensalidades e avulsos por mês"
 no Financeiro. Amistosos: convite pendente com o dia passado é lido como `expirado` (no banco segue `pendente`) e não pode ser aceito.
+v25.3: `desde` no futuro = mensalista lançado pra começar num mês que vem (`definirMensalista` com `desdeMes`): conta em `mensAtivos`
+(guarda a vaga), mas quem já começou é `mensVigentes(m, hoje)` — use ela pra cobrança, pendência e resumo; `avisos` = "já paguei"
+(`avisarPagamentoMensalidade`, só avisa: a baixa segue do admin); `ausentes` = "não vou no próximo jogo" (`ausenciaMensalista`, gasto
+no próximo `lancarMensalistasNoCheckin`); `removerReajusteMensalidade` (só reajuste que ainda não começou); alerta com 3 faltas em 90
+dias (`MENS_FALTAS_ALERTA`); relatório do ano com CSV (`mensRelatorioAno`). Amistosos: `avisarConvitesVencidos` no `lembreteDoDia`,
+botão Revanche e amistosos no Meu Perfil. Ficaram de fora por decisão do usuário: mais de um plano e pausa de um mês.
 
 ## Erros já vividos neste projeto (não repetir)
 
