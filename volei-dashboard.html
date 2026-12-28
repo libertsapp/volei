@@ -3841,6 +3841,12 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v27.3: ⏱ Horário de quem começa depois</summary>
+          <div>
+            <p style="line-height:1.6;">Na lista <strong>“Começam depois”</strong> (mensalistas lançados para um mês que vem), cada pessoa agora mostra em qual horário vai jogar, <strong>1º ou 2º</strong>, e o admin troca tocando no botão do horário, igual na lista do mês.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>28/12/2026 — v27.2: 📋 Fila de mensalista por horário</summary>
           <div>
             <p style="line-height:1.6;">Em grupo que joga em dois horários, quem pede para ser mensalista no <strong>Meu Perfil</strong> agora escolhe a fila: <strong>1º horário</strong> ou <strong>2º horário</strong>. Cada horário tem a sua fila e o seu lugar (1º, 2º, 3º...).</p>
@@ -4683,7 +4689,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.2">v27.2</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.3">v27.3</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -11049,8 +11055,10 @@ function renderMensalistas(){
       const p = getPlayer(x.id), eid = escapeHtml(x.id);
       return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
         <div class="removido-info"><div class="removido-nome">${escapeHtml(mensNomeDe(x.id))}</div>
-          <div class="removido-jogos">mensalista a partir de ${mensRotuloMes(x.desde.slice(0, 7))} · a vaga já está guardada</div></div>
-        ${admin ? `<div class="mens-acoes"><button type="button" class="btn secondary" data-mens-definir="${eid}" data-mens-ativo="0" title="Desistir do lançamento">✕</button></div>` : ''}
+          <div class="removido-jogos">mensalista a partir de ${mensRotuloMes(x.desde.slice(0, 7))} · <strong>${x.jogo === 2 ? '2º' : '1º'} horário</strong> · a vaga já está guardada</div></div>
+        ${admin ? `<div class="mens-acoes">
+          <button type="button" class="btn secondary" data-mens-jogo="${eid}" data-mens-para="${x.jogo === 2 ? 1 : 2}" title="Horário em que vai jogar como mensalista (é nele que entra sozinho em dia com dois jogos). Toque para trocar.">${x.jogo === 2 ? '2º' : '1º'} horário</button>
+          <button type="button" class="btn secondary" data-mens-definir="${eid}" data-mens-ativo="0" title="Desistir do lançamento">✕</button></div>` : ''}
       </div>`;
     }).join('') : '';
   // v27.2: com dois horários, uma fila para cada um (e uma terceira com quem ainda não escolheu)
