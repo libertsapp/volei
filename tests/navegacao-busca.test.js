@@ -134,5 +134,25 @@ if(B.filtrarJogadores){
   });
 }
 
+// 🗓️ mensalistas (v25.0): a mensalidade entra no "Seu resumo" e nas pendências do admin
+if(B.resumoFinanceiro && B.pendenciasDoOrganizador && B.pendenciasDoOrganizador({ mensalidades: 1 }).length){
+  t('mensalidade no resumo: atrasada soma no que está em aberto; paga ou no prazo só muda a legenda', ()=>{
+    const fmt = (c)=> 'R$' + (c / 100).toFixed(2);
+    assert.deepEqual(B.resumoFinanceiro({ mensal: { situacao: 'atrasado', valor: 8000, dia: 10 } }, fmt), { tom: 'alerta', valor: 'R$80.00', rotulo: 'mensalidade em aberto' });
+    assert.deepEqual(B.resumoFinanceiro({ dividas: 1000, jogo: 1500, mensal: { situacao: 'atrasado', valor: 8000, dia: 10 } }, fmt), { tom: 'alerta', valor: 'R$105.00', rotulo: 'em aberto, com a mensalidade' });
+    assert.deepEqual(B.resumoFinanceiro({ mensal: { situacao: 'pago', valor: 8000, dia: 10 } }, fmt), { tom: 'ok', valor: 'Em dia', rotulo: 'mensalidade paga' });
+    assert.deepEqual(B.resumoFinanceiro({ mensal: { situacao: 'prazo', valor: 8000, dia: 10 } }, fmt), { tom: 'ok', valor: 'Em dia', rotulo: 'mensalidade vence dia 10' });
+    // mensalista em dia que ainda tem dívida antiga continua vendo a dívida
+    assert.equal(B.resumoFinanceiro({ dividas: 1000, mensal: { situacao: 'pago', valor: 8000, dia: 10 } }, fmt).rotulo, 'em aberto');
+    // atrasada com valor zero (mensalidade ainda sem valor) não vira alerta
+    assert.equal(B.resumoFinanceiro({ mensal: { situacao: 'atrasado', valor: 0, dia: 10 } }, fmt).tom, 'ok');
+  });
+  t('pendências do admin: mensalidades atrasadas aparecem, no singular e no plural', ()=>{
+    assert.deepEqual(B.pendenciasDoOrganizador({ mensalidades: 1 }).map(x=> [x.id, x.texto]), [['mensalidades', '1 mensalista com a mensalidade atrasada']]);
+    assert.equal(B.pendenciasDoOrganizador({ mensalidades: 3 })[0].texto, '3 mensalistas com a mensalidade atrasada');
+    assert.deepEqual(B.pendenciasDoOrganizador({ mensalidades: 0 }), []);
+  });
+}
+
 console.log(falhas ? `\n${falhas} teste(s) falharam` : '\ntodos passaram');
 process.exit(falhas ? 1 : 0);

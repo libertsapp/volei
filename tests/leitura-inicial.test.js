@@ -25,6 +25,7 @@ function ambiente(respostas) {
     const SHEET_API_URL = 'x'; const URL_API = SHEET_API_URL; const console = { error(){} };
     let DATA, SETTINGS = {}, PERFIS_PUBLICOS, CHECKINS, FINANCEIRO, JOGO_ATIVO, LIGA;
     const finNormalizar = f => f || {}; const reconstituirConvidadosDosCheckins = () => {};
+    let MENSALISTAS; const mensNormalizar = m => m || {}; // mensalistas (v25.0): aplicarDados guarda o bloco
     const amiNormalizar = l => l || {}; // amistosos (v17.0): aplicarDados guarda o bloco "liga
     const jogosDoDia = () => [{ numero: 1 }];
     const aplicarLogo = () => {}; // logo do grupo (v18.3): mexe no cabeçalho, fora do escopo deste teste

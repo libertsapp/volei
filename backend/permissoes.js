@@ -53,6 +53,10 @@ export const PERMISSOES = {
   devolverCredito:    ['admin'],
   addPendencia:       ['organizador', 'admin'],
   baixarPendencia:    ['organizador', 'admin'],
+  // 🗓️ mensalistas (v25.0): valor, dia, quem é mensalista e o pagamento do mês — só admin (decisão do grupo, 2026-12-28)
+  salvarMensalistasConfig: ['admin'],
+  definirMensalista:       ['admin'],
+  marcarMensalidade:       ['admin'],
   // amistosos entre grupos (2026-10-12). entrarAmistoso/sairAmistoso ficam FORA da matriz de propósito: são como o
   // check-in (só pedem login, qualquer perfil) e o handler trata antes do porteiro
   convidarGrupo:        ['organizador', 'admin'],

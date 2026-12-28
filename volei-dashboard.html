@@ -2900,6 +2900,23 @@
   .jog-busca > i{position:absolute;left:12px;font-size:17px;color:var(--muted);pointer-events:none;}
   .jog-busca input{flex:1;min-width:0;padding-left:36px;}
   .jog-busca span{flex:none;font-size:12px;color:var(--muted);white-space:nowrap;}
+  /* ---------- v25.0: 🗓️ mensalistas (seção da tela Jogadores) ---------- */
+  .mens-corpo{padding:4px 14px 14px;}
+  .mens-config{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;margin:0 0 6px;}
+  .mens-config input, .mens-config select{width:100%;min-height:44px;}
+  .mens-config .btn{min-height:44px;}
+  .mens-resumo-config{margin:0 0 12px;font-size:12px;color:var(--muted);}
+  .mens-mes{display:flex;align-items:center;gap:8px;margin:16px 0 2px;}
+  .mens-mes strong{min-width:96px;text-align:center;font:400 18px 'Anton',sans-serif;letter-spacing:.5px;text-transform:uppercase;}
+  .mens-mes button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--chalk);cursor:pointer;font-size:20px;line-height:1;}
+  .mens-mes span{margin-left:auto;font-size:12px;color:var(--muted);text-align:right;}
+  .mens-chip{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap;}
+  .mens-chip.pago{color:#3fbf74;border-color:color-mix(in srgb, #3fbf74 55%, transparent);}
+  .mens-chip.prazo{color:var(--ball-yellow);border-color:color-mix(in srgb, var(--ball-yellow) 55%, transparent);}
+  .mens-chip.atrasado{color:var(--danger);border-color:var(--danger);}
+  .mens-acoes{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;}
+  .mens-acoes .btn{padding:6px 12px;font-size:12px;}
+  @media (max-width:640px){ .mens-config{grid-template-columns:1fr 1fr;} .mens-config label:first-child, .mens-config .btn{grid-column:1/-1;} }
   @media (max-width:640px){ .resumo-grade{grid-template-columns:repeat(2,1fr);} }
   @media (min-width:1100px){ .pend-lista{display:grid;grid-template-columns:1fr 1fr;} }
   @media (prefers-reduced-motion:reduce){ .resumo-bloco{animation:none;} }
@@ -3317,6 +3334,33 @@
         <span class="star-toggle-label">Exibir notas (estrelas) para todos os usuários</span>
       </label>
 
+      <!-- 🗓️ Mensalistas (v25.0): organizador vê, só o admin mexe (renderMensalistas). O esqueleto é fixo e só as listas são
+           redesenhadas, pra sincronia automática não apagar o que a pessoa está digitando. -->
+      <details class="sorteio-convidado" id="mensalistas-sec" style="display:none;">
+        <summary><span class="linha-titulo" id="mensalistas-titulo">🗓️ Mensalistas</span></summary>
+        <div class="mens-corpo" id="mensalistas-corpo">
+          <p class="removidos-aviso">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (no máximo, as vagas do jogo). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera.</p>
+          <div class="mens-config" id="mens-config">
+            <label class="fin-campo">Valor mensal (R$)<input type="text" inputmode="decimal" id="mens-valor" placeholder="0,00" autocomplete="off"></label>
+            <label class="fin-campo">Dia do pagamento<select id="mens-dia"></select></label>
+            <label class="fin-campo">Nº de mensalistas<input type="text" inputmode="numeric" id="mens-limite" placeholder="igual às vagas" autocomplete="off"></label>
+            <button type="button" class="btn" id="mens-salvar-btn">Salvar</button>
+          </div>
+          <p class="mens-resumo-config" id="mens-resumo-config"></p>
+          <div class="jog-busca" id="mens-busca-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="search" id="mens-busca" placeholder="Procurar jogador para lançar ou tirar" autocomplete="off" aria-label="Procurar jogador para lançar ou tirar como mensalista">
+          </div>
+          <div id="mens-busca-resultados"></div>
+          <div class="mens-mes">
+            <button type="button" id="mens-mes-ant" aria-label="Mês anterior">‹</button>
+            <strong id="mens-mes-rotulo"></strong>
+            <button type="button" id="mens-mes-prox" aria-label="Próximo mês">›</button>
+            <span id="mens-mes-resumo"></span>
+          </div>
+          <div id="mens-lista"></div>
+        </div>
+      </details>
       <details class="sorteio-convidado" id="add-player-row">
         <summary><span class="linha-titulo">➕ Novo jogador</span></summary>
         <div class="sorteio-convidado-corpo">
@@ -3660,6 +3704,16 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v25.0: 🗓️ Mensalistas</summary>
+          <div>
+            <p style="line-height:1.6;"><strong>🗓️ Mensalistas:</strong> agora dá para ter jogadores que pagam por mês. Na tela <strong>Jogadores</strong>, acima de “Novo jogador”, o admin abre <strong>Mensalistas</strong>, define o <strong>valor mensal</strong>, o <strong>dia do pagamento</strong> e <strong>quantos mensalistas</strong> o grupo aceita, procura cada jogador para <strong>lançar ou tirar</strong> como mensalista e <strong>marca o pagamento do mês</strong> (o valor entra no caixa).</p>
+            <p style="line-height:1.6;"><strong>✅ Entra sozinho no check-in:</strong> quando o check-in abre, o mensalista em dia já aparece na lista, e o jogo dele fica pago (🗓️ ao lado do nome), sem cobrar o valor do dia. Até o dia do pagamento todos os mensalistas entram; depois dele, só quem está com o mês pago — quem atrasou volta a pagar o dia como avulso até acertar.</p>
+            <p style="line-height:1.6;"><strong>🪑 Vagas:</strong> o admin escolhe quantos mensalistas o grupo aceita, e esse número nunca passa das vagas do jogo — assim não sobra mensalista sem lugar e o resto das vagas fica para os avulsos. O mensalista que não for jogar tira o nome e a vaga vai para quem está na fila de espera.</p>
+            <p style="line-height:1.6;">Organizadores veem a lista; só o admin muda valor, dia, mensalistas e pagamentos.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>27/12/2026 — v24.1: 👤 Seu resumo + 📌 pendências de quem organiza</summary>
           <div>
             <p style="line-height:1.6;"><strong>👤 Seu resumo:</strong> quem entra com a conta e está ligado a um jogador vê, logo no Início, sua <strong>posição no ranking</strong>, a <strong>sequência sem faltar</strong>, o <strong>aproveitamento</strong> e a <strong>situação do pagamento</strong> (em dia, valor em aberto ou crédito). Cada quadro leva ao detalhe.</p>
@@ -4405,7 +4459,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 24.1">v24.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 25.0">v25.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4423,6 +4477,7 @@ let JOGO_ATIVO = 1; // 1 ou 2 — a aba do check-in; reaproveitado como "chave d
 // Controle Financeiro: espelho do que o backend devolve em "financeiro" (formato no plano). Nunca é editado à mão:
 // cada ação devolve o estado completo e ele é substituído inteiro em finPost().
 let FINANCEIRO = finNormalizar(null);
+let MENSALISTAS = mensNormalizar(null); // 🗓️ v25.0: valor, dia do pagamento, quem é mensalista e meses pagos (ver <mensalistas-puro>)
 // amistosos entre grupos: bloco "liga" do servidor (ver <amistosos-puro>); vazio até a primeira leitura
 let LIGA = { disponivel: false, grupoId: '', grupos: [], amistosos: [] };
 let VOTACOES = []; // Craque/Bola Murcha (v19.1): vem no GET, sem quem votou em quem; resultado só depois que fecha
@@ -4464,6 +4519,10 @@ const PERMISSOES_UI = {
   removePlayer:       ['admin'],
   restorePlayer:      ['organizador','admin'], // reativar jogador removido (a aba Jogadores lista os removidos com jogos)
   removeRound:        ['admin'],
+  // 🗓️ mensalistas (v25.0): só admin configura, lança/tira e marca o pagamento do mês
+  salvarMensalistasConfig: ['admin'],
+  definirMensalista:       ['admin'],
+  marcarMensalidade:       ['admin'],
   saveSettings:        ['admin'], // visibilidade das estrelas pro público (config global)
   saveCheckinSettings: ['organizador','admin'], // travar/abrir/fechar check-in
   listarUsuarios:     ['organizador','admin'],
@@ -4511,6 +4570,82 @@ const PERMISSOES_UI = {
   confirmarPlacar:      ['organizador','admin'],
   contestarPlacar:      ['organizador','admin']
 };
+
+// <mensalistas-puro>
+/* 🗓️ Mensalistas (v25.0): jogador que paga por mês em vez de pagar por jogo. Estas contas são CÓPIA das de
+   backend/mensalistas.js (mexeu numa, mexa na outra; tests/mensalistas-puro.test.js compara as duas).
+   m = { valor, dia, lista: [{ id, desde, ate }], pagos: { 'aaaa-mm': { <jogadorId>: { em, por, valor } } } }
+   "lista" guarda também quem já foi mensalista (com "ate"), pra o financeiro dos dias antigos não mudar quando alguém sai.
+   Em dia numa data de jogo = era mensalista nessa data E (o mês do jogo está pago OU o jogo é até o dia do pagamento). */
+function mensNormalizar(bruto){
+  const ehData = (s)=> /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+  const ehMes = (s)=> /^\d{4}-(0[1-9]|1[0-2])$/.test(String(s || ''));
+  const txt = (v)=> (v === null || v === undefined ? '' : String(v));
+  let o = bruto;
+  if(typeof o === 'string'){ try{ o = JSON.parse(o || '{}'); }catch(e){ o = {}; } }
+  if(!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+  const valor = Number(o.valor);
+  const dia = Math.trunc(Number(o.dia));
+  const limite = Math.trunc(Number(o.limite));
+  const lista = (Array.isArray(o.lista) ? o.lista : [])
+    .filter((x)=> x && typeof x === 'object' && txt(x.id) && ehData(x.desde))
+    .map((x)=> ({ id: txt(x.id), desde: String(x.desde), ate: ehData(x.ate) ? String(x.ate) : null }));
+  const pagos = {};
+  if(o.pagos && typeof o.pagos === 'object' && !Array.isArray(o.pagos)){
+    for(const mes of Object.keys(o.pagos)){
+      if(!ehMes(mes) || !o.pagos[mes] || typeof o.pagos[mes] !== 'object') continue;
+      const doMes = {};
+      for(const id of Object.keys(o.pagos[mes])){
+        const p = o.pagos[mes][id];
+        if(!p || typeof p !== 'object') continue;
+        doMes[id] = { em: txt(p.em), por: txt(p.por), valor: Number(p.valor) || 0 };
+      }
+      if(Object.keys(doMes).length) pagos[mes] = doMes;
+    }
+  }
+  return { valor: Number.isFinite(valor) && valor >= 0 ? Math.round(valor * 100) / 100 : 0, dia: dia >= 1 && dia <= 28 ? dia : 10,
+    limite: limite >= 1 && limite <= 999 ? limite : 0, // máximo de mensalistas que o admin definiu; 0 = igual às vagas do jogo
+    lista, pagos };
+}
+// quantos mensalistas cabem: o número que o admin definiu, nunca acima das vagas do jogo (sem número definido = as vagas)
+function mensLimite(m, vagas){
+  const v = Math.max(0, Math.trunc(Number(vagas)) || 0);
+  return m && m.limite > 0 ? Math.min(m.limite, v) : v;
+}
+function mensMesDe(data){ return String(data || '').slice(0, 7); }
+// era mensalista nessa data? (entre "desde" e "ate", os dois inclusive; sem "ate" = ainda é)
+function mensEhMensalista(m, id, data){
+  return (m.lista || []).some((x)=> x.id === String(id) && x.desde <= data && (!x.ate || data <= x.ate));
+}
+function mensPago(m, mes, id){ return !!(m.pagos && m.pagos[mes] && m.pagos[mes][String(id)]); }
+// o jogo dessa data está coberto pela mensalidade dessa pessoa?
+function mensCoberto(m, data, id){
+  if(!m || !/^\d{4}-\d{2}-\d{2}$/.test(String(data || '')) || !id || !mensEhMensalista(m, id, data)) return false;
+  return mensPago(m, mensMesDe(data), id) || Number(String(data).slice(8, 10)) <= m.dia;
+}
+// quem é mensalista hoje (sem "ate"), na ordem em que foi lançado
+function mensAtivos(m){ return (m.lista || []).filter((x)=> !x.ate); }
+// quem foi mensalista em algum dia do mês (é quem aparece na lista de pagamento daquele mês), sem repetir
+function mensDoMes(m, mes){
+  const ids = [];
+  (m.lista || []).forEach((x)=>{ if(mensMesDe(x.desde) <= mes && (!x.ate || mensMesDe(x.ate) >= mes) && !ids.includes(x.id)) ids.push(x.id); });
+  return ids;
+}
+// situação da mensalidade de um mês, olhando de hoje: 'pago', 'prazo' (ainda não venceu) ou 'atrasado'
+function mensSituacao(m, id, mes, hojeIso){
+  if(mensPago(m, mes, id)) return 'pago';
+  return String(hojeIso || '') <= mes + '-' + String(m.dia).padStart(2, '0') ? 'prazo' : 'atrasado';
+}
+function mensMesVizinho(mes, passo){
+  const total = Number(mes.slice(0, 4)) * 12 + (Number(mes.slice(5, 7)) - 1) + passo;
+  return Math.floor(total / 12) + '-' + String(total % 12 + 1).padStart(2, '0');
+}
+function mensRotuloMes(mes){
+  return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(String(mes).slice(5, 7)) - 1] + '/' + String(mes).slice(0, 4);
+}
+// </mensalistas-puro>
+// 🗓️ quem ainda deve o valor do dia: os confirmados MENOS os mensalistas em dia (o jogo deles a mensalidade já pagou)
+function finCobraveis(dentro, data){ return (dentro || []).filter(c=> !mensCoberto(MENSALISTAS, data, c.jogadorId)); }
 
 // <financeiro-puro>
 /* Cálculos do Controle Financeiro. PURO: não lê DATA, DOM nem rede — recebe o estado (fin) e devolve números.
@@ -4932,7 +5067,7 @@ function finVisaoCaixa(fin) {
 }
 // linhas de valor/PIX + as listas numeradas (confirmados/reserva) de 1 ou 2 jogos, prontas pra colar depois do texto
 // de abertura (que continua vindo de preencherMensagemCheckin, no app — ver <lista-whatsapp-puro>/montarTextoCheckinsWhatsApp)
-function corpoWhatsAppDoDia(settings, checkins, fin, data) {
+function corpoWhatsAppDoDia(settings, checkins, fin, data, mens) {
   const jogos = jogosDoDia(settings, checkins, data);
   const porJogo = !!((fin.dias || []).find((d) => d.data === data) || {}).porJogo;
   let t = '';
@@ -4946,7 +5081,8 @@ function corpoWhatsAppDoDia(settings, checkins, fin, data) {
     dentro.forEach((c, i) => {
       const marcas = finMarcas(view, data, c.jogadorId);
       const credito = finRotuloCredito(view, data, c.jogadorId) ? ' (Crédito)' : '';
-      t += (i + 1) + '- ' + (c.jogadorNome || 'Convidado') + (marcas ? ' ' + marcas : '') + credito + '\n';
+      const mensal = (!marcas && mens && mensCoberto(mens, data, c.jogadorId)) ? ' 🗓️' : ''; // mensalista em dia (v25.0)
+      t += (i + 1) + '- ' + (c.jogadorNome || 'Convidado') + (marcas ? ' ' + marcas : '') + mensal + credito + '\n';
     });
     if (reserva.length) {
       t += '\nEspera:\n\n';
@@ -5321,6 +5457,7 @@ function aplicarDados(json){
   PERFIS_PUBLICOS = json.perfisPublicos || [];
   CHECKINS = json.checkins || [];
   FINANCEIRO = finNormalizar(json.financeiro);
+  MENSALISTAS = mensNormalizar(json.mensalistas); // sem o bloco (grupo que não usa) vira o padrão vazio
   LIGA = amiNormalizar(json.liga);
   VOTACOES = Array.isArray(json.votacoes) ? json.votacoes : [];
   MURAL = (json.mural && typeof json.mural === 'object') ? json.mural : null; // 📣 mural compartilhado (v22.7); null = grupo sem as tabelas
@@ -5418,6 +5555,19 @@ async function sincronizarDados(){
     renderDepoisDeSincronizar();
   }catch(e){ /* sem internet agora: tenta de novo na próxima volta */ }
   finally{ SINC.buscando = false; SINC.ultimaEm = Date.now(); }
+}
+// 🗓️ logo depois de abrir o check-in: busca a lista que o servidor montou (mensalistas em dia já dentro)
+async function relerDepoisDeAbrirCheckin(){
+  try{
+    const texto = await (await fetch(URL_API)).text();
+    const json = JSON.parse(texto);
+    if(!json || json.error || !Array.isArray(json.players) || respostaDeGrupoIndisponivel(json)) return;
+    aplicarDados(json);
+    SINC.ultimaLeitura = sincAssinatura(texto);
+    renderDepoisDeSincronizar();
+    const n = CHECKINS.filter(c=> c.data === SETTINGS.checkinDataAberta && String(c.id).indexOf('mens-') === 0).length;
+    if(n) mostrarToast(n === 1 ? '1 mensalista em dia já entrou na lista.' : n + ' mensalistas em dia já entraram na lista.', 'sucesso');
+  }catch(e){ /* sem internet agora: a sincronia automática traz a lista em seguida */ }
 }
 // redesenha o que o renderAll desenha, MENOS a grade da Nova Rodada (ela guarda os times que a pessoa está montando),
 // e mais a tela aberta, quando ela tem desenho próprio
@@ -8280,6 +8430,7 @@ async function finPost(acao, payload){
   if(ULTIMA_RESPOSTA_POST && ULTIMA_RESPOSTA_POST.financeiro){
     FINANCEIRO = finNormalizar(ULTIMA_RESPOSTA_POST.financeiro);
   }
+  if(ULTIMA_RESPOSTA_POST && ULTIMA_RESPOSTA_POST.mensalistas) MENSALISTAS = mensNormalizar(ULTIMA_RESPOSTA_POST.mensalistas);
   renderFinanceiroTudo();
   return true;
 }
@@ -8287,6 +8438,8 @@ async function finPost(acao, payload){
 function renderFinanceiroTudo(){
   if(typeof renderCheckinOrdenados === 'function') renderCheckinOrdenados();
   if(typeof renderFinanceiro === 'function') renderFinanceiro();
+  if(typeof renderMensalistas === 'function') renderMensalistas();
+  if(typeof renderPainelDoInicio === 'function') renderPainelDoInicio();
 }
 
 /* ---------- AMISTOSOS ENTRE GRUPOS ---------- */
@@ -8787,13 +8940,19 @@ function filtrarJogadores(lista, termo){
 }
 // 💰 Situação de pagamento de uma pessoa. d (centavos): dividas = pendências antigas; jogo = o que falta pagar do jogo
 // com check-in aberto; credito = saldo a favor. fmt escreve o dinheiro. Dívida fala mais alto que crédito.
+// d.mensal (só de quem é mensalista) = { situacao: 'pago' | 'prazo' | 'atrasado', valor, dia }: mensalidade atrasada
+// entra na conta do que está em aberto; paga ou no prazo só muda a legenda de quem não deve nada.
 function resumoFinanceiro(d, fmt){
   const n = (v)=> Math.max(0, Math.round(Number(v) || 0));
   const dividas = n(d && d.dividas), jogo = n(d && d.jogo), credito = n(d && d.credito);
+  const mensal = (d && d.mensal) || null, atrasada = mensal && mensal.situacao === 'atrasado' ? n(mensal.valor) : 0;
+  if(atrasada > 0) return { tom: 'alerta', valor: fmt(dividas + jogo + atrasada), rotulo: dividas + jogo > 0 ? 'em aberto, com a mensalidade' : 'mensalidade em aberto' };
   if(dividas > 0) return { tom: 'alerta', valor: fmt(dividas + jogo), rotulo: jogo ? 'em aberto, somando o jogo da lista' : 'em aberto' };
   if(jogo > 0 && credito >= jogo) return { tom: 'credito', valor: fmt(credito), rotulo: 'de crédito: cobre o jogo da lista' };
   if(jogo > 0) return { tom: 'alerta', valor: fmt(jogo), rotulo: 'a pagar do jogo da lista' };
   if(credito > 0) return { tom: 'credito', valor: fmt(credito), rotulo: 'de crédito' };
+  if(mensal && mensal.situacao === 'pago') return { tom: 'ok', valor: 'Em dia', rotulo: 'mensalidade paga' };
+  if(mensal && mensal.situacao === 'prazo') return { tom: 'ok', valor: 'Em dia', rotulo: 'mensalidade vence dia ' + mensal.dia };
   return { tom: 'ok', valor: 'Em dia', rotulo: 'nada a pagar' };
 }
 // 📌 O que espera ação de quem organiza, do mais urgente para o menos. d = contagens (semCheckin é sim/não);
@@ -8810,6 +8969,8 @@ function pendenciasDoOrganizador(d){
   if(d.semPagar > 0) itens.push({ id: 'pagamentos', ic: 'cash', n: d.semPagar, acao: 'Marcar',
     texto: pl(d.semPagar, '1 confirmado ainda não pagou o jogo', '# confirmados ainda não pagaram o jogo') });
   if(d.semCheckin) itens.push({ id: 'checkin', ic: 'lock-open', n: 1, acao: 'Abrir', texto: 'O check-in do próximo jogo ainda não foi aberto' });
+  if(d.mensalidades > 0) itens.push({ id: 'mensalidades', ic: 'calendar-dollar', n: d.mensalidades, acao: 'Ver',
+    texto: pl(d.mensalidades, '1 mensalista com a mensalidade atrasada', '# mensalistas com a mensalidade atrasada') });
   if(d.dividas > 0) itens.push({ id: 'dividas', ic: 'alert-triangle', n: d.dividas, acao: 'Ver',
     texto: pl(d.dividas, '1 dívida antiga em aberto', '# dívidas antigas em aberto') });
   return itens;
@@ -8905,6 +9066,8 @@ const BUSCA_PERGUNTAS = [
     ir: ()=> buscaIr('checkin', '#fin-dia-card') },
   { id: 'colarlista', ic: 'clipboard-text', rotulo: 'Colar a lista do WhatsApp', sub: 'Confirma vários nomes de uma vez', chaves: ['whatsapp', 'lista do grupo', 'colar', 'importar'], para: 'organiza', tela: 'checkin',
     ir: ()=> buscaIr('checkin', '#lista-grupo-bloco') },
+  { id: 'mensalistas', ic: 'calendar-dollar', rotulo: 'Mensalistas e mensalidade do mês', sub: 'Quem paga por mês, valor, dia e quem já pagou', chaves: ['mensalista', 'mensalidade', 'mensal', 'pagamento do mes', 'plano'], para: 'organiza', tela: 'jogadores',
+    ir: ()=> buscaIr('jogadores', '#mensalistas-sec') },
   { id: 'sumidos', ic: 'ghost', rotulo: 'Ver quem sumiu', sub: 'Sumidos, faltas e convidados frequentes', chaves: ['sumidos', 'faltas', 'convidados', 'ausentes', 'nao vem'], para: 'organiza', tela: 'jogadores',
     ir: ()=> buscaIr('jogadores', '#sumidos-sec') },
   { id: 'csv', ic: 'download', rotulo: 'Exportar a temporada (planilha)', sub: 'Arquivo CSV do Ranking', chaves: ['exportar', 'csv', 'planilha', 'excel', 'baixar'], para: 'organiza', tela: 'ranking',
@@ -9085,7 +9248,7 @@ function semPagarNoCheckin(){
     const cfg = cfgFinDaChave(FINANCEIRO, data, chave);
     if(!cfg || finSemJogo(cfg) || !(finCentavos(cfg.valorPessoa) > 0)) return;
     const view = finViewDaChave(FINANCEIRO, data, chave);
-    finPendentes(view, data, confirmadosPelaChave(SETTINGS, CHECKINS, data, chave))
+    finPendentes(view, data, finCobraveis(confirmadosPelaChave(SETTINGS, CHECKINS, data, chave), data))
       .forEach(c=> out.push({ jogadorId: c.jogadorId, valor: finCentavos(cfg.valorPessoa) }));
   });
   return out;
@@ -9102,7 +9265,10 @@ function renderPendenciasDoOrganizador(){
       // antes do dia do jogo ninguém pagou ainda mesmo: só vira pendência a partir do dia
       semPagar: (data && data <= hoje && temPermissao('marcarPagamento')) ? semPagarNoCheckin().length : 0,
       semCheckin: !data,
-      dividas: finPendenciasAtivas(FINANCEIRO).length
+      dividas: finPendenciasAtivas(FINANCEIRO).length,
+      // 🗓️ só o admin acerta mensalidade, então só ele vê esta pendência
+      mensalidades: temPermissao('marcarMensalidade')
+        ? mensAtivos(MENSALISTAS).filter(x=> getPlayer(x.id) && mensSituacao(MENSALISTAS, x.id, hoje.slice(0, 7), hoje) === 'atrasado').length : 0
     });
   }
   caixa.style.display = itens.length ? '' : 'none';
@@ -9121,6 +9287,7 @@ document.getElementById('inicio-pendencias').addEventListener('click', (e)=>{
   else if(id === 'pagamentos') pergunta('cobrar');
   else if(id === 'checkin') pergunta('abrircheckin');
   else if(id === 'dividas') buscaIr('financeiro', '#fin-pendencias-sec');
+  else if(id === 'mensalidades') buscaIr('jogadores', '#mensalistas-sec');
 });
 function renderResumoEu(){
   const caixa = document.getElementById('inicio-resumo');
@@ -9137,7 +9304,9 @@ function renderResumoEu(){
   const fin = resumoFinanceiro({
     dividas: finPendenciasDe(FINANCEIRO, id).reduce((s, p)=> s + finCentavos(p.valor), 0),
     jogo: devoDoJogo,
-    credito: finCreditoDe(FINANCEIRO, id)
+    credito: finCreditoDe(FINANCEIRO, id),
+    mensal: mensAtivos(MENSALISTAS).some(x=> x.id === id)
+      ? { situacao: mensSituacao(MENSALISTAS, id, hojeLocalIso().slice(0, 7), hojeLocalIso()), valor: finCentavos(MENSALISTAS.valor), dia: MENSALISTAS.dia } : null
   }, finFormatar);
   const bloco = (chave, valor, legenda, classe)=> `<button type="button" class="resumo-bloco${classe ? ' ' + classe : ''}" data-resumo="${chave}" data-som="nav"><b>${valor}</b><small>${legenda}</small></button>`;
   const html = '<p class="atalhos-titulo">Seu resumo</p><div class="resumo-grade">'
@@ -10242,6 +10411,120 @@ document.addEventListener('click', (e)=>{
   if(abrir) JOGADOR_CARD_ABERTOS.add(chave); else JOGADOR_CARD_ABERTOS.delete(chave);
 });
 
+/* ---------- 🗓️ MENSALISTAS (v25.0): seção da tela Jogadores ---------- */
+var MENS_MES = '';          // mês mostrado na lista de pagamento ('aaaa-mm'); vazio = o mês de hoje
+var MENS_BUSCA = '';        // o que está digitado na busca de lançar/tirar
+var MENS_FORM_SUJO = false; // mexeu no valor/dia e ainda não salvou: redesenhar não pode apagar o que foi digitado
+function mensMesMostrado(){ return MENS_MES || hojeLocalIso().slice(0, 7); }
+function mensNomeDe(id){
+  const p = getPlayer(id) || (DATA.removidos || []).find(x=> x.id === id);
+  return p ? (p.apelido || p.nome) : 'Jogador removido';
+}
+function renderMensalistas(){
+  const sec = document.getElementById('mensalistas-sec');
+  if(!sec) return;
+  const ve = temPermissao('addPlayer'), admin = temPermissao('definirMensalista');
+  sec.style.display = ve ? '' : 'none';
+  if(!ve) return;
+  const m = MENSALISTAS, hoje = hojeLocalIso(), mes = mensMesMostrado();
+  const ativos = mensAtivos(m);
+  const vagas = SETTINGS.checkinVagas || 16, cabem = mensLimite(m, vagas);
+  document.getElementById('mensalistas-titulo').textContent = '🗓️ Mensalistas (' + ativos.length + ' de ' + cabem + ')';
+  // valor e dia do pagamento (só admin edita; os outros leem a linha de resumo)
+  const selDia = document.getElementById('mens-dia'), campoValor = document.getElementById('mens-valor');
+  if(!selDia.options.length) selDia.innerHTML = Array.from({ length: 28 }, (_, i)=> `<option value="${i + 1}">Dia ${i + 1}</option>`).join('');
+  document.getElementById('mens-config').style.display = admin ? '' : 'none';
+  document.getElementById('mens-busca-wrap').style.display = admin ? '' : 'none';
+  if(admin && !MENS_FORM_SUJO){
+    campoValor.value = m.valor ? m.valor.toFixed(2).replace('.', ',') : '';
+    selDia.value = String(m.dia);
+    document.getElementById('mens-limite').value = m.limite ? String(m.limite) : '';
+  }
+  document.getElementById('mens-resumo-config').textContent = m.lista.length || m.valor
+    ? 'Mensalidade de ' + finFormatar(finCentavos(m.valor)) + ' · pagamento até o dia ' + m.dia + ' de cada mês · '
+      + (m.limite ? 'até ' + cabem + ' mensalistas' + (m.limite > vagas ? ' (o jogo tem ' + vagas + ' vagas)' : '') + ', de ' + vagas + ' vagas do jogo.' : 'até ' + vagas + ' mensalistas (as vagas do jogo).')
+    : (admin ? 'Defina o valor e o dia do pagamento, depois procure os jogadores para lançar como mensalistas.' : 'O admin ainda não configurou os mensalistas.');
+  // busca: lançar ou tirar
+  const caixaBusca = document.getElementById('mens-busca-resultados');
+  let htmlBusca = '';
+  if(admin && buscaNormalizar(MENS_BUSCA)){
+    const achados = filtrarJogadores(sortByName(DATA.players), MENS_BUSCA).slice(0, 8);
+    htmlBusca = achados.length ? achados.map(p=>{
+      const eh = ativos.some(x=> x.id === p.id);
+      return `<div class="removido-linha">${avatarHtml(p, 'sm')}
+        <div class="removido-info"><div class="removido-nome">${nomeComApelidoHtml(p)}</div><div class="removido-jogos">${eh ? 'Já é mensalista' : 'Avulso'}</div></div>
+        <div class="mens-acoes"><button type="button" class="btn${eh ? ' secondary' : ''}" data-mens-definir="${escapeHtml(p.id)}" data-mens-ativo="${eh ? '0' : '1'}">${eh ? 'Tirar' : 'Lançar'}</button></div></div>`;
+    }).join('') : '<div class="removido-jogos" style="padding:8px 0;">Nenhum jogador com esse nome.</div>';
+  }
+  if(caixaBusca.innerHTML !== htmlBusca) caixaBusca.innerHTML = htmlBusca;
+  // lista de pagamento do mês
+  document.getElementById('mens-mes-rotulo').textContent = mensRotuloMes(mes);
+  const ids = mensDoMes(m, mes).sort((a, b)=> mensNomeDe(a).localeCompare(mensNomeDe(b), 'pt-BR'));
+  const pagos = ids.filter(id=> mensPago(m, mes, id));
+  document.getElementById('mens-mes-resumo').textContent = ids.length
+    ? pagos.length + ' de ' + ids.length + ' pagaram' + (m.valor ? ' · ' + finFormatar(pagos.reduce((s, id)=> s + finCentavos(m.pagos[mes][id].valor), 0)) : '')
+    : '';
+  const rotulos = { pago: '✅ pago', prazo: '🕒 no prazo', atrasado: '⚠️ atrasado' };
+  const htmlLista = ids.length ? ids.map(id=>{
+    const p = getPlayer(id), sit = mensSituacao(m, id, mes, hoje), ehAtivo = ativos.some(x=> x.id === id);
+    const pg = sit === 'pago' ? m.pagos[mes][id] : null;
+    const detalhe = pg ? 'pago em ' + finQuando(pg.em) + (pg.por ? ' · marcado por ' + escapeHtml(pg.por) : '')
+      : (sit === 'prazo' ? 'vence dia ' + m.dia + ': até lá entra sozinho no check-in' : 'venceu dia ' + m.dia + ': paga o valor do dia até acertar');
+    return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
+      <div class="removido-info"><div class="removido-nome">${escapeHtml(mensNomeDe(id))} <span class="mens-chip ${sit}">${rotulos[sit]}</span>${ehAtivo ? '' : ' <span class="mens-chip">saiu</span>'}</div>
+        <div class="removido-jogos">${detalhe}</div></div>
+      ${admin ? `<div class="mens-acoes">
+        <button type="button" class="btn${pg ? ' secondary' : ''}" data-mens-pago="${escapeHtml(id)}" data-mens-marcar="${pg ? '0' : '1'}">${pg ? 'Desfazer' : 'Marcar pago'}</button>
+        ${ehAtivo ? `<button type="button" class="btn secondary" data-mens-definir="${escapeHtml(id)}" data-mens-ativo="0" title="Tirar dos mensalistas">✕</button>` : ''}</div>` : ''}
+    </div>`;
+  }).join('') : `<div class="removido-jogos" style="padding:8px 0;">Nenhum mensalista em ${mensRotuloMes(mes)}.${admin ? ' Use a busca acima para lançar o primeiro.' : ''}</div>`;
+  const caixaLista = document.getElementById('mens-lista');
+  if(caixaLista.innerHTML !== htmlLista) caixaLista.innerHTML = htmlLista;
+}
+// toda ação de mensalista passa por aqui: o servidor devolve o bloco novo (e o financeiro, porque a mensalidade mexe no caixa)
+async function mensPost(acao, payload){
+  const ok = await finPost(acao, payload);
+  if(ok) renderPlayers(); // a etiqueta "mensalista" nos cartões da lista
+  return ok;
+}
+document.getElementById('mensalistas-corpo').addEventListener('click', async (e)=>{
+  if(e.target.closest('#mens-mes-ant')){ MENS_MES = mensMesVizinho(mensMesMostrado(), -1); return renderMensalistas(); }
+  if(e.target.closest('#mens-mes-prox')){ MENS_MES = mensMesVizinho(mensMesMostrado(), 1); return renderMensalistas(); }
+  if(e.target.closest('#mens-salvar-btn')){
+    const dia = Number(document.getElementById('mens-dia').value);
+    const valor = document.getElementById('mens-valor').value.trim();
+    if(valor && !/^\d+([.,]\d{1,2})?$/.test(valor)){ alert('Escreva o valor só com números, por exemplo 80 ou 80,50.'); return; }
+    const limite = document.getElementById('mens-limite').value.trim();
+    if(limite && !/^\d{1,3}$/.test(limite)){ alert('Escreva o número de mensalistas só com números, ou deixe vazio para valer o número de vagas do jogo.'); return; }
+    MENS_FORM_SUJO = false;
+    if(await mensPost('salvarMensalistasConfig', { valor: valor || '0', dia, limite: limite ? Number(limite) : 0 })) mostrarToast('Mensalidade salva.', 'sucesso');
+    else MENS_FORM_SUJO = true;
+    return;
+  }
+  const definir = e.target.closest('[data-mens-definir]');
+  if(definir){
+    const id = definir.dataset.mensDefinir, ativo = definir.dataset.mensAtivo === '1', nome = mensNomeDe(id);
+    if(!ativo && !confirm('Tirar ' + nome + ' dos mensalistas?\n\nA partir de hoje volta a ser avulso: não entra mais sozinho no check-in e paga o valor do dia. O que já foi pago continua registrado.')) return;
+    definir.disabled = true;
+    if(await mensPost('definirMensalista', { jogadorId: id, ativo })) mostrarToast(ativo ? nome + ' agora é mensalista.' : nome + ' saiu dos mensalistas.', 'sucesso');
+    else definir.disabled = false;
+    return;
+  }
+  const pago = e.target.closest('[data-mens-pago]');
+  if(pago){
+    const id = pago.dataset.mensPago, marcar = pago.dataset.mensMarcar === '1', nome = mensNomeDe(id), mes = mensMesMostrado();
+    const valor = finFormatar(finCentavos(MENSALISTAS.valor));
+    if(marcar && !MENSALISTAS.valor && !confirm('O valor da mensalidade está em R$ 0,00: o pagamento será marcado, mas nada entra no caixa. Continuar?')) return;
+    if(!marcar && !confirm('Desfazer o pagamento de ' + mensRotuloMes(mes) + ' de ' + nome + '?\n\nO valor sai do caixa (o lançamento é estornado, nada é apagado).')) return;
+    pago.disabled = true;
+    if(await mensPost('marcarMensalidade', { jogadorId: id, mes, pago: marcar })){
+      mostrarToast(marcar ? 'Mensalidade de ' + mensRotuloMes(mes) + ' de ' + nome + ' paga' + (MENSALISTAS.valor ? ': ' + valor + ' entrou no caixa.' : '.') : 'Pagamento de ' + nome + ' desfeito.', 'sucesso');
+    } else pago.disabled = false;
+  }
+});
+document.getElementById('mens-busca').addEventListener('input', (e)=>{ MENS_BUSCA = e.target.value; renderMensalistas(); });
+['mens-valor', 'mens-dia', 'mens-limite'].forEach(id=> document.getElementById(id).addEventListener('input', ()=>{ MENS_FORM_SUJO = true; }));
+
 // Removidos COM jogos (rodada oficial), pra reativar. Só aparece pra quem pode (organizador/admin); fica sempre visível,
 // mesmo vazio (com um aviso), pra quem pode reativar saber que o recurso existe e onde fica.
 // O <details> é fixo no HTML (só o miolo é repintado) pra não fechar sozinho a cada re-render da aba.
@@ -10444,6 +10727,7 @@ function renderPlayers(){
   const anivWrap = document.getElementById('new-player-aniv-wrap');
   if(anivWrap && !anivWrap.firstChild) anivWrap.innerHTML = aniversarioCamposHtml('new-player', '');
   renderJogadoresRemovidos();
+  renderMensalistas();
   renderSumidos();
   renderConvidadosFrequentes();
   renderListaFaltas();
@@ -10488,7 +10772,8 @@ function renderPlayers(){
       + ((podeEditar || podeRemover) ? `<button type="button" class="icon-btn jc-mais" data-acoes="${p.id}" title="Editar ou excluir" aria-label="Editar ou excluir ${escapeHtml(p.apelido || p.nome || 'jogador')}">⋯</button>` : '');
     // sem participações: a própria "ausência" já diz isso e o cartão nasce sem painel de métricas
     return jogadorCardHtml(
-      montarDadosCard(p, ctxCards, { ausenciaHtml, acoesHtml }),
+      montarDadosCard(p, ctxCards, { ausenciaHtml, acoesHtml,
+        tagsExtraHtml: mensEhMensalista(MENSALISTAS, p.id, hojeLocalIso()) ? '<span class="jc-tag" title="Paga por mês e entra sozinho no check-in quando está em dia">🗓️ mensalista</span>' : '' }),
       { variante: 'lista', tela: 'jogadores', aberto: jcAberto('jogadores', p.id) }
     );
   }).join('');
@@ -13842,7 +14127,7 @@ function pendentesParaCobrar(){
   const view = finViewDaChave(FINANCEIRO, data, chave);
   const dia = cfgFinDaChave(FINANCEIRO, data, chave);
   if(!dia || finSemJogo(dia) || !(finCentavos(dia.valorPessoa) > 0)) return { lista: [], dia, data };
-  return { lista: dentro.filter(c=> c.jogadorId && DATA.players.some(p=> p.id === c.jogadorId) && !finMarcas(view, data, c.jogadorId)), dia, data };
+  return { lista: dentro.filter(c=> c.jogadorId && DATA.players.some(p=> p.id === c.jogadorId) && !finMarcas(view, data, c.jogadorId) && !mensCoberto(MENSALISTAS, data, c.jogadorId)), dia, data };
 }
 document.addEventListener('click', async (e)=>{
   if(!e.target.closest('[data-cobrar-pendentes]')) return;
@@ -14070,8 +14355,10 @@ document.getElementById('open-checkin-btn').addEventListener('click', async ()=>
   renderCheckinList();
   const ok = await postAction('saveCheckinSettings', {settings: SETTINGS}, cred);
   if(!ok){ SETTINGS.checkinDataAberta = anterior; renderCheckinStatus(); renderCheckinList(); }
+  // 🗓️ com mensalistas, o servidor já colocou na lista quem está em dia: relê agora em vez de esperar a sincronia
+  else if(mensAtivos(MENSALISTAS).length) await relerDepoisDeAbrirCheckin();
   // avisa quem tem o app instalado — best-effort: sem bloquear a tela nem incomodar se não houver ninguém inscrito ainda
-  else postAction('enviarNotificacao', { mensagem: { titulo: 'Check-in aberto! 🏐', corpo: 'Confirme sua presença pro próximo jogo.' } }, cred);
+  if(ok) postAction('enviarNotificacao', { mensagem: { titulo: 'Check-in aberto! 🏐', corpo: 'Confirme sua presença pro próximo jogo.' } }, cred);
 });
 
 document.getElementById('close-checkin-btn').addEventListener('click', async ()=>{
@@ -14359,14 +14646,19 @@ function renderCheckinOrdenados(){
       const nome = c.jogadorNome || 'Convidado';
       const marcas = finMarcas(view, data, c.jogadorId);
       const porCredito = !!finRotuloCredito(view, data, c.jogadorId);
-      const creditoDisp = (!marcas && cobrando) ? finCreditoDe(FINANCEIRO, c.jogadorId) : 0;
+      // 🗓️ mensalista em dia: o jogo já está pago pela mensalidade — mostra a marca e não deixa marcar o valor do dia
+      // (se já existir um pagamento antigo dele neste dia, o toque continua valendo pra poder desmarcar)
+      const coberto = mensCoberto(MENSALISTAS, data, c.jogadorId);
+      const mensAtrasada = !coberto && !marcas && podeMarcar && mensEhMensalista(MENSALISTAS, c.jogadorId, data);
+      const creditoDisp = (!marcas && cobrando && !coberto) ? finCreditoDe(FINANCEIRO, c.jogadorId) : 0;
       const dica = marcas ? (porCredito ? 'desmarcar o pagamento por crédito (o crédito volta ao saldo)' : 'desmarcar o pagamento') : 'marcar o pagamento';
-      const atrib = podeMarcar ? ` class="fin-toque" role="button" tabindex="0" data-fin-jogador="${escapeHtml(c.jogadorId)}" data-fin-nome="${escapeHtml(nome)}" title="Toque para ${dica}"` : '';
+      const atrib = (podeMarcar && (!coberto || marcas)) ? ` class="fin-toque" role="button" tabindex="0" data-fin-jogador="${escapeHtml(c.jogadorId)}" data-fin-nome="${escapeHtml(nome)}" title="Toque para ${dica}"` : '';
       const pendenciasDele = finPendenciasDe(FINANCEIRO, c.jogadorId);
       const avisoPendencia = pendenciasDele.map(p =>
         `<div class="fin-pendencia-aviso">⚠️ ${escapeHtml(nome)} deve ${finFormatar(finCentavos(p.valor))} do dia ${formatDate(p.data)}${p.observacao ? ' — ' + escapeHtml(p.observacao) : ''}</div>`
       ).join('');
-      html += `<li${atrib}>${ckAvatarHtml(c)}<span class="ck-nome">${escapeHtml(nome)}</span>${marcas ? `<span class="fin-marca" title="Pago">${marcas}</span>` : ''}`
+      html += `<li${atrib}>${ckAvatarHtml(c)}<span class="ck-nome">${escapeHtml(nome)}</span>${marcas ? `<span class="fin-marca" title="Pago">${marcas}</span>` : (coberto ? '<span class="fin-marca" title="Mensalista em dia: o jogo já está coberto pela mensalidade">🗓️</span>' : '')}`
+        + (mensAtrasada ? '<span class="fin-selo" style="margin-left:8px;" title="É mensalista, mas a mensalidade deste mês venceu e não está marcada como paga: paga o valor do dia">mensalidade atrasada</span>' : '')
         + (porCredito ? '<span class="fin-credito-tag" title="Pago com crédito de um dia sem jogo">(Crédito)</span>' : '')
         + (creditoDisp ? `<span class="fin-credito-tag" title="Tem crédito de um dia sem jogo que ainda não cobre este dia">🎟️ crédito ${finFormatar(creditoDisp)}</span>` : '')
         + tagOutroHtml(c) + botaoMoverHtml(c, outro ? outro.horario : '') + avisoPendencia + '</li>';
@@ -14641,7 +14933,7 @@ function renderFinResumoCheckin(){
     return;
   }
   if(!dia || !(finCentavos(dia.valorPessoa) > 0)){ el.innerHTML = ''; return; }
-  const dentro = confirmadosPelaChave(SETTINGS, CHECKINS, data, chave);
+  const dentro = finCobraveis(confirmadosPelaChave(SETTINGS, CHECKINS, data, chave), data); // 🗓️ sem os mensalistas em dia
   const arrecadado = finArrecadadoDia(view, data);
   const previsto = finPrevistoDia(view, data, dentro.length);
   const pct = previsto > 0 ? Math.min(100, Math.round(arrecadado / previsto * 100)) : 0;
@@ -14674,7 +14966,7 @@ async function pagamentosEmMassa(tipo){
   const view = finViewDaChave(FINANCEIRO, data, chave);
   const dia = data ? cfgFinDaChave(FINANCEIRO, data, chave) : null;
   if(!dia || !(finCentavos(dia.valorPessoa) > 0)){ alert('Cadastre o valor por pessoa do dia antes de marcar pagamentos.'); return; }
-  const dentro = confirmadosPelaChave(SETTINGS, CHECKINS, data, chave);
+  const dentro = finCobraveis(confirmadosPelaChave(SETTINGS, CHECKINS, data, chave), data); // 🗓️ sem os mensalistas em dia
   if(tipo === 'marcar'){
     const n = finPendentes(view, data, dentro).length;
     if(!n) return;
@@ -14701,7 +14993,9 @@ const FIN_ACOES_ROTULO = {
   addLancamento: 'fez um lançamento', estornarLancamento: 'estornou um lançamento',
   marcarTodosPagamentos: 'confirmou todos os pagamentos', estornarTodosPagamentos: 'cancelou todos os pagamentos',
   marcarDiaSemJogo: 'marcou o dia como sem jogo', reabrirDia: 'reabriu o dia', aplicarCreditos: 'aplicou créditos',
-  devolverCredito: 'devolveu um crédito', addPendencia: 'cadastrou uma pendência', baixarPendencia: 'marcou uma pendência como paga'
+  devolverCredito: 'devolveu um crédito', addPendencia: 'cadastrou uma pendência', baixarPendencia: 'marcou uma pendência como paga',
+  salvarMensalistasConfig: 'configurou a mensalidade', definirMensalista: 'mudou a lista de mensalistas',
+  marcarMensalidade: 'marcou uma mensalidade como paga', desmarcarMensalidade: 'desmarcou uma mensalidade'
 };
 // "18/09 19:05" a partir do ISO; texto vazio se não der pra ler
 function finQuando(iso){
@@ -14729,6 +15023,10 @@ function finDetalheLegivel(acao, detalhe){
   if(acao === 'devolverCredito') return `${escapeHtml(d.jogadorNome || '')} — ${finFormatar(finCentavos(d.valor))} (crédito de ${d.dataOrigem ? formatDate(d.dataOrigem) : ''})`;
   if(acao === 'addPendencia' || acao === 'baixarPendencia')
     return `${escapeHtml(d.jogadorNome || '')} — ${finFormatar(finCentavos(d.valor))}${quando ? ' (' + quando + ')' : ''}${d.observacao ? ' · ' + escapeHtml(d.observacao) : ''}`;
+  if(acao === 'salvarMensalistasConfig' && d.depois) return `${finFormatar(finCentavos(d.depois.valor))} por mês · pagamento até o dia ${d.depois.dia}${d.depois.limite ? ' · até ' + d.depois.limite + ' mensalistas' : ''}`;
+  if(acao === 'definirMensalista') return `${escapeHtml(d.jogadorNome || '')} ${d.ativo ? 'virou mensalista' : 'deixou de ser mensalista'}`;
+  if(acao === 'marcarMensalidade' || acao === 'desmarcarMensalidade')
+    return `${escapeHtml(d.jogadorNome || '')} — ${finFormatar(finCentavos(d.valor))} (${d.mes ? mensRotuloMes(d.mes) : ''})`;
   if(acao === 'salvarFinDia' && d.depois)
     return `${quando}: ${finFormatar(finCentavos(d.depois.valorPessoa))}/pessoa · quadra ${finFormatar(finCentavos(d.depois.valorQuadra))}${d.depois.temBrinde ? ' · brinde ' + finFormatar(finCentavos(d.depois.valorBrinde)) : ''}${d.antes ? ' (antes: ' + finFormatar(finCentavos(d.antes.valorPessoa)) + '/pessoa)' : ''}`;
   return '';
@@ -14741,7 +15039,7 @@ function finBlocoChave(data, chave, pode, admin, rotulo){
   const dentro = confirmadosPelaChave(SETTINGS, CHECKINS, data, chave);
   const sinal = new Set(finSinalizados(view, data, dentro).map(p => p.id));
   const pagamentos = finPagamentosRecentesPrimeiro(view.pagamentos || []);
-  const pendentes = cfg && finCentavos(cfg.valorPessoa) > 0 ? finPendentes(view, data, dentro) : [];
+  const pendentes = cfg && finCentavos(cfg.valorPessoa) > 0 ? finPendentes(view, data, finCobraveis(dentro, data)) : [];
   const semJogo = finSemJogo(cfg);
   let h = '<div class="fin-bloco">';
   if(rotulo) h += `<div class="fin-bloco-titulo">${rotulo}${semJogo ? ' <span class="fin-selo fin-selo-info">🌧️ sem jogo</span>' : ''}</div>`;
@@ -14838,14 +15136,14 @@ function renderFinanceiro(){
       let pendentes = 0, aReceber = 0;
       jogosHoje.forEach(j => {
         const view = finViewDaChave(FINANCEIRO, dataAberta, j.numero);
-        const dentro = dentroEReservaDoJogo(CHECKINS, dataAberta, j.numero, j.vagas).dentro;
+        const dentro = finCobraveis(dentroEReservaDoJogo(CHECKINS, dataAberta, j.numero, j.vagas).dentro, dataAberta);
         const p = finSaldoPrevisto(view, dataAberta, dentro);
         if(p){ pendentes += p.pendentes; aReceber += p.aReceber; }
       });
       prev = { caixa, pendentes, aReceber, previsto: caixa + aReceber };
     } else {
       const view = finViewDaChave(FINANCEIRO, dataAberta, null);
-      const dentro = confirmadosPelaChave(SETTINGS, CHECKINS, dataAberta, null);
+      const dentro = finCobraveis(confirmadosPelaChave(SETTINGS, CHECKINS, dataAberta, null), dataAberta);
       const p = finSaldoPrevisto(view, dataAberta, dentro);
       prev = p ? { caixa, pendentes: p.pendentes, aReceber: p.aReceber, previsto: caixa + p.aReceber } : null;
     }
@@ -15447,7 +15745,7 @@ function montarTextoCheckinsWhatsApp(){
   const data = SETTINGS.checkinDataAberta;
   const temAlguem = jogosDoDia(SETTINGS, CHECKINS, data).some(j => checkinsDoJogo(CHECKINS, data, j.numero).length > 0);
   if(!temAlguem){ alert('Ninguém confirmou presença para essa data ainda.'); return ''; }
-  return (preencherMensagemCheckin(SETTINGS.checkinMensagemTemplate, data) + '\n\n' + corpoWhatsAppDoDia(SETTINGS, CHECKINS, FINANCEIRO, data)).trim();
+  return (preencherMensagemCheckin(SETTINGS.checkinMensagemTemplate, data) + '\n\n' + corpoWhatsAppDoDia(SETTINGS, CHECKINS, FINANCEIRO, data, typeof MENSALISTAS !== 'undefined' ? MENSALISTAS : null)).trim();
 }
 
 /* ---------- engrenagem: editar o texto de abertura da mensagem de compartilhar ---------- */

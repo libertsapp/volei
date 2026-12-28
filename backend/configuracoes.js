@@ -9,6 +9,9 @@
 // na data antiga, sumindo em silêncio da tela.
 import { texto, CHECKIN_MENSAGEM_PADRAO, mapearConfig } from './mapeadores.js';
 import { dentroPorJogo, avisarQuemEntrouNaLista, avisarCheckinAberto } from './avisos-push.js';
+import { lancarMensalistasNoCheckin } from './mensalistas.js';
+import { aposAdicionarCheckin } from './financeiro.js';
+import { comTrava } from './trava.js';
 
 // avisos por push (v18.7): abrir o check-in avisa todo mundo (uma vez por data); aumentar as vagas do dia já aberto
 // avisa quem saiu da reserva. Ver backend/avisos-push.js
@@ -39,6 +42,17 @@ export async function saveSettings(deps, settings) {
   const ganhouVagas = dataAberta && atual.checkinDataAberta === dataAberta && vagasNovas > atual.checkinVagas;
   const antes = ganhouVagas ? dentroPorJogo(await repo.lerTudo(), dataAberta) : null;
   await repo.gravarConfig(linhas);
+  // 🗓️ mensalistas (v25.0): com o check-in aberto, quem está em dia entra sozinho na lista (uma vez por data). Sob a
+  // mesma trava do check-in, pra não se misturar com alguém colocando o nome na mesma hora. É um extra: se falhar, o
+  // check-in abre do mesmo jeito.
+  if (dataAberta) {
+    try {
+      await comTrava(deps, 'gravacao', async () => {
+        if (await lancarMensalistasNoCheckin(deps, dataAberta)) await aposAdicionarCheckin(deps, dataAberta);
+        return { status: 'ok' };
+      });
+    } catch (e) { try { if (typeof deps.avisar === 'function') deps.avisar('lancarMensalistasNoCheckin: ' + (e && e.message ? e.message : e)); } catch { /* nada */ } }
+  }
   if (antes) await avisarQuemEntrouNaLista(deps, dataAberta, antes);
   await avisarCheckinAberto(deps);
   return { status: 'ok' };

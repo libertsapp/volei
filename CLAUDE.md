@@ -140,6 +140,17 @@ Vitrine pública: `GET grupos-api?lista=grupos` (`backend/vitrine-grupos.js`), u
 cidade/UF, cor, logo, `desde` e `jogouNoMes`, mais os totais; 5 min em memória. `GRUPOS_ORIGENS_PERMITIDAS` inclui
 `https://memberstars.com` (o primeiro item continua `https://volei.memberstars.com`, usado pelo web push).
 
+## Mensalistas (v25.0 no Terça, 2026-12-28)
+
+Jogador que paga por mês. Tudo num JSON só, na chave `mensalistas` da tabela `config` (sem SQL novo): `{ valor, dia, limite, lista:
+[{id, desde, ate}], pagos: {'aaaa-mm': {jogadorId: {em, por, valor, lancamentoId}}} }`. Backend em `backend/mensalistas.js`;
+as contas puras têm CÓPIA no HTML (bloco `<mensalistas-puro>`), e `tests/mensalistas-puro.test.js` compara as duas.
+Regras decididas: só admin configura, lança/tira e marca pagamento (organizador só vê); o admin define o número de mensalistas (`limite`; 0 = as vagas) e ele nunca passa de
+`checkinVagas`; "em dia" = mês do jogo pago OU jogo até o dia do pagamento (tolerância); quem está em dia entra sozinho no
+check-in ao abrir (`lancarMensalistasNoCheckin`, uma vez por data) e o jogo dele não é cobrado (🗓️) — o dinheiro entra no caixa
+quando a mensalidade é marcada como paga (lançamento "Mensalidade MM/AAAA — NOME"; desfazer = estorno). Quem sai da lista ganha
+`ate`, pra o financeiro dos dias antigos não mudar.
+
 ## Erros já vividos neste projeto (não repetir)
 
 - **Cache de GET no Apps Script**: nunca confiar em `fetch()` simples pra

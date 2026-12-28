@@ -36,6 +36,7 @@ import { comTrava } from './trava.js';
 import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
 import { lerBlocoLances, lerLancesAoVivo, marcarLance, desfazerLance, encerrarJogo } from './lances.js';
 import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
+import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade } from './mensalistas.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
 
 const naoDisponivel = (acao) => ({ error: 'Esta ação ainda não está disponível na versão Supabase (' + acao + ').' });
@@ -75,6 +76,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         const votacoes = await lerBlocoVotacao(deps, t); // nunca lança: tabela ausente = lista vazia
         const mural = await lerBlocoMural(deps, t); // idem: tabela ausente = null (o app segue sem o mural compartilhado)
         const lances = await lerBlocoLances(deps, t); // idem: sem a tabela (ajuste 20) vem null e o Ao Vivo segue só com as vitórias
+        const mensalistas = blocoMensalistas(t); // 🗓️ v25.0: null enquanto o grupo não usa (a resposta fica idêntica à de antes)
         return {
           players: mapearJogadores(t.jogadores),
           removidos: mapearJogadoresRemovidos(t.jogadores), // arquivados: a aba Jogadores lista pra reativar; o resto do app ignora
@@ -87,7 +89,8 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           liga,
           votacoes, // Craque/Bola Murcha (v19.1): sem quem votou em quem; resultado só depois que fecha
           mural, // 📣 mural da galera (v22.7): reações, fotos, enquetes e palpites; sem quem reagiu nem quem votou em quê
-          lances // 🏐 lances do jogo ao vivo (v23.0): linhas das rodadas ao vivo + totais por jogador (cartão) e por dia (mural)
+          lances, // 🏐 lances do jogo ao vivo (v23.0): linhas das rodadas ao vivo + totais por jogador (cartão) e por dia (mural)
+          ...(mensalistas ? { mensalistas } : {}) // 🗓️ quem é mensalista, valor, dia do pagamento e meses pagos
         };
       } catch (erro) {
         return falhaInesperada(erro);
@@ -213,6 +216,10 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           case 'devolverCredito': return await travar(() => devolverCredito(deps, b.id, auth));
           case 'addPendencia': return await travar(() => addPendencia(deps, b.pendencia, auth));
           case 'baixarPendencia': return await travar(() => baixarPendencia(deps, b.id, auth));
+          // 🗓️ mensalistas (v25.0): só admin; sob a trava, como o resto do financeiro (mexem no caixa e na mesma chave)
+          case 'salvarMensalistasConfig': return await travar(() => salvarMensalistasConfig(deps, b, auth));
+          case 'definirMensalista': return await travar(() => definirMensalista(deps, b, auth));
+          case 'marcarMensalidade': return await travar(() => marcarMensalidade(deps, b, auth));
           case 'enviarNotificacao': return await enviarNotificacao(deps, b.mensagem, auth);
           case 'criarEnquete': return await travar(() => criarEnquete(deps, b, auth)); // 📊 enquete rápida no mural (v22.7)
           // Ao Vivo (etapa 5): o .gs segurava a trava nas três

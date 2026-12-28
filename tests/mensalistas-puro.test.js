@@ -1,0 +1,112 @@
+// 🗓️ Mensalistas (v25.0): as contas do app (bloco <mensalistas-puro> do HTML) têm de dar o MESMO resultado que as do
+// servidor (backend/mensalistas.js), senão o app mostra "em dia" pra quem o servidor cobra (ou o contrário).
+// Rodar: node tests/mensalistas-puro.test.js   (HTML_ARQUIVO=<caminho> testa outra página)
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const html = fs.readFileSync(process.env.HTML_ARQUIVO || path.join(__dirname, '..', 'volei-dashboard.html'), 'utf8').replace(/\r/g, '');
+const ini = html.indexOf('// <mensalistas-puro>');
+const fim = html.indexOf('// </mensalistas-puro>');
+assert.ok(ini > -1 && fim > ini, 'bloco <mensalistas-puro> não encontrado');
+const A = new Function(html.slice(ini, fim) + `
+  return { mensNormalizar, mensLimite, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes };`)();
+
+let falhas = 0;
+const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e) { falhas++; console.log('FALHA - ' + nome + '\n        ' + e.message); } };
+
+(async () => {
+  const B = await import(pathToFileURL(path.join(__dirname, '..', 'backend', 'mensalistas.js')).href);
+
+  // gerador simples e repetível (sem Math.random: a mesma semente dá sempre os mesmos cenários)
+  let semente = 12345;
+  const sorteia = (n) => { semente = (semente * 1103515245 + 12345) % 2147483648; return semente % n; };
+  const dia = () => '2027-' + String(1 + sorteia(4)).padStart(2, '0') + '-' + String(1 + sorteia(28)).padStart(2, '0');
+  const ids = ['p1', 'p2', 'p3', 'p4'];
+  const cenario = () => {
+    const lista = [];
+    ids.forEach((id) => {
+      if (sorteia(4) === 0) return;
+      const desde = dia();
+      const ate = sorteia(3) === 0 ? dia() : null;
+      lista.push({ id, desde, ate: ate && ate >= desde ? ate : null });
+    });
+    const pagos = {};
+    ['2027-01', '2027-02', '2027-03', '2027-04'].forEach((mes) => {
+      ids.forEach((id) => { if (sorteia(3) === 0) (pagos[mes] ||= {})[id] = { em: mes + '-05T12:00:00.000Z', por: 'Admin', valor: 80, lancamentoId: 'L' + id }; });
+    });
+    return { valor: 80, dia: 1 + sorteia(28), limite: sorteia(3) ? sorteia(20) : undefined, lista, pagos };
+  };
+
+  t('500 cenários: app e servidor concordam em quem é mensalista, quem pagou e quem está coberto em cada data', () => {
+    for (let i = 0; i < 500; i++) {
+      const bruto = cenario();
+      const ma = A.mensNormalizar(JSON.stringify(bruto)), mb = B.mensNormalizar(JSON.stringify(bruto));
+      assert.equal(ma.valor, mb.valor); assert.equal(ma.dia, mb.dia); assert.equal(ma.limite, mb.limite);
+      for (const vagas of [0, 6, 12, 18]) assert.equal(A.mensLimite(ma, vagas), B.mensLimite(mb, vagas));
+      assert.deepEqual(ma.lista, mb.lista);
+      assert.deepEqual(A.mensAtivos(ma).map(x => x.id), B.mensAtivos(mb).map(x => x.id));
+      for (let k = 0; k < 12; k++) {
+        const data = dia(), id = ids[sorteia(ids.length)];
+        assert.equal(A.mensEhMensalista(ma, id, data), B.mensEhMensalista(mb, id, data), 'mensEhMensalista ' + data + ' ' + id);
+        assert.equal(A.mensPago(ma, A.mensMesDe(data), id), B.mensPago(mb, B.mensMesDe(data), id), 'mensPago ' + data + ' ' + id);
+        assert.equal(A.mensCoberto(ma, data, id), B.mensCoberto(mb, data, id), 'mensCoberto ' + data + ' ' + id + ' ' + JSON.stringify(bruto));
+      }
+    }
+  });
+
+  t('normalizar: lixo, texto quebrado e vazio viram o padrão (valor 0, dia 10, ninguém) nos dois lados', () => {
+    for (const bruto of [null, undefined, '', '{quebrado', '[]', 5, { valor: -3, dia: 40, lista: 'x', pagos: [] }]) {
+      const ma = A.mensNormalizar(bruto), mb = B.mensNormalizar(bruto);
+      assert.deepEqual([ma.valor, ma.dia, ma.lista, ma.pagos], [0, 10, [], {}]);
+      assert.deepEqual([mb.valor, mb.dia, mb.lista], [0, 10, []]);
+    }
+  });
+
+  t('tolerância: até o dia do pagamento todos estão cobertos; depois, só quem pagou o mês', () => {
+    const m = A.mensNormalizar({ valor: 80, dia: 10, lista: [{ id: 'a', desde: '2027-01-01' }, { id: 'b', desde: '2027-01-01' }], pagos: { '2027-02': { a: { em: 'x', por: 'y', valor: 80 } } } });
+    assert.equal(A.mensCoberto(m, '2027-02-09', 'b'), true);   // antes do vencimento, sem pagar
+    assert.equal(A.mensCoberto(m, '2027-02-10', 'b'), true);   // no dia do vencimento ainda vale
+    assert.equal(A.mensCoberto(m, '2027-02-16', 'b'), false);  // venceu e não pagou: avulso
+    assert.equal(A.mensCoberto(m, '2027-02-16', 'a'), true);   // pagou o mês
+    assert.equal(A.mensCoberto(m, '2027-03-16', 'a'), false);  // pagamento de fevereiro não vale pra março
+    assert.equal(A.mensCoberto(m, '2027-02-05', 'c'), false);  // quem não é mensalista nunca está coberto
+    assert.equal(A.mensCoberto(m, '2026-12-05', 'a'), false);  // antes de virar mensalista
+  });
+
+  t('quem saiu dos mensalistas continua coberto nos dias antigos e deixa de estar nos novos', () => {
+    const m = A.mensNormalizar({ valor: 80, dia: 28, lista: [{ id: 'a', desde: '2027-01-01', ate: '2027-02-10' }], pagos: {} });
+    assert.equal(A.mensCoberto(m, '2027-02-10', 'a'), true);
+    assert.equal(A.mensCoberto(m, '2027-02-11', 'a'), false);
+    assert.deepEqual(A.mensAtivos(m), []);
+    assert.deepEqual(A.mensDoMes(m, '2027-02'), ['a']); // ainda aparece na lista de pagamento do mês em que saiu
+    assert.deepEqual(A.mensDoMes(m, '2027-03'), []);
+    assert.deepEqual(A.mensDoMes(m, '2026-12'), []);
+  });
+
+  t('situação do mês: pago, no prazo (até o dia do pagamento, inclusive) e atrasado', () => {
+    const m = A.mensNormalizar({ valor: 80, dia: 10, lista: [{ id: 'a', desde: '2027-01-01' }], pagos: { '2027-01': { a: { em: 'x', por: 'y', valor: 80 } } } });
+    assert.equal(A.mensSituacao(m, 'a', '2027-01', '2027-01-20'), 'pago');
+    assert.equal(A.mensSituacao(m, 'a', '2027-02', '2027-02-10'), 'prazo');
+    assert.equal(A.mensSituacao(m, 'a', '2027-02', '2027-02-11'), 'atrasado');
+    assert.equal(A.mensSituacao(m, 'a', '2027-03', '2027-02-11'), 'prazo'); // mês que vem ainda não venceu
+  });
+
+  t('número de mensalistas: o que o admin definiu, nunca acima das vagas; sem número = as vagas', () => {
+    assert.equal(A.mensLimite(A.mensNormalizar({ limite: 8 }), 16), 8);
+    assert.equal(A.mensLimite(A.mensNormalizar({ limite: 20 }), 16), 16);
+    assert.equal(A.mensLimite(A.mensNormalizar({}), 16), 16);
+    assert.equal(A.mensLimite(A.mensNormalizar({ limite: -2 }), 12), 12);
+    assert.equal(A.mensNormalizar({ limite: 'x' }).limite, 0);
+  });
+
+  t('meses: vizinho atravessa a virada do ano e o rótulo sai em português', () => {
+    assert.equal(A.mensMesVizinho('2026-12', 1), '2027-01');
+    assert.equal(A.mensMesVizinho('2027-01', -1), '2026-12');
+    assert.equal(A.mensMesVizinho('2027-06', 1), '2027-07');
+    assert.equal(A.mensRotuloMes('2027-03'), 'mar/2027');
+  });
+
+  if (falhas) { console.log('\n' + falhas + ' FALHA(S)'); process.exit(1); }
+  console.log('\nTODOS OS TESTES PASSARAM');
+})().catch((e) => { console.error(e); process.exit(1); });

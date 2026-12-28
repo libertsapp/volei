@@ -6,6 +6,7 @@
 // `null` e todo o comportamento é idêntico ao de antes — "chave" é só um rótulo a mais nas mesmas linhas.
 // Spec: docs/superpowers/specs/2026-10-03-dois-jogos-no-mesmo-dia-design.md
 import { mapearFinanceiro, mapearCheckins, mapearConfig, porOrdem, texto } from './mapeadores.js';
+import { lerMensalistas, mensCoberto } from './mensalistas.js';
 
 const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const MAXIMO = 99999999.99;
@@ -129,9 +130,10 @@ export async function aplicarCreditos(deps, data, chave, auth) {
   for (const c of ativos) saldo[c.id] = saldoCreditoCentavos(c, pags);
   const novos = [];
   const em = agora(deps);
+  const mens = lerMensalistas(t); // 🗓️ mensalista em dia já tem o jogo coberto: o crédito dele fica guardado
   for (const c of dentro) {
     const jid = String(c.jogadorId);
-    if (jid === '' || pagos[jid]) continue;
+    if (jid === '' || pagos[jid] || mensCoberto(mens, data, jid)) continue;
     const cred = ativos.find((k) => k.jogadorId === jid && saldo[k.id] >= valorC);
     if (!cred) continue;
     saldo[cred.id] -= valorC;
@@ -207,6 +209,7 @@ export async function marcarPagamento(deps, data, chaveEntrada, jogadorId, jogad
   }
   const jaPago = pagamentosDaChave(t, data, chave).some((p) => texto(p.jogador_id) === String(jogadorId) && ehValido(p));
   if (jaPago) return ok(deps);
+  if (mensCoberto(lerMensalistas(t), data, String(jogadorId))) return { error: 'Mensalista em dia: este jogo já está coberto pela mensalidade.' };
   const v = num(linhaCfg.valor_pessoa);
   const inseriu = await repo.inserirFinPagamento(linhaPagamento(deps, {
     data, jogadorId: String(jogadorId), jogadorNome, valor: v, por: nomeDe(auth), em: agora(deps), jogo: chave }));
@@ -270,7 +273,8 @@ export async function marcarTodosPagamentos(deps, data, chaveEntrada, auth) {
   const dentro = confirmadosPelaChave(t, cfg, data, chave);
   const jaPagos = {};
   for (const p of pagamentosDaChave(t, data, chave)) if (ehValido(p)) jaPagos[texto(p.jogador_id)] = true;
-  const novos = dentro.filter((c) => !jaPagos[String(c.jogadorId)]);
+  const mens = lerMensalistas(t); // 🗓️ "Marcar todos" não cobra o valor do dia de mensalista em dia
+  const novos = dentro.filter((c) => !jaPagos[String(c.jogadorId)] && !mensCoberto(mens, data, String(c.jogadorId)));
   if (!novos.length) return ok(deps);
   const em = agora(deps), nome = nomeDe(auth);
   const feitos = [];
