@@ -2621,6 +2621,256 @@
     .natal-luzes i{animation:none;}
   }
   .jc-linha-tags .jc-barra{flex:1 1 100%;height:6px;margin-top:2px;}
+  /* =====================================================================================================
+     VISUAL v24.0 — camada por cima do que já existia (nada de fundo ou cartão foi repintado).
+     Ideia: só o que se toca ganha relevo (um "degrau" sólido embaixo do botão) e degradê da cor do grupo.
+     Tudo sai das variáveis de cor, então as paletas, o modo claro e os grupos herdam sozinhos.
+     ===================================================================================================== */
+  :root{
+    --accent-hi:color-mix(in srgb, var(--accent) 76%, white);
+    --accent-lo:color-mix(in srgb, var(--accent) 58%, black);
+    --grad-accent:linear-gradient(180deg, var(--accent-hi), var(--accent) 58%, color-mix(in srgb, var(--accent) 84%, var(--neon-purple)));
+    --grad-vivo:linear-gradient(90deg, var(--accent), var(--neon-purple));
+    --grad-ouro:linear-gradient(180deg, color-mix(in srgb, var(--ball-yellow) 72%, white), var(--ball-yellow));
+    --ouro-lo:color-mix(in srgb, var(--ball-yellow) 58%, black);
+    --lip:3px;                                                    /* altura do degrau do botão */
+    --lip-neutro:color-mix(in srgb, var(--court-navy) 55%, black);
+    --grad-neutro:linear-gradient(180deg, color-mix(in srgb, var(--court-navy-3) 86%, white), var(--court-navy-3));
+    --elev-1:0 1px 0 rgba(255,255,255,.06) inset, 0 2px 6px rgba(0,0,0,.28);
+    --elev-3:0 1px 0 rgba(255,255,255,.10) inset, 0 18px 40px rgba(0,0,0,.5);
+    --ease-out:cubic-bezier(.22,1,.36,1);
+    --ease-mola:cubic-bezier(.34,1.56,.64,1);
+    --nav-larg:236px;
+  }
+  body.light-mode{
+    --accent-hi:color-mix(in srgb, var(--accent) 86%, white);
+    --accent-lo:color-mix(in srgb, var(--accent) 66%, black);
+    --grad-accent:linear-gradient(180deg, var(--accent-hi), var(--accent));
+    --lip-neutro:color-mix(in srgb, var(--court-navy-3) 72%, #5c6785);
+    --grad-neutro:linear-gradient(180deg, #fff, var(--court-navy-3));
+    --elev-1:0 1px 0 #fff inset, 0 1px 3px rgba(22,33,63,.14);
+    --elev-3:0 1px 0 #fff inset, 0 16px 34px rgba(22,33,63,.22);
+  }
+  @keyframes v24-tela{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  @keyframes v24-aparece{from{opacity:0;}to{opacity:1;}}
+  @keyframes v24-desce{from{opacity:0;transform:translateY(-14px) scale(.98);}to{opacity:1;transform:none;}}
+  @keyframes v24-sobe{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+  @keyframes v24-brilho{0%,72%{transform:translateX(-130%) skewX(-18deg);}100%{transform:translateX(330%) skewX(-18deg);}}
+
+  /* ---------- botões com relevo ---------- */
+  button.btn{
+    position:relative;border-radius:12px;background:var(--grad-accent);-webkit-tap-highlight-color:transparent;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 var(--lip) 0 var(--accent-lo), 0 calc(var(--lip) + 5px) 14px color-mix(in srgb, var(--accent) 24%, transparent);
+    transition:transform .12s var(--ease-out), box-shadow .12s var(--ease-out), filter .15s;
+  }
+  button.btn.secondary{
+    border:none;color:var(--chalk);background:var(--grad-neutro);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 0 1px var(--line), 0 var(--lip) 0 var(--lip-neutro), 0 8px 14px rgba(0,0,0,.2);
+  }
+  button.btn.danger{
+    border:none;color:var(--danger);background:color-mix(in srgb, var(--danger) 12%, var(--court-navy-2));
+    box-shadow:inset 0 0 0 1px var(--danger), 0 var(--lip) 0 color-mix(in srgb, var(--danger) 45%, black), 0 8px 14px rgba(0,0,0,.2);
+  }
+  @media (hover:hover){
+    button.btn:hover{transform:translateY(-1px);filter:brightness(1.07);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 calc(var(--lip) + 1px) 0 var(--accent-lo), 0 calc(var(--lip) + 9px) 20px color-mix(in srgb, var(--accent) 34%, transparent);}
+    button.btn.secondary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px var(--accent), 0 calc(var(--lip) + 1px) 0 var(--lip-neutro), 0 12px 18px rgba(0,0,0,.24);}
+    button.btn.danger:hover{box-shadow:inset 0 0 0 1px var(--danger), 0 calc(var(--lip) + 1px) 0 color-mix(in srgb, var(--danger) 45%, black), 0 12px 18px rgba(0,0,0,.24);}
+  }
+  button.btn:active{transform:translateY(var(--lip));filter:none;box-shadow:inset 0 2px 4px rgba(0,0,0,.28);}
+  button.btn.secondary:active{box-shadow:inset 0 2px 5px rgba(0,0,0,.3), inset 0 0 0 1px var(--line);}
+  button.btn.danger:active{box-shadow:inset 0 2px 5px rgba(0,0,0,.3), inset 0 0 0 1px var(--danger);}
+  button.btn:disabled{transform:none;filter:none;box-shadow:0 2px 0 var(--lip-neutro);}
+  button.btn:focus-visible, .busca-pill:focus-visible, .atalho:focus-visible, .passo:focus-visible{outline:2px solid var(--chalk);outline-offset:3px;}
+
+  /* botões redondos do cabeçalho e abas internas: mesmo degrau */
+  .admin-status{box-shadow:var(--elev-1), 0 2px 0 var(--lip-neutro);transition:transform .12s var(--ease-out), box-shadow .12s var(--ease-out), border-color .2s;}
+  .admin-status:active{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.3);}
+  @media (hover:hover){ .admin-status:hover{border-color:var(--accent);} }
+  .subtabs, .hall-tabs{box-shadow:inset 0 2px 6px rgba(0,0,0,.3);}
+  .subtabs button.active, .hall-tab.active{background:var(--grad-ouro);box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 0 var(--ouro-lo);}
+  .ck-filtros button.ativo{background:var(--grad-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 2px 0 var(--accent-lo);}
+  .hud-cta:not(.hud-cta-ok):not(.hud-cta-neutro){position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 4px 0 rgba(0,0,0,.32), 0 12px 22px rgba(0,0,0,.28);transition:transform .12s var(--ease-out), box-shadow .12s var(--ease-out);}
+  .hud-cta:not(.hud-cta-ok):not(.hud-cta-neutro):active{transform:translateY(4px);filter:none;box-shadow:inset 0 2px 5px rgba(0,0,0,.3);}
+  .hud-cta:not(.hud-cta-ok):not(.hud-cta-neutro)::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.34), transparent);animation:v24-brilho 4.5s ease-in-out infinite;}
+
+  /* ---------- títulos de tela com a barrinha viva ---------- */
+  h2.section-title::before{content:"";display:inline-block;width:4px;height:.86em;margin-right:10px;vertical-align:-.06em;border-radius:3px;
+    background:var(--grad-vivo);box-shadow:0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);}
+  body.light-mode h2.section-title::before{box-shadow:none;}
+
+  /* ---------- troca de tela ---------- */
+  section.active{animation:v24-tela .3s var(--ease-out);}
+
+  /* ---------- menu: grupos com ícone ---------- */
+  #nav button{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;position:relative;}
+  #nav button.active{background:var(--grad-accent);color:var(--court-navy);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 2px 0 var(--accent-lo), 0 6px 14px color-mix(in srgb, var(--accent) 26%, transparent);}
+  .nav-ic{font-size:18px;line-height:1;flex:none;}
+  .nav-ic-g{display:inline-flex;}
+  .nav-ic-g .icone-google{width:16px;height:16px;}
+  .nav-grupo{display:flex;align-items:center;gap:4px;}
+  .nav-grupo.vazio, .mais-grupo.vazio{display:none;}
+  .nav-grupo-titulo{display:none;}
+
+  /* tela média: uma linha só, que rola de lado */
+  @media (min-width:641px) and (max-width:1099px){
+    header{row-gap:12px;}
+    #nav{order:5;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;padding:6px;border-radius:14px;}
+    #nav::-webkit-scrollbar{display:none;}
+    .nav-grupo + .nav-grupo{border-left:1px solid var(--line);padding-left:6px;margin-left:2px;}
+    .busca-pill{margin-left:auto;}
+    .busca-pill kbd{display:none;}
+  }
+  /* computador: barra lateral fixa com a marca em cima; o conteúdo ganha largura */
+  @media (min-width:1100px){
+    body{padding-left:var(--nav-larg);}
+    .wrap{max-width:1180px;padding:20px 32px 80px;}
+    .app-footer{max-width:1180px;}
+    header{flex-wrap:nowrap;justify-content:flex-start;gap:14px;margin-bottom:22px;min-height:44px;}
+    .brand{position:fixed;left:0;top:0;z-index:42;width:calc(var(--nav-larg) - 1px);height:78px;padding:0 18px;box-sizing:border-box;background:var(--court-navy-2);}
+    .brand > div:last-child{min-width:0;}
+    .brand h1{font-size:15px;letter-spacing:1px;line-height:1.25;overflow-wrap:anywhere;}
+    .brand p{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #nav{position:fixed;left:0;top:0;bottom:0;z-index:41;width:var(--nav-larg);box-sizing:border-box;
+      flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:18px;padding:90px 12px 20px;border-radius:0;
+      overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--court-navy-3) transparent;
+      background:linear-gradient(180deg, var(--court-navy-2), color-mix(in srgb, var(--court-navy-2) 55%, var(--court-navy)));
+      border-right:1px solid var(--glass-borda);box-shadow:8px 0 30px rgba(0,0,0,.22);}
+    .nav-grupo{flex-direction:column;align-items:stretch;gap:3px;}
+    .nav-grupo-titulo{display:block;padding:0 12px 5px;font:700 10px 'Work Sans',sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);}
+    #nav button{width:100%;text-align:left;padding:10px 12px;border-radius:11px;font-size:14px;transition:transform .18s var(--ease-out), background .15s, color .15s;}
+    #nav button .badge-count{margin-left:auto;}
+    #nav button:not(.active):hover{transform:translateX(3px);}
+    #nav button:not(.active) .nav-ic{color:var(--accent);}
+    .busca-pill{flex:1 1 auto;max-width:440px;}
+    .header-right{margin-left:auto;}
+    body.aovivo-fs{padding-left:0;}
+    /* a largura extra vira duas colunas: mural, "grupo em números", listas de jogadores e rodadas */
+    .mural{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:start;}
+    .mural > :not(.mural-post){grid-column:1 / -1;}
+    .leaderboard-cartoes, .rk-cartoes, .player-list, #history-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:start;}
+    .player-list > :not([data-open-profile]):not(.jc):not(.jc-lista), #history-list > :not(.history-item){grid-column:1 / -1;}
+    body.aovivo-fs .brand{position:static;width:auto;height:auto;padding:0;background:transparent;}
+  }
+
+  /* ---------- botão da busca ---------- */
+  .busca-pill{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 14px;border-radius:999px;cursor:pointer;
+    font:500 13px 'Work Sans',sans-serif;color:var(--muted);background:var(--court-navy-2);border:1px solid var(--line);
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.22);transition:border-color .2s, box-shadow .2s, color .2s;}
+  .busca-pill i{font-size:17px;color:var(--accent);}
+  .busca-pill kbd{margin-left:auto;padding:2px 6px;border-radius:6px;border:1px solid var(--line);font:700 10px 'Space Mono',monospace;color:var(--muted);}
+  @media (hover:hover){ .busca-pill:hover{border-color:var(--accent);color:var(--chalk);box-shadow:inset 0 2px 5px rgba(0,0,0,.22), 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);} }
+  .busca-pill-cheia{display:flex;width:100%;min-height:44px;}
+  @media (max-width:640px){
+    #busca-abrir{flex:none;width:36px;height:36px;min-height:0;padding:0;justify-content:center;border-radius:50%;}
+    #busca-abrir .busca-pill-txt, #busca-abrir kbd{display:none;}
+  }
+  body.aovivo-fs .busca-pill, body.aovivo-fs .passos-jogo{display:none !important;}
+  /* página sem grupo (criar, grupo inexistente): não há telas para navegar, então nada de menu, busca ou barra de baixo */
+  body.sem-app #nav, body.sem-app .busca-pill, body.sem-app .bottom-tabbar{display:none !important;}
+  body.sem-app{padding-left:0;}
+  body.sem-app .brand{position:static;width:auto;height:auto;padding:0;background:transparent;}
+
+  /* ---------- janela "O que você procura?" (e a legenda dos símbolos, que usa a mesma caixa) ---------- */
+  .busca-fundo{position:fixed;inset:0;z-index:320;display:flex;justify-content:center;align-items:flex-start;padding:9vh 14px 14px;
+    background:rgba(6,10,22,.64);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:v24-aparece .16s ease-out;}
+  .busca-caixa{width:100%;max-width:560px;max-height:80vh;max-height:80dvh;display:flex;flex-direction:column;overflow:hidden;color:var(--chalk);
+    background:var(--court-navy-2);border:1px solid var(--glass-borda);border-radius:20px;box-shadow:var(--elev-3), var(--glass-brilho);
+    animation:v24-desce .24s var(--ease-out);}
+  .busca-topo{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);}
+  .busca-topo > i{font-size:20px;color:var(--accent);}
+  .busca-topo input{flex:1;min-width:0;padding:4px 0;border:none;background:transparent;font-size:16px;color:var(--chalk);}
+  .busca-topo input:focus{outline:none;}
+  .busca-topo h3{flex:1;margin:0;font:400 17px 'Anton',sans-serif;letter-spacing:.5px;text-transform:uppercase;}
+  .busca-fechar{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--chalk-dim);cursor:pointer;font-size:14px;}
+  .busca-lista{overflow-y:auto;padding:8px;overscroll-behavior:contain;}
+  .busca-secao{padding:10px 10px 4px;font:700 10px 'Work Sans',sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);}
+  .busca-item{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:none;border-radius:12px;background:transparent;
+    color:var(--chalk);text-align:left;cursor:pointer;font:600 14px 'Work Sans',sans-serif;}
+  .busca-item.sel{background:color-mix(in srgb, var(--accent) 15%, transparent);box-shadow:inset 3px 0 0 var(--accent);}
+  @media (hover:hover){ .busca-item:hover{background:color-mix(in srgb, var(--accent) 10%, transparent);} }
+  .busca-item-ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;overflow:hidden;font-size:18px;
+    background:var(--court-navy-3);color:var(--accent);font-weight:700;}
+  .busca-item-ic img{width:100%;height:100%;object-fit:cover;}
+  .busca-item-ic.redondo{border-radius:50%;font-size:13px;color:var(--chalk);}
+  .busca-item-txt{min-width:0;flex:1;}
+  .busca-item small{display:block;margin-top:1px;color:var(--muted);font-size:12px;font-weight:400;white-space:normal;}
+  .busca-item-seta{flex:none;color:var(--muted);font-size:16px;}
+  .busca-vazio{padding:26px 16px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5;}
+  .busca-pe{display:flex;gap:14px;padding:8px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);}
+  @media (max-width:640px){ .busca-fundo{padding-top:5vh;} .busca-pe{display:none;} }
+  .simbolo-linha{display:flex;align-items:flex-start;gap:12px;padding:9px 10px;border-radius:12px;}
+  .simbolo-linha + .simbolo-linha{border-top:1px solid var(--line);border-radius:0;}
+  .simbolo-linha strong{display:block;font-size:13px;letter-spacing:.4px;}
+  .simbolo-linha small{display:block;color:var(--chalk-dim);font-size:12.5px;line-height:1.45;}
+
+  /* ---------- 🧭 guia do dia de jogo (organizador/admin) ---------- */
+  .passos-jogo{display:flex;align-items:center;gap:4px;margin:0 0 16px;padding:6px;border-radius:16px;overflow-x:auto;scrollbar-width:none;
+    background:var(--glass-bg);border:1px solid var(--glass-borda);box-shadow:inset 0 2px 6px rgba(0,0,0,.2);}
+  .passos-jogo::-webkit-scrollbar{display:none;}
+  .passo{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border:none;border-radius:11px;cursor:pointer;
+    background:transparent;color:var(--chalk-dim);font:600 13px 'Work Sans',sans-serif;white-space:nowrap;transition:background .2s, color .2s, transform .12s;}
+  .passo b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--court-navy-3);color:var(--chalk);}
+  .passo.atual{background:var(--grad-accent);color:var(--court-navy);box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 2px 0 var(--accent-lo);}
+  .passo.atual b{background:rgba(0,0,0,.22);color:inherit;}
+  .passo:active{transform:translateY(2px);}
+  .passo-seta{flex:none;color:var(--muted);font-size:14px;}
+  @media (max-width:640px){ .passos-jogo{gap:2px;padding:5px;} .passo{flex:1 1 0;min-width:0;gap:5px;padding:8px 4px;font-size:12px;} .passo b{width:20px;height:20px;font-size:10px;flex:none;} .passo-seta{display:none;} }
+  input[type="checkbox"], input[type="radio"]{accent-color:var(--accent);}
+
+  /* ---------- 🔎 atalhos "Descobrir" do Início ---------- */
+  .atalhos{margin:0 0 16px;}
+  .atalhos-titulo{margin:0 0 8px 2px;font:700 10px 'Work Sans',sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);}
+  .atalhos-trilho{display:flex;gap:8px;margin:0 -16px;padding:2px 16px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .atalhos-trilho::-webkit-scrollbar{display:none;}
+  .atalho{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:none;border-radius:14px;cursor:pointer;white-space:nowrap;
+    font:600 13px 'Work Sans',sans-serif;color:var(--chalk);background:var(--grad-neutro);-webkit-tap-highlight-color:transparent;
+    box-shadow:inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255,255,255,.08), 0 var(--lip) 0 var(--lip-neutro);
+    transition:transform .12s var(--ease-out), box-shadow .12s var(--ease-out);animation:v24-sobe .4s var(--ease-out) both;}
+  .atalho i{font-size:18px;color:var(--accent);}
+  .atalho:active{transform:translateY(var(--lip));box-shadow:inset 0 2px 5px rgba(0,0,0,.3), inset 0 0 0 1px var(--accent);}
+  .atalho:nth-child(2){animation-delay:.04s;} .atalho:nth-child(3){animation-delay:.08s;} .atalho:nth-child(4){animation-delay:.12s;}
+  .atalho:nth-child(5){animation-delay:.16s;} .atalho:nth-child(n+6){animation-delay:.2s;}
+  @media (hover:hover){ .atalho:hover{box-shadow:inset 0 0 0 1px var(--accent), inset 0 1px 0 rgba(255,255,255,.1), 0 var(--lip) 0 var(--lip-neutro);} }
+  @media (min-width:641px){ .atalhos-trilho{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 6px;} }
+  /* destaque passageiro no bloco para onde a busca levou */
+  @keyframes v24-alvo{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);}100%{box-shadow:0 0 0 14px transparent;}}
+  .v24-alvo{animation:v24-alvo .9s ease-out 2;border-radius:14px;}
+
+  /* ---------- painel "Mais": grupos com título, casas com relevo ---------- */
+  .mais-sheet{max-height:86vh;max-height:86dvh;border-color:var(--glass-borda);}
+  .mais-grupo{margin-top:14px;}
+  .mais-grupo-titulo{margin:0 0 8px 2px;font:700 10px 'Work Sans',sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);}
+  .mais-item{position:relative;border:none;border-radius:16px;padding:14px 6px 12px;color:var(--chalk);background:var(--grad-neutro);
+    box-shadow:inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255,255,255,.08), 0 var(--lip) 0 var(--lip-neutro), 0 8px 14px rgba(0,0,0,.2);}
+  .mais-item:active{transform:translateY(var(--lip));box-shadow:inset 0 2px 5px rgba(0,0,0,.3), inset 0 0 0 1px var(--accent);}
+  .mais-item-icon{font-size:24px;line-height:1;color:var(--accent);}
+  .mais-item .badge-count{position:absolute;top:6px;right:8px;}
+  .mais-pref{display:flex;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+  .mais-item-pref{flex:1;flex-direction:row;justify-content:center;gap:7px;padding:10px 6px;border-radius:12px;font-size:12px;}
+  .mais-item-pref .mais-item-icon{font-size:15px;}
+  .mais-sheet-overlay.aberto .mais-grupo, .mais-sheet-overlay.aberto .mais-pref{animation:v24-sobe .34s var(--ease-out) both;}
+  .mais-sheet-overlay.aberto .mais-grupo:nth-of-type(2){animation-delay:.04s;}
+  .mais-sheet-overlay.aberto .mais-grupo:nth-of-type(3){animation-delay:.08s;}
+  .mais-sheet-overlay.aberto .mais-grupo:nth-of-type(4){animation-delay:.12s;}
+  .mais-sheet-overlay.aberto .mais-pref{animation-delay:.16s;}
+
+  /* ---------- barra de baixo: marcador que desliza até a aba atual ---------- */
+  .tab-ind{display:none;}
+  @media (max-width:640px){
+    .bottom-tabbar.com-ind .tab-ind{display:block;position:absolute;left:0;top:6px;bottom:6px;width:var(--tab-w, 0px);transform:translateX(var(--tab-x, 0px));
+      border-radius:18px;pointer-events:none;
+      background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 9%, transparent));
+      box-shadow:inset 0 1px 0 color-mix(in srgb, var(--accent) 50%, transparent), 0 0 16px color-mix(in srgb, var(--accent) 20%, transparent);
+      transition:transform .36s var(--ease-mola), width .3s var(--ease-out);}
+    .bottom-tabbar.com-ind .tab-btn{position:relative;z-index:1;}
+    .bottom-tabbar.com-ind .tab-btn.active{background:transparent;}
+    .tab-icon{display:inline-block;transition:transform .3s var(--ease-mola);}
+    .tab-btn.active .tab-icon{transform:translateY(-1px) scale(1.13);}
+  }
+  @media (prefers-reduced-motion: reduce){ .hud-cta::after{display:none;} }
 </style>
 </head>
 <body>
@@ -2633,24 +2883,40 @@
         <p>dashboard do time</p>
       </div>
     </div>
-    <nav id="nav">
-      <button data-view="dashboard" class="active">Início</button>
-      <button data-view="meuperfil" id="nav-meuperfil-btn" style="display:none;">Meu Perfil 🏐</button>
-      <button data-view="checkin">Check-in ✅</button>
-      <button data-view="sorteio">Sorteio</button>
-      <button data-view="jogadores">Jogadores</button>
-      <button data-view="ranking">Ranking</button>
-      <button data-view="hall">Hall da Fama 🏛️</button>
-      <button data-view="historico">Histórico</button>
-      <button data-view="amistosos" id="nav-amistosos-btn" style="display:none;">Amistosos 🤝<span class="badge-count" id="nav-amistosos-badge" style="display:none;"></span></button>
-      <button data-view="rodada" id="nav-rodada-btn" style="display:none;">Nova rodada</button>
-      <button data-view="usuarios" id="nav-usuarios-btn" style="display:none;">Contas <svg class="icone-google" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span class="badge-count" id="nav-usuarios-badge" style="display:none;"></span></button>
-      <button data-view="placar">Placar 🔢</button>
-      <button data-view="replays" id="nav-replays-btn" style="display:none;">Replays 🎥</button>
-      <button data-view="aovivo">Ao Vivo 🔴<span class="badge-count" id="nav-aovivo-badge" style="display:none;"></span></button>
-      <button data-view="financeiro" id="nav-financeiro-btn" style="display:none;">Financeiro 💲</button>
-      <button data-view="info" title="Info — como o app funciona" aria-label="Info">ℹ️</button>
+    <!-- menu (v24.0): os mesmos botões de sempre, agora em grupos com ícone. No computador vira uma barra lateral fixa;
+         na tela média, uma linha que rola de lado; no celular continua escondido (quem navega é a barra de baixo). -->
+    <nav id="nav" aria-label="Menu principal">
+      <div class="nav-grupo">
+        <span class="nav-grupo-titulo">Dia de jogo</span>
+        <button data-view="dashboard" class="active"><i class="ti ti-home nav-ic" aria-hidden="true"></i><span class="nav-rot">Início</span></button>
+        <button data-view="checkin"><i class="ti ti-circle-check nav-ic" aria-hidden="true"></i><span class="nav-rot">Check-in</span></button>
+        <button data-view="sorteio"><i class="ti ti-dice-5 nav-ic" aria-hidden="true"></i><span class="nav-rot">Sorteio</span></button>
+        <button data-view="aovivo"><i class="ti ti-broadcast nav-ic" aria-hidden="true"></i><span class="nav-rot">Ao Vivo</span><span class="badge-count" id="nav-aovivo-badge" style="display:none;"></span></button>
+        <button data-view="placar"><i class="ti ti-scoreboard nav-ic" aria-hidden="true"></i><span class="nav-rot">Placar</span></button>
+        <button data-view="rodada" id="nav-rodada-btn" style="display:none;"><i class="ti ti-clipboard-plus nav-ic" aria-hidden="true"></i><span class="nav-rot">Nova rodada</span></button>
+      </div>
+      <div class="nav-grupo">
+        <span class="nav-grupo-titulo">Números</span>
+        <button data-view="ranking"><i class="ti ti-trophy nav-ic" aria-hidden="true"></i><span class="nav-rot">Ranking</span></button>
+        <button data-view="historico"><i class="ti ti-history nav-ic" aria-hidden="true"></i><span class="nav-rot">Histórico</span></button>
+        <button data-view="hall"><i class="ti ti-crown nav-ic" aria-hidden="true"></i><span class="nav-rot">Hall da Fama</span></button>
+        <button data-view="replays" id="nav-replays-btn" style="display:none;"><i class="ti ti-video nav-ic" aria-hidden="true"></i><span class="nav-rot">Replays</span></button>
+      </div>
+      <div class="nav-grupo">
+        <span class="nav-grupo-titulo">Galera</span>
+        <button data-view="jogadores"><i class="ti ti-users nav-ic" aria-hidden="true"></i><span class="nav-rot">Jogadores</span></button>
+        <button data-view="meuperfil" id="nav-meuperfil-btn" style="display:none;"><i class="ti ti-user-circle nav-ic" aria-hidden="true"></i><span class="nav-rot">Meu Perfil</span></button>
+        <button data-view="amistosos" id="nav-amistosos-btn" style="display:none;"><i class="ti ti-heart-handshake nav-ic" aria-hidden="true"></i><span class="nav-rot">Amistosos</span><span class="badge-count" id="nav-amistosos-badge" style="display:none;"></span></button>
+      </div>
+      <div class="nav-grupo">
+        <span class="nav-grupo-titulo">Grupo</span>
+        <button data-view="financeiro" id="nav-financeiro-btn" style="display:none;"><i class="ti ti-coin nav-ic" aria-hidden="true"></i><span class="nav-rot">Financeiro</span></button>
+        <button data-view="usuarios" id="nav-usuarios-btn" style="display:none;"><span class="nav-ic nav-ic-g"><svg class="icone-google" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg></span><span class="nav-rot">Contas</span><span class="badge-count" id="nav-usuarios-badge" style="display:none;"></span></button>
+        <button data-view="info" title="Info — como o app funciona"><i class="ti ti-info-circle nav-ic" aria-hidden="true"></i><span class="nav-rot">Como funciona</span></button>
+      </div>
     </nav>
+    <!-- 🔍 busca do app (v24.0): abre a janela "O que você procura?" (ver buscaAbrir) -->
+    <button type="button" id="busca-abrir" class="busca-pill" aria-label="Buscar no app" title="Buscar no app (Ctrl+K)" data-som="nav"><i class="ti ti-search" aria-hidden="true"></i><span class="busca-pill-txt">O que você procura?</span><kbd>Ctrl K</kbd></button>
     <div class="header-right">
       <div id="google-signin-btn" title="Entrar com sua conta Google"></div>
       <button type="button" id="auth-user-chip" class="auth-chip" title="Sua conta — clique para sair">
@@ -2676,6 +2942,7 @@
        toda a lógica de troca de tela que já existe, sem duplicar nada.
        "Perfil" só entra na barra pra quem está logado (ver atualizarStatusAuth). -->
   <div class="bottom-tabbar" id="bottom-tabbar" role="navigation" aria-label="Navegação principal">
+    <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
     <button class="tab-btn active" data-view="dashboard"><span class="tab-icon"><i class="ti ti-home" aria-hidden="true"></i></span><span class="tab-label">Início</span></button>
     <button class="tab-btn" data-view="meuperfil" id="tab-meuperfil-btn" style="display:none;"><span class="tab-icon"><i class="ti ti-user-circle" aria-hidden="true"></i></span><span class="tab-label">Perfil</span></button>
     <button class="tab-btn" data-view="checkin"><span class="tab-icon"><i class="ti ti-circle-check" aria-hidden="true"></i></span><span class="tab-label">Check-in</span></button>
@@ -2687,22 +2954,43 @@
   <div class="mais-sheet-overlay" id="mais-sheet-overlay">
     <div class="mais-sheet">
       <div class="mais-sheet-handle"></div>
-      <h3 class="mais-sheet-title">Mais opções</h3>
-      <div class="mais-sheet-grid">
-        <button class="mais-item" data-view="jogadores"><span class="mais-item-icon">👥</span>Jogadores</button>
-        <button class="mais-item" data-view="hall"><span class="mais-item-icon">🏛️</span>Hall da Fama</button>
-        <button class="mais-item" data-view="historico"><span class="mais-item-icon">📜</span>Histórico</button>
-        <button class="mais-item" data-view="amistosos" id="mais-amistosos-btn" style="display:none;"><span class="mais-item-icon">🤝</span>Amistosos<span class="badge-count" id="mais-amistosos-badge" style="display:none;"></span></button>
-        <button class="mais-item" data-view="rodada" id="mais-rodada-btn" style="display:none;"><span class="mais-item-icon">📝</span>Nova rodada</button>
-        <button class="mais-item" data-view="usuarios" id="mais-usuarios-btn" style="display:none;"><span class="mais-item-icon"><svg class="icone-google" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg></span>Contas<span class="badge-count" id="mais-usuarios-badge" style="display:none;"></span></button>
-        <button class="mais-item" data-view="placar"><span class="mais-item-icon">🔢</span>Placar</button>
-        <button class="mais-item" data-view="replays" id="mais-replays-btn" style="display:none;"><span class="mais-item-icon">🎥</span>Replays</button>
-        <button class="mais-item" data-view="aovivo"><span class="mais-item-icon">🔴</span>Ao Vivo<span class="badge-count" id="mais-aovivo-badge" style="display:none;"></span></button>
-        <button class="mais-item" data-view="financeiro" id="mais-financeiro-btn" style="display:none;"><span class="mais-item-icon">💲</span>Financeiro</button>
-        <button class="mais-item" data-view="info"><span class="mais-item-icon">ℹ️</span>Info</button>
-        <!-- tema e som: no celular os botões do cabeçalho ficam escondidos e estes dois clicam neles (v22.0) -->
-        <button class="mais-item" id="mais-tema-btn" type="button"><span class="mais-item-icon" id="mais-tema-icone">☀️</span>Tema</button>
-        <button class="mais-item" id="mais-som-btn" type="button"><span class="mais-item-icon" id="mais-som-icone">🔊</span>Sons</button>
+      <button type="button" id="mais-busca-btn" class="busca-pill busca-pill-cheia" data-som="nav"><i class="ti ti-search" aria-hidden="true"></i><span class="busca-pill-txt">O que você procura?</span></button>
+      <div class="mais-grupo">
+        <h4 class="mais-grupo-titulo">Dia de jogo</h4>
+        <div class="mais-sheet-grid">
+          <button class="mais-item" data-view="aovivo"><span class="mais-item-icon"><i class="ti ti-broadcast" aria-hidden="true"></i></span>Ao Vivo<span class="badge-count" id="mais-aovivo-badge" style="display:none;"></span></button>
+          <button class="mais-item" data-view="placar"><span class="mais-item-icon"><i class="ti ti-scoreboard" aria-hidden="true"></i></span>Placar</button>
+          <button class="mais-item" data-view="rodada" id="mais-rodada-btn" style="display:none;"><span class="mais-item-icon"><i class="ti ti-clipboard-plus" aria-hidden="true"></i></span>Nova rodada</button>
+        </div>
+      </div>
+      <div class="mais-grupo">
+        <h4 class="mais-grupo-titulo">Números</h4>
+        <div class="mais-sheet-grid">
+          <button class="mais-item" data-view="historico"><span class="mais-item-icon"><i class="ti ti-history" aria-hidden="true"></i></span>Histórico</button>
+          <button class="mais-item" data-view="hall"><span class="mais-item-icon"><i class="ti ti-crown" aria-hidden="true"></i></span>Hall da Fama</button>
+          <button class="mais-item" data-view="replays" id="mais-replays-btn" style="display:none;"><span class="mais-item-icon"><i class="ti ti-video" aria-hidden="true"></i></span>Replays</button>
+        </div>
+      </div>
+      <div class="mais-grupo">
+        <h4 class="mais-grupo-titulo">Galera</h4>
+        <div class="mais-sheet-grid">
+          <button class="mais-item" data-view="jogadores"><span class="mais-item-icon"><i class="ti ti-users" aria-hidden="true"></i></span>Jogadores</button>
+          <button class="mais-item" data-view="amistosos" id="mais-amistosos-btn" style="display:none;"><span class="mais-item-icon"><i class="ti ti-heart-handshake" aria-hidden="true"></i></span>Amistosos<span class="badge-count" id="mais-amistosos-badge" style="display:none;"></span></button>
+        </div>
+      </div>
+      <div class="mais-grupo">
+        <h4 class="mais-grupo-titulo">Grupo</h4>
+        <div class="mais-sheet-grid">
+          <button class="mais-item" data-view="financeiro" id="mais-financeiro-btn" style="display:none;"><span class="mais-item-icon"><i class="ti ti-coin" aria-hidden="true"></i></span>Financeiro</button>
+          <button class="mais-item" data-view="usuarios" id="mais-usuarios-btn" style="display:none;"><span class="mais-item-icon"><svg class="icone-google" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg></span>Contas<span class="badge-count" id="mais-usuarios-badge" style="display:none;"></span></button>
+          <button class="mais-item" data-view="info"><span class="mais-item-icon"><i class="ti ti-info-circle" aria-hidden="true"></i></span>Como funciona</button>
+        </div>
+      </div>
+      <!-- tema e som: preferências, não destinos — viram uma linha de botões pequenos. Clicam nos botões do cabeçalho (v22.0) -->
+      <div class="mais-pref">
+        <button class="mais-item mais-item-pref" id="mais-tema-btn" type="button"><span class="mais-item-icon" id="mais-tema-icone">☀️</span>Tema</button>
+        <button class="mais-item mais-item-pref" id="mais-som-btn" type="button"><span class="mais-item-icon" id="mais-som-icone">🔊</span>Sons</button>
+        <button class="mais-item mais-item-pref" id="mais-simbolos-btn" type="button"><span class="mais-item-icon">🏅</span>Símbolos</button>
       </div>
     </div>
   </div>
@@ -2734,6 +3022,8 @@
   <!-- modo grupo: página de criação e telas de grupo inexistente/suspenso (ver mostrarTelaGrupo / mostrarTelaCriarGrupo) -->
   <div id="tela-grupo" class="tela-grupo" style="display:none;"></div>
   <div id="app" style="display:none;">
+    <!-- 🧭 guia do dia de jogo (v24.0): só organizador/admin, nas telas do roteiro (ver renderPassosDoJogo) -->
+    <div id="passos-jogo" class="passos-jogo" style="display:none;"></div>
 
     <section id="view-dashboard" class="active">
       <!-- aviso de partida em transmissão: só aparece enquanto existe algo ao vivo (ver atualizarBadgeAoVivo) -->
@@ -2755,6 +3045,8 @@
       <div id="destaque-ano-card" class="destaque-ano" style="display:none;"></div>
       <!-- 🚀 HUD do próximo jogo (v22.0): data, hora, vagas e quem já confirmou (renderHuds) -->
       <div id="inicio-hud"></div>
+      <!-- 🔎 atalhos "Descobrir" (v24.0): perguntas prontas que levam direto ao dado (ver renderAtalhosDoInicio) -->
+      <div id="inicio-atalhos" class="atalhos" style="display:none;"></div>
       <!-- 🗳️ votação do Craque/Bola Murcha (v19.1): aberta = convite pra votar; fechada há pouco = resultado (renderVotacaoCard) -->
       <div id="votacao-card" class="votacao-card" style="display:none;"></div>
       <!-- 📣 mural da galera (PRÉVIA 2027, só com ?praia=1): renderMural -->
@@ -3327,6 +3619,17 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>27/12/2026 — v24.0: ✨ Visual novo + 🔍 busca no app</summary>
+          <div>
+            <p style="line-height:1.6;"><strong>🔍 O que você procura?</strong> O app ganhou uma <strong>busca</strong> (a lupa no topo; no computador, <strong>Ctrl+K</strong>). Digite o que quer — um nome de jogador, “pix”, “times”, “ranking” — e ela leva direto ao lugar certo. Sem digitar nada, já mostra sugestões.</p>
+            <p style="line-height:1.6;"><strong>🧭 Menu organizado:</strong> as telas agora ficam em grupos — <strong>Dia de jogo</strong>, <strong>Números</strong>, <strong>Galera</strong> e <strong>Grupo</strong>. No computador o menu virou uma <strong>barra lateral</strong> fixa e as listas usam a tela toda, em duas colunas. No celular, o “Mais” segue a mesma organização.</p>
+            <p style="line-height:1.6;"><strong>⚡ Ir direto para:</strong> no Início, fichas levam ao que você mais faz (confirmar presença, ver seu time, sua posição no ranking…). Para quem organiza, um <strong>guia do dia de jogo</strong> aparece no topo: Check-in → Sorteio → Ao vivo → Resultado.</p>
+            <p style="line-height:1.6;"><strong>🏅 O que é cada símbolo:</strong> uma legenda explica todos os emblemas e os sinais do cartão do jogador (em “Mais” → Símbolos, ou pela busca).</p>
+            <p style="line-height:1.6;"><strong>✨ Visual:</strong> botões com relevo, cores mais vivas, troca de tela animada e marcador que desliza na barra de baixo. O <strong>botão voltar</strong> do celular agora volta para a tela anterior em vez de sair do app.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>27/12/2026 — v23.4: 🔄 Telas sempre atualizadas + 🎲 últimos sorteios</summary>
           <div>
             <p style="line-height:1.6;"><strong>🔄 Telas atualizadas sozinhas:</strong> quando mais de uma pessoa mexe no app ao mesmo tempo, cada tela agora se atualiza sozinha (check-in, jogadores, histórico, ranking, financeiro…). Se alguém tira um jogador do check-in, em poucos segundos ele some também na tela de quem estava olhando — sem precisar recarregar.</p>
@@ -4050,7 +4353,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 23.4">v23.4</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 24.0">v24.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4759,7 +5062,7 @@ function linkDoApp(ctx){
 // </grupo-puro>
 const CTX_GRUPO = contextoDoGrupo(location.hostname, location.pathname, HOSTS_MODO_GRUPO);
 // endereço canônico do grupo (minúsculas + barra final) antes de qualquer outra coisa carregar
-(function(){ const certo = caminhoCanonico(location.pathname, CTX_GRUPO); if(certo) location.replace(certo + location.search); })();
+(function(){ const certo = caminhoCanonico(location.pathname, CTX_GRUPO); if(certo) location.replace(certo + location.search + location.hash); })(); // + hash: o link direto para uma tela (#ranking) sobrevive ao ajuste do endereço (v24.0)
 const URL_API = urlDaApi(SHEET_API_URL, GRUPOS_API_URL, CTX_GRUPO);
 /* ---------- SINCRONIA ENTRE APARELHOS (v23.4) ----------
    Dois organizadores com o app aberto viam telas diferentes (um tirava alguém do check-in e o outro continuava vendo).
@@ -4846,6 +5149,7 @@ function aplicarIdentidade(g){
 // para instalar e sem o login do cabeçalho (que logaria num grupo que não existe)
 function identidadeNeutra(){
   PAGINA_SEM_GRUPO = true;
+  document.body.classList.add('sem-app'); // página sem grupo (criar, inexistente, suspenso): sem menu nem busca (v24.0)
   document.title = 'App do seu grupo de vôlei';
   const h1 = document.querySelector('header .brand h1');
   if(h1) h1.textContent = 'Vôlei do seu grupo';
@@ -8321,6 +8625,7 @@ document.getElementById('nav').addEventListener('click', (e)=>{
   if(btn.dataset.view==='aovivo'){ renderAoVivo(); iniciarPollingAoVivo(); } else { pararPollingAoVivo(); if(document.body.classList.contains('aovivo-fs')) sairTelaCheiaAoVivo(); }
   closeMobileMenu(); // ao escolher uma opção no celular, fecha o menu suspenso
   atualizarBarraInferior(btn.dataset.view); // mantém a barra de baixo sincronizada com a tela atual
+  telaMudou(btn.dataset.view); // 🧭 guia do dia de jogo, volta ao topo e registra a tela no botão voltar (v24.0)
 });
 
 /* ---------- BARRA DE NAVEGAÇÃO INFERIOR (celular) ---------- */
@@ -8357,7 +8662,374 @@ function atualizarBarraInferior(viewAtual){
   } else {
     document.getElementById('tab-mais-btn')?.classList.add('active');
   }
+  tabIndPosicionar(); // desliza o marcador até a aba atual (v24.0)
 }
+
+/* =====================================================================================================
+   🧭 NAVEGAÇÃO v24.0 — busca "O que você procura?", botão voltar, guia do dia de jogo, atalhos do Início
+   e legenda dos símbolos. Nada aqui troca de tela por conta própria: tudo passa por abrirTelaVia(), que
+   clica no botão real do menu (o mesmo caminho de sempre). Teste: tests/navegacao-busca.test.js
+   ===================================================================================================== */
+// <busca-puro>
+// Texto sem acento, minúsculo e sem pontuação: "Aproveitamento?" e "aproveitamento" viram a mesma coisa.
+function buscaNormalizar(s){
+  return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+// Nota de um item para o que foi digitado (0 = não serve). O rótulo pesa mais do que as palavras-chave.
+function buscaNota(termo, item){
+  const t = buscaNormalizar(termo);
+  if(!t) return 0;
+  const rot = buscaNormalizar(item.rotulo), chaves = buscaNormalizar((item.chaves || []).join(' '));
+  if(rot === t) return 100;
+  if(rot.startsWith(t)) return 80;
+  if((' ' + rot).includes(' ' + t)) return 65;
+  if((' ' + chaves + ' ').includes(' ' + t + ' ')) return 55;
+  if((' ' + chaves).includes(' ' + t)) return 45;
+  const tudo = rot + ' ' + chaves, palavras = t.split(' ');
+  if(palavras.every(p=> (' ' + tudo).includes(' ' + p))) return 35;
+  if(t.length >= 3 && palavras.every(p=> tudo.includes(p))) return 15;
+  return 0;
+}
+// Os melhores primeiro; empate fica na ordem em que os itens foram cadastrados.
+function buscaResultados(termo, itens, limite){
+  return (itens || []).map((item, i)=> ({ item, i, nota: buscaNota(termo, item) })).filter(x=> x.nota > 0)
+    .sort((a, b)=> b.nota - a.nota || a.i - b.i).slice(0, limite || 8).map(x=> x.item);
+}
+// O item aparece para esta pessoa? "para": todos | logado | vinculado | organiza | admin. "tela": só se o botão dela existir no menu.
+function buscaServe(item, ctx){
+  const c = ctx || {};
+  if(item.tela && !(c.telas || []).includes(item.tela)) return false;
+  if(item.para === 'logado') return !!c.logado;
+  if(item.para === 'vinculado') return !!c.vinculado;
+  if(item.para === 'organiza') return !!c.organiza;
+  if(item.para === 'admin') return !!c.admin;
+  if(item.para === 'jogador') return !c.organiza;
+  return true;
+}
+// Roteiro do dia de jogo, na ordem em que o organizador trabalha.
+const PASSOS_DO_JOGO = [
+  { tela: 'checkin', rotulo: 'Check-in' }, { tela: 'sorteio', rotulo: 'Sorteio' },
+  { tela: 'aovivo', rotulo: 'Ao vivo' }, { tela: 'rodada', rotulo: 'Resultado' }
+];
+function passosDoJogo(telaAtual, telas){
+  const lista = PASSOS_DO_JOGO.filter(p=> !telas || telas.includes(p.tela));
+  if(!lista.some(p=> p.tela === telaAtual)) return [];
+  return lista.map((p, i)=> ({ tela: p.tela, rotulo: p.rotulo, n: i + 1, atual: p.tela === telaAtual }));
+}
+// "#ranking" no endereço -> 'ranking', só se essa tela existe para a pessoa; senão '' (fica onde está).
+function telaDoEndereco(hash, telas){
+  const v = String(hash || '').replace(/^#/, '');
+  return v && (telas || []).includes(v) ? v : '';
+}
+// </busca-puro>
+
+// Palavras que as pessoas usam para cada tela (o rótulo do menu já entra sozinho).
+const BUSCA_TELAS = {
+  dashboard: { chaves: ['inicio', 'home', 'mural', 'principal', 'campeao da semana'], sub: 'Próximo jogo, mural e campeões' },
+  checkin: { chaves: ['presenca', 'confirmar', 'lista', 'vaga', 'reserva', 'vou jogar'], sub: 'Confirmar presença no próximo jogo' },
+  sorteio: { chaves: ['times', 'sortear', 'equilibrar', 'montar times'], sub: 'Montar os times do dia' },
+  aovivo: { chaves: ['placar ao vivo', 'transmissao', 'jogo agora', 'lances'], sub: 'Acompanhar o jogo em tempo real' },
+  placar: { chaves: ['placar de mesa', 'marcar pontos', 'contador', 'pontuacao'], sub: 'Placar avulso para marcar pontos' },
+  rodada: { chaves: ['lancar resultado', 'salvar rodada', 'vencedores', 'resultado'], sub: 'Lançar os times e o resultado do dia' },
+  ranking: { chaves: ['classificacao', 'colocacao', 'posicao', 'pontos', 'melhores'], sub: 'Quem mais ganhou no ano' },
+  historico: { chaves: ['rodadas', 'jogos passados', 'resultados', 'quem ganhou', 'times sorteados'], sub: 'Todas as rodadas, com times e jogos' },
+  hall: { chaves: ['campeoes', 'mes', 'recordes', 'galeria'], sub: 'Campeões por mês e por ano' },
+  replays: { chaves: ['video', 'videos', 'gravacao', 'lance gravado'], sub: 'Vídeos dos jogos na arena' },
+  jogadores: { chaves: ['elenco', 'cadastro', 'pessoas', 'estrelas', 'sumidos', 'faltas'], sub: 'Todos os jogadores do grupo' },
+  meuperfil: { chaves: ['minhas estatisticas', 'meus numeros', 'minha foto', 'retrospectiva'], sub: 'Seus números, foto e retrospectiva' },
+  amistosos: { chaves: ['outro grupo', 'desafio', 'jogo contra', 'liga'], sub: 'Jogos contra outros grupos' },
+  financeiro: { chaves: ['dinheiro', 'pix', 'pagar', 'caixa', 'mensalidade', 'quanto devo', 'credito'], sub: 'Caixa, pagamentos e créditos' },
+  usuarios: { chaves: ['contas', 'aprovar', 'vinculo', 'cargo', 'organizador', 'admin', 'usuarios'], sub: 'Aprovar contas e definir cargos' },
+  info: { chaves: ['ajuda', 'info', 'novidades', 'regras', 'log de alteracoes', 'versao'], sub: 'Novidades e explicação de cada parte do app' }
+};
+// Vai para uma tela e, logo depois, rola até um bloco dela e pisca um contorno nele.
+function buscaIr(tela, seletor, antes){
+  if(tela) abrirTelaVia(tela);
+  if(!seletor && !antes) return;
+  setTimeout(()=>{
+    if(antes) antes();
+    const el = seletor && document.querySelector(seletor);
+    if(!el) return;
+    const dobra = el.closest('details');
+    if(dobra) dobra.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('v24-alvo'); void el.offsetWidth; el.classList.add('v24-alvo');
+    setTimeout(()=> el.classList.remove('v24-alvo'), 2200);
+  }, 140);
+}
+// As perguntas prontas. "ir" roda quando a pessoa escolhe; "se" (opcional) decide na hora se o item faz sentido.
+const BUSCA_PERGUNTAS = [
+  { id: 'presenca', ic: 'circle-check', rotulo: 'Confirmar presença no próximo jogo', sub: 'Check-in: procure seu nome e toque', chaves: ['check-in', 'checkin', 'lista', 'vaga', 'vou', 'confirmar', 'presenca'], tela: 'checkin',
+    ir: ()=> buscaIr('checkin', '#checkin-search', ()=>{ const c = document.getElementById('checkin-search'); if(c && c.offsetParent) c.focus({ preventScroll: true }); }) },
+  { id: 'meutime', ic: 'users-group', rotulo: 'Em que time eu caí?', sub: 'Os times sorteados da rodada', chaves: ['times', 'sorteio', 'sorteados', 'meu time', 'escalacao'], tela: 'historico',
+    ir: ()=>{ const a = document.getElementById('rascunho-alerta'); if(a && a.offsetParent){ abrirTelaVia('dashboard'); a.click(); } else buscaIr('historico', '#history-drafts'); } },
+  { id: 'posicao', ic: 'trophy', rotulo: 'Minha posição no ranking', sub: 'Seu cartão dentro do Ranking', chaves: ['ranking', 'colocacao', 'classificacao', 'minha posicao'], para: 'vinculado', tela: 'ranking',
+    ir: ()=> buscaIr('ranking', '#view-ranking [data-open-profile="' + AUTH.jogadorId + '"]') },
+  { id: 'estatisticas', ic: 'chart-bar', rotulo: 'Minhas estatísticas', sub: 'Rodadas, vitórias, sequência e evolução', chaves: ['perfil', 'numeros', 'radar', 'sequencia', 'evolucao', 'meus numeros'], para: 'vinculado', tela: 'meuperfil',
+    ir: ()=> buscaIr('meuperfil') },
+  { id: 'aproveitamento', ic: 'gauge', rotulo: 'Como o aproveitamento é calculado', sub: 'A conta por trás do seu %', chaves: ['porcentagem', 'indice', 'conta', 'percentual', 'calculo'],
+    ir: ()=>{ if(AUTH.jogadorId) abrirIndice(AUTH.jogadorId, 'geral'); else buscaIr('info', null, ()=> document.querySelector('[data-infomode="comofunciona"]')?.click()); } },
+  { id: 'simbolos', ic: 'medal', rotulo: 'O que significa cada símbolo', sub: 'Emblemas, hexágono, bolinhas e foguinho', chaves: ['emblemas', 'icones', 'simbolos', 'fantasma', 'coroa', 'panela', 'mochila', 'legenda', 'bolinhas', 'hexagono'],
+    ir: ()=> abrirSimbolos() },
+  { id: 'ultimojogo', ic: 'history', rotulo: 'Quem ganhou o último jogo', sub: 'Histórico: a rodada mais recente vem primeiro', chaves: ['campeao', 'resultado', 'vencedor', 'ultima rodada', 'placar'], tela: 'historico',
+    ir: ()=> buscaIr('historico', '#view-historico .history-item') },
+  { id: 'jogosdarodada', ic: 'ball-volleyball', rotulo: 'Jogos e destaques de uma rodada', sub: 'No Histórico, botão "jogos" de cada rodada', chaves: ['lances', 'destaques', 'jogos da rodada', 'vitorias', 'saque', 'cortada'], tela: 'historico',
+    ir: ()=> buscaIr('historico', '#view-historico [data-jogos-round]') },
+  { id: 'destaques', ic: 'flame', rotulo: 'Destaques em quadra do ano', sub: 'Quem mais sacou, cortou, bloqueou...', chaves: ['lances', 'saque', 'cortada', 'bloqueio', 'zoeira', 'destaques'], tela: 'ranking',
+    ir: ()=> buscaIr('ranking', '#ranking-destaques') },
+  { id: 'pix', ic: 'coin', rotulo: 'Quanto pago e qual é o PIX', sub: 'Valor do dia, no Check-in', chaves: ['pagar', 'valor', 'pix', 'dinheiro', 'mensalidade', 'preco'], tela: 'checkin',
+    ir: ()=> buscaIr('checkin', '#fin-resumo-checkin') },
+  { id: 'confronto', ic: 'swords', rotulo: 'Eu contra outro jogador', sub: 'Confronto direto, carrasco e freguês', chaves: ['confronto', 'rival', 'carrasco', 'fregues', 'comparar', 'versus'], para: 'vinculado', tela: 'meuperfil',
+    ir: ()=> buscaIr('meuperfil', '#meuperfil-vs-select') },
+  { id: 'retro', ic: 'sparkles', rotulo: 'Minha retrospectiva do ano', sub: 'Resumo do seu ano em cartões', chaves: ['retrospectiva', 'resumo do ano', 'meu ano'], para: 'vinculado', tela: 'meuperfil',
+    ir: ()=> buscaIr('meuperfil', '#meuperfil-retro-btn') },
+  { id: 'duplas', ic: 'magnet', rotulo: 'Duplas, panelas e defuntos', sub: 'Curiosidades no fim do Início', chaves: ['duplas', 'panela', 'paneleiro', 'defunto', 'sumido', 'parceria', 'curiosidades'],
+    ir: ()=> buscaIr('dashboard', '#view-dashboard details.dash-accordion:not([open])') },
+  { id: 'passoapasso', ic: 'route', rotulo: 'Passo a passo do app', sub: 'Uma volta rápida para quem está chegando', chaves: ['tour', 'tutorial', 'como usar', 'primeira vez', 'ajuda'],
+    ir: ()=> abrirTour() },
+  { id: 'sugestao', ic: 'message-report', rotulo: 'Relatar um problema ou dar uma ideia', sub: 'Mensagem direto para quem cuida do app', chaves: ['bug', 'erro', 'sugestao', 'ideia', 'problema', 'reclamar'],
+    ir: ()=> abrirRelatarBug() },
+  { id: 'conta', ic: 'user-circle', rotulo: 'Minha conta e sair', sub: 'Sair deste aparelho ou de todos', chaves: ['sair', 'logout', 'deslogar', 'conta', 'trocar conta'], para: 'logado',
+    ir: ()=> abrirAreaDaConta() },
+  { id: 'tema', ic: 'sun', rotulo: 'Trocar modo claro / escuro', sub: 'Claro é melhor sob o sol', chaves: ['tema', 'claro', 'escuro', 'sol', 'cor'],
+    ir: ()=> document.getElementById('theme-toggle-btn')?.click() },
+  { id: 'sons', ic: 'volume', rotulo: 'Ligar ou desligar os sons', sub: '', chaves: ['som', 'barulho', 'mudo', 'silenciar', 'audio'],
+    ir: ()=> document.getElementById('som-toggle-btn')?.click() },
+  { id: 'config', ic: 'settings', rotulo: 'Configurações', sub: 'Cores do app e ajustes do grupo', chaves: ['cores', 'paleta', 'ajustes', 'engrenagem', 'logo', 'fotos do campeao'],
+    ir: ()=> abrirConfiguracoes() },
+  // ----- quem organiza -----
+  { id: 'abrircheckin', ic: 'lock-open', rotulo: 'Abrir o check-in do próximo jogo', sub: 'Escolher a data e liberar a lista', chaves: ['abrir lista', 'data', 'travar', 'fechar check-in', 'liberar'], para: 'organiza', tela: 'checkin',
+    ir: ()=> buscaIr('checkin', '#checkin-admin-date') },
+  { id: 'sortear', ic: 'dice-5', rotulo: 'Sortear os times', sub: 'Com quem confirmou no check-in', chaves: ['sorteio', 'equilibrar', 'times', 'montar'], para: 'organiza', tela: 'sorteio',
+    ir: ()=> buscaIr('sorteio') },
+  { id: 'lancar', ic: 'broadcast', rotulo: 'Transmitir ao vivo ou lançar o placar', sub: 'Na rodada sorteada, dentro do Histórico', chaves: ['resultado', 'placar', 'rascunho', 'ao vivo', 'transmitir', 'lancar'], para: 'organiza', tela: 'historico',
+    ir: ()=> buscaIr('historico', '#history-drafts') },
+  { id: 'cadastrar', ic: 'user-plus', rotulo: 'Cadastrar um jogador', sub: 'Novo jogador, com nota e foto', chaves: ['novo jogador', 'adicionar', 'cadastro', 'estrelas', 'nota'], para: 'organiza', tela: 'jogadores',
+    ir: ()=> buscaIr('jogadores', '#add-player-row') },
+  { id: 'cobrar', ic: 'cash', rotulo: 'Marcar pagamentos do dia', sub: 'Financeiro do dia, no Check-in', chaves: ['cobrar', 'quem pagou', 'pagamento', 'pix', 'financeiro do dia'], para: 'organiza', tela: 'checkin',
+    ir: ()=> buscaIr('checkin', '#fin-dia-card') },
+  { id: 'colarlista', ic: 'clipboard-text', rotulo: 'Colar a lista do WhatsApp', sub: 'Confirma vários nomes de uma vez', chaves: ['whatsapp', 'lista do grupo', 'colar', 'importar'], para: 'organiza', tela: 'checkin',
+    ir: ()=> buscaIr('checkin', '#lista-grupo-bloco') },
+  { id: 'sumidos', ic: 'ghost', rotulo: 'Ver quem sumiu', sub: 'Sumidos, faltas e convidados frequentes', chaves: ['sumidos', 'faltas', 'convidados', 'ausentes', 'nao vem'], para: 'organiza', tela: 'jogadores',
+    ir: ()=> buscaIr('jogadores', '#sumidos-sec') },
+  { id: 'csv', ic: 'download', rotulo: 'Exportar a temporada (planilha)', sub: 'Arquivo CSV do Ranking', chaves: ['exportar', 'csv', 'planilha', 'excel', 'baixar'], para: 'organiza', tela: 'ranking',
+    ir: ()=> buscaIr('ranking', '#export-csv-btn') }
+];
+// Sugestões quando o campo está vazio, e as mesmas fichas do Início: primeiro o que a pessoa mais faz.
+const BUSCA_SUGESTOES = ['abrircheckin', 'sortear', 'lancar', 'presenca', 'posicao', 'meutime', 'ultimojogo', 'destaques', 'simbolos', 'passoapasso'];
+
+function telasDoMenu(){
+  return Array.from(document.querySelectorAll('#nav button[data-view]')).filter(b=> b.style.display !== 'none').map(b=> b.dataset.view);
+}
+function buscaContexto(){
+  return { logado: !!AUTH.logado, vinculado: !!(AUTH.logado && AUTH.jogadorId), organiza: temPermissao('addRound'), admin: AUTH.perfil === 'admin', telas: telasDoMenu() };
+}
+function buscaItens(){
+  const ctx = buscaContexto();
+  const telas = ctx.telas.map(v=>{
+    const b = document.querySelector('#nav button[data-view="' + v + '"]'), extra = BUSCA_TELAS[v] || {};
+    const ic = (b.querySelector('.ti')?.className.match(/ti-([\w-]+)/) || [])[1] || 'layout-grid';
+    return { tipo: 'tela', id: 'tela:' + v, ic, rotulo: b.querySelector('.nav-rot')?.textContent || v, sub: extra.sub || '', chaves: extra.chaves || [], ir: ()=> abrirTelaVia(v) };
+  });
+  const perguntas = BUSCA_PERGUNTAS.filter(p=> buscaServe(p, ctx)).map(p=> Object.assign({ tipo: 'pergunta' }, p));
+  const jogadores = (DATA.players || []).map(p=> ({ tipo: 'jogador', id: 'jog:' + p.id, rotulo: p.apelido || p.nome, sub: p.apelido && p.apelido !== p.nome ? p.nome : 'Ver o perfil',
+    chaves: [p.nome, p.apelido], foto: p.foto, ir: ()=> openPlayerProfile(p.id) }));
+  return { telas, perguntas, jogadores };
+}
+let BUSCA_LISTA = [], BUSCA_SEL = 0;
+function buscaLinha(it, i){
+  const ic = it.tipo === 'jogador'
+    ? `<span class="busca-item-ic redondo">${it.foto ? `<img src="${escapeHtml(it.foto)}" alt="" loading="lazy">` : escapeHtml(String(it.rotulo).slice(0, 2).toUpperCase())}</span>`
+    : `<span class="busca-item-ic"><i class="ti ti-${it.ic}" aria-hidden="true"></i></span>`;
+  return `<button type="button" class="busca-item${i === BUSCA_SEL ? ' sel' : ''}" data-busca-i="${i}" role="option" aria-selected="${i === BUSCA_SEL}">${ic}
+    <span class="busca-item-txt">${escapeHtml(it.rotulo)}${it.sub ? `<small>${escapeHtml(it.sub)}</small>` : ''}</span><i class="ti ti-chevron-right busca-item-seta" aria-hidden="true"></i></button>`;
+}
+function buscaDesenhar(){
+  const fundo = document.getElementById('busca-fundo');
+  if(!fundo) return;
+  const termo = fundo.querySelector('input').value, itens = buscaItens();
+  let secoes;
+  if(!buscaNormalizar(termo)){
+    const sug = BUSCA_SUGESTOES.map(id=> itens.perguntas.find(p=> p.id === id)).filter(Boolean).slice(0, 6);
+    secoes = [['Sugestões', sug], ['Telas', itens.telas]];
+  } else {
+    secoes = [['Respostas', buscaResultados(termo, itens.perguntas, 6)], ['Telas', buscaResultados(termo, itens.telas, 5)], ['Jogadores', buscaResultados(termo, itens.jogadores, 6)]];
+  }
+  BUSCA_LISTA = [];
+  let html = '';
+  secoes.forEach(([titulo, lista])=>{
+    if(!lista.length) return;
+    html += `<div class="busca-secao">${titulo}</div>`;
+    lista.forEach(it=>{ html += buscaLinha(it, BUSCA_LISTA.length); BUSCA_LISTA.push(it); });
+  });
+  if(BUSCA_SEL >= BUSCA_LISTA.length) BUSCA_SEL = 0;
+  fundo.querySelector('.busca-lista').innerHTML = html || `<div class="busca-vazio">Nada encontrado para “${escapeHtml(termo)}”.<br>Tente outra palavra: um nome de jogador, “ranking”, “pix”, “times”...</div>`;
+}
+function buscaMarcar(i){
+  BUSCA_SEL = Math.max(0, Math.min(BUSCA_LISTA.length - 1, i));
+  document.querySelectorAll('#busca-fundo .busca-item').forEach((b, n)=>{ b.classList.toggle('sel', n === BUSCA_SEL); b.setAttribute('aria-selected', n === BUSCA_SEL); });
+  document.querySelector('#busca-fundo .busca-item.sel')?.scrollIntoView({ block: 'nearest' });
+}
+function buscaEscolher(i){
+  const it = BUSCA_LISTA[i];
+  if(!it) return;
+  buscaFechar();
+  it.ir();
+}
+function buscaFechar(){ document.getElementById('busca-fundo')?.remove(); }
+function buscaAbrir(){
+  if(document.getElementById('busca-fundo')) return;
+  if(document.getElementById('app').style.display === 'none') return; // sem grupo carregado não há o que procurar
+  fecharMaisSheet();
+  const fundo = document.createElement('div');
+  fundo.id = 'busca-fundo'; fundo.className = 'busca-fundo';
+  fundo.innerHTML = `<div class="busca-caixa" role="dialog" aria-modal="true" aria-label="Buscar no app">
+    <div class="busca-topo"><i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" placeholder="O que você procura?" aria-label="O que você procura?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <button type="button" class="busca-fechar" aria-label="Fechar a busca">✕</button></div>
+    <div class="busca-lista" role="listbox"></div>
+    <div class="busca-pe"><span>↑ ↓ para escolher</span><span>Enter para abrir</span><span>Esc para fechar</span></div></div>`;
+  document.body.appendChild(fundo);
+  BUSCA_SEL = 0;
+  const campo = fundo.querySelector('input');
+  campo.addEventListener('input', ()=>{ BUSCA_SEL = 0; buscaDesenhar(); });
+  campo.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowDown'){ e.preventDefault(); buscaMarcar(BUSCA_SEL + 1); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); buscaMarcar(BUSCA_SEL - 1); }
+    else if(e.key === 'Enter'){ e.preventDefault(); buscaEscolher(BUSCA_SEL); }
+  });
+  fundo.addEventListener('click', (e)=>{
+    if(e.target === fundo || e.target.closest('.busca-fechar')) return buscaFechar();
+    const linha = e.target.closest('[data-busca-i]');
+    if(linha) buscaEscolher(+linha.dataset.buscaI);
+  });
+  buscaDesenhar();
+  campo.focus();
+}
+document.getElementById('busca-abrir').addEventListener('click', buscaAbrir);
+document.getElementById('mais-busca-btn').addEventListener('click', buscaAbrir);
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){ if(document.getElementById('busca-fundo')){ buscaFechar(); } else document.getElementById('simbolos-fundo')?.remove(); return; }
+  const digitando = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
+  if(((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !digitando && !e.ctrlKey && !e.metaKey && !e.altKey)){ e.preventDefault(); buscaAbrir(); }
+});
+
+/* ---------- legenda dos símbolos ---------- */
+function abrirSimbolos(){
+  document.getElementById('simbolos-fundo')?.remove();
+  const emblemas = [
+    ['📸', 'Top 1', 'Quem mais saiu na foto de campeão.'], ['👑', 'Cabeça de chave', 'Nota máxima: 5 estrelas.'],
+    ['🏅', 'Craque', 'Eleito pelos jogadores na última votação.'], ['🏐', 'Bola murcha', 'Eleito de brincadeira na última votação. Zoeira de resenha: na próxima tem revanche.'],
+    ['🍳', 'Paneleiro', 'Um dos 3 que mais caíram em time desequilibrado a favor.'], ['🎒', 'Carregador de mochila', 'Caiu muito em time fraco.'],
+    ['🧲', 'Grudento', 'Forma, com a dupla, a parceria mais repetida do grupo.'], ['🤝', 'Recrutador', 'Trouxe jogadores que viraram da casa.'],
+    ['🏃', 'Furão', `Confirmou e não apareceu ${FALTAS_PARA_EMBLEMA} vezes ou mais nos últimos ${FALTAS_JANELA_DIAS} dias.`],
+    ['👻', 'RIP', 'Mais de 60 dias sem aparecer numa rodada.'], ['🪦', 'Defunto', 'Mais de 100 dias sem aparecer numa rodada.'],
+    ['🎂', 'Aniversariante', 'Hoje é o aniversário: manda os parabéns.'], ['🎖️', 'Organizador / Admin', 'Quem cuida do grupo.']
+  ];
+  const cartao = [
+    ['⬡', 'Número no hexágono', 'Posição no ranking do ano.'], ['●●●', 'Bolinhas', 'As últimas rodadas do jogador: toque nelas para ver a legenda das cores.'],
+    ['🔥', 'Foguinho', 'Presenças seguidas.'], ['▲▼', 'Setas', 'Quanto subiu ou desceu no ranking desde o jogo anterior.'],
+    ['%', 'Aproveitamento', 'Toque no número para ver a conta completa.'], ['🏆', 'Títulos', 'Toque no número para ver as datas em que foi campeão.']
+  ];
+  const linha = ([e, nome, texto])=> `<div class="simbolo-linha"><span class="busca-item-ic">${e}</span><span><strong>${nome}</strong><small>${texto}</small></span></div>`;
+  const fundo = document.createElement('div');
+  fundo.id = 'simbolos-fundo'; fundo.className = 'busca-fundo';
+  fundo.innerHTML = `<div class="busca-caixa" role="dialog" aria-modal="true" aria-label="O que significa cada símbolo">
+    <div class="busca-topo"><h3>O que é cada símbolo</h3><button type="button" class="busca-fechar" aria-label="Fechar">✕</button></div>
+    <div class="busca-lista"><div class="busca-secao">Emblemas ao lado do nome</div>${emblemas.map(linha).join('')}
+      <div class="busca-secao">No cartão do jogador</div>${cartao.map(linha).join('')}
+      <div class="busca-vazio" style="padding:14px 10px 6px;">Dica: toque em qualquer nome ou foto para abrir o perfil do jogador.</div></div></div>`;
+  fundo.addEventListener('click', (e)=>{ if(e.target === fundo || e.target.closest('.busca-fechar')) fundo.remove(); });
+  document.body.appendChild(fundo);
+}
+document.getElementById('mais-simbolos-btn').addEventListener('click', ()=>{ fecharMaisSheet(); abrirSimbolos(); });
+
+/* ---------- guia do dia de jogo + atalhos do Início ---------- */
+function telaAtual(){ const s = document.querySelector('section.active'); return s ? s.id.replace('view-', '') : 'dashboard'; }
+function renderPassosDoJogo(){
+  const caixa = document.getElementById('passos-jogo');
+  if(!caixa) return;
+  const passos = temPermissao('addRound') ? passosDoJogo(telaAtual(), telasDoMenu()) : [];
+  caixa.style.display = passos.length ? '' : 'none';
+  const html = passos.map((p, i)=> (i ? '<i class="ti ti-chevron-right passo-seta" aria-hidden="true"></i>' : '')
+    + `<button type="button" class="passo${p.atual ? ' atual' : ''}" data-passo="${p.tela}" data-som="nav"${p.atual ? ' aria-current="step"' : ''}><b>${p.n}</b>${p.rotulo}</button>`).join('');
+  if(caixa.innerHTML !== html) caixa.innerHTML = html;
+}
+document.getElementById('passos-jogo').addEventListener('click', (e)=>{ const b = e.target.closest('[data-passo]'); if(b) abrirTelaVia(b.dataset.passo); });
+function renderAtalhosDoInicio(){
+  const caixa = document.getElementById('inicio-atalhos');
+  if(!caixa) return;
+  const ctx = buscaContexto();
+  const fichas = BUSCA_SUGESTOES.map(id=> BUSCA_PERGUNTAS.find(p=> p.id === id)).filter(p=> p && buscaServe(p, ctx)).slice(0, 6);
+  const html = `<p class="atalhos-titulo">Ir direto para</p><div class="atalhos-trilho">`
+    + fichas.map(p=> `<button type="button" class="atalho" data-atalho="${p.id}" data-som="nav"><i class="ti ti-${p.ic}" aria-hidden="true"></i>${escapeHtml(p.rotulo)}</button>`).join('')
+    + `<button type="button" class="atalho" data-atalho="busca" data-som="nav"><i class="ti ti-search" aria-hidden="true"></i>Procurar outra coisa</button></div>`;
+  caixa.style.display = '';
+  if(caixa.innerHTML !== html) caixa.innerHTML = html;
+}
+document.getElementById('inicio-atalhos').addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-atalho]');
+  if(!b) return;
+  if(b.dataset.atalho === 'busca') return buscaAbrir();
+  BUSCA_PERGUNTAS.find(p=> p.id === b.dataset.atalho)?.ir();
+});
+
+/* ---------- menu: grupos sem botão visível somem; marcador da barra de baixo ---------- */
+function menuAtualizarGrupos(){
+  document.querySelectorAll('.nav-grupo, .mais-grupo').forEach(g=>{
+    const tem = Array.from(g.querySelectorAll('button')).some(b=> b.style.display !== 'none');
+    g.classList.toggle('vazio', !tem);
+  });
+  renderPassosDoJogo();
+  renderAtalhosDoInicio();
+  tabIndPosicionar();
+}
+function tabIndPosicionar(){
+  const barra = document.getElementById('bottom-tabbar'), ativo = barra && barra.querySelector('.tab-btn.active');
+  if(!barra) return;
+  if(!ativo || !ativo.offsetWidth){ barra.classList.remove('com-ind'); return; }
+  barra.style.setProperty('--tab-x', ativo.offsetLeft + 'px');
+  barra.style.setProperty('--tab-w', ativo.offsetWidth + 'px');
+  barra.classList.add('com-ind');
+}
+(function(){
+  // os botões do menu aparecem e somem conforme o login e as permissões (style.display): observar é mais seguro do que lembrar de chamar em cada lugar
+  let agendado = false;
+  const agendar = ()=>{ if(agendado) return; agendado = true; requestAnimationFrame(()=>{ agendado = false; menuAtualizarGrupos(); }); };
+  const obs = new MutationObserver(agendar);
+  ['nav', 'mais-sheet-overlay', 'bottom-tabbar'].forEach(id=> obs.observe(document.getElementById(id), { attributes: true, attributeFilter: ['style'], subtree: true }));
+  window.addEventListener('resize', tabIndPosicionar);
+  agendar();
+})();
+
+/* ---------- botão voltar do aparelho e endereço por tela (#ranking, #checkin...) ---------- */
+let HISTORICO_SEM_REGISTRAR = false; // true enquanto a troca de tela vem do próprio botão voltar
+function telaMudou(view){
+  renderPassosDoJogo();
+  window.scrollTo(0, 0);
+  if(HISTORICO_SEM_REGISTRAR) return;
+  const atual = location.hash.replace(/^#/, '') || 'dashboard';
+  if(atual !== view){ try { history.pushState({ tela: view }, '', '#' + view); } catch(e){ /* endereço bloqueado (arquivo local): segue sem histórico */ } }
+}
+function abrirTelaDoEndereco(){
+  const v = telaDoEndereco(location.hash, telasDoMenu()) || (location.hash ? '' : 'dashboard');
+  if(!v || v === telaAtual()) return;
+  HISTORICO_SEM_REGISTRAR = true;
+  try { abrirTelaVia(v); } finally { HISTORICO_SEM_REGISTRAR = false; }
+}
+window.addEventListener('popstate', ()=>{
+  if(document.getElementById('busca-fundo')) buscaFechar();
+  document.getElementById('simbolos-fundo')?.remove();
+  fecharMaisSheet();
+  abrirTelaDoEndereco();
+});
+(function(){
+  // link direto (ex.: .../#ranking): abre a tela assim que o app aparece pela primeira vez
+  const app = document.getElementById('app');
+  if(!location.hash || !app) return;
+  const obs = new MutationObserver(()=>{ if(app.style.display !== 'none'){ obs.disconnect(); setTimeout(abrirTelaDoEndereco, 0); } });
+  obs.observe(app, { attributes: true, attributeFilter: ['style'] });
+})();
 
 // clique em qualquer nome marcado como "clicável" (Jogadores, Ranking, etc.) abre o perfil —
 // um único listener global, então funciona em qualquer tela nova sem precisar religar nada
