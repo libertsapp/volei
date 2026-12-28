@@ -155,6 +155,10 @@ com o check-in do mês aberto, põe na lista quem estava fora por atraso (`entro
 (`filaMensalista`, só admin, lançamento manual); `pix` da mensalidade + botão "Cobrar no WhatsApp"; lembrete de vencimento por push
 (`avisarMensalidades` dentro do `lembreteDoDia` do agendador: 3 dias antes, no dia e no dia seguinte). Mensalidade é fixa (jogo
 cancelado não gera crédito) e dar baixa é só do admin — decisões do usuário.
+v25.2: `valores` = reajustes com data (`mensValorDoMes(m, mes)`; use SEMPRE ela, nunca `m.valor` direto); `pedirMensalista` (o
+próprio jogador entra na fila pelo Meu Perfil, `pedido: true`); `moverMensalistasParaJogo2` ao criar o 2º jogo com o check-in aberto;
+aviso a quem organiza sobre quem o lembrete não alcançou; cartão "Minha mensalidade" no Meu Perfil; "Mensalidades e avulsos por mês"
+no Financeiro. Amistosos: convite pendente com o dia passado é lido como `expirado` (no banco segue `pendente`) e não pode ser aceito.
 
 ## Erros já vividos neste projeto (não repetir)
 

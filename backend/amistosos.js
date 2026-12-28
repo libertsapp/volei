@@ -24,8 +24,11 @@ export function inicioDoJogo(a) {
   return new Date(texto(a.data) + 'T' + (texto(a.horario) || '00:00') + ':00-03:00');
 }
 
-// placar parado há 24+ horas conta como confirmado — calculado na leitura, sem agendamento nenhum
+// placar parado há 24+ horas conta como confirmado — calculado na leitura, sem agendamento nenhum.
+// v25.2: convite ainda sem resposta cujo dia já passou aparece como "expirado" (sai da lista de espera e vai pro
+// histórico). No banco continua "pendente": só a leitura muda, e uma contraproposta com data nova o traz de volta.
 export function statusEfetivo(a, agora) {
+  if (a.status === 'pendente' && texto(a.data) && texto(a.data) < new Date(agora.getTime() - 3 * 3600000).toISOString().slice(0, 10)) return 'expirado';
   if (a.status !== 'aguardando_confirmacao' || !a.placar_lancado_em) return a.status;
   const limite = new Date(a.placar_lancado_em).getTime() + HORAS_CONFIRMACAO_AUTOMATICA * 3600000;
   return agora.getTime() >= limite ? 'encerrado' : a.status;
@@ -184,6 +187,8 @@ export async function responderConvite(deps, b, auth) {
   if (versaoVelha(a, b)) return { error: MSG_MUDOU };
   const resposta = texto(b.resposta);
   if (resposta === 'aceitar') {
+    // v25.2: não dá pra marcar um jogo num dia que já passou
+    if (texto(a.data) < hojeBrasil(agoraDe(deps))) return { error: 'A data desse convite já passou. Proponha outra data ou recuse.' };
     if (!(await transicionar(deps, a, { status: 'marcado', vez_de: null }))) return { error: MSG_MUDOU };
     await registrarMensagem(deps, a, 'aceite', b.recado, auth);
     await avisarMarcado(deps, a, auth);

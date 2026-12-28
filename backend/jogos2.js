@@ -5,6 +5,7 @@ import { texto, mapearConfig } from './mapeadores.js';
 import { removeCheckin } from './checkins.js';
 import { aplicarCreditosDoDia } from './financeiro.js';
 import { dentroPorJogo, avisarQuemEntrouNaLista } from './avisos-push.js';
+import { moverMensalistasParaJogo2 } from './mensalistas.js';
 
 export function dataValida(s) {
   const v = String(s || '');
@@ -35,6 +36,12 @@ export async function salvarJogo2(deps, jogo2, auth) {
     { chave: 'checkinJogo2Travado', valor: jogo2.travado ? 'TRUE' : 'FALSE' }
   ]);
   if (antes) await avisarQuemEntrouNaLista(deps, texto(jogo2.data), antes);
+  // 🗓️ 2º jogo que acabou de nascer: os mensalistas que preferem o 2º horário e já tinham entrado no 1º vão pra ele
+  const jaExistia = cfg.checkinJogo2 && texto(cfg.checkinJogo2.data) === texto(jogo2.data);
+  if (!jaExistia) {
+    try { await moverMensalistasParaJogo2(deps, texto(jogo2.data)); }
+    catch (e) { try { if (typeof deps.avisar === 'function') deps.avisar('moverMensalistasParaJogo2: ' + (e && e.message ? e.message : e)); } catch { /* nada */ } }
+  }
   return { status: 'ok' };
 }
 

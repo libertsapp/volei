@@ -414,4 +414,27 @@ t('mapearLiga: cidade e UF de cada grupo vão para o front (para o convite agrup
   assert.deepEqual(bloco.grupos.map((g) => [g.id, g.cidade, g.uf]), [['terca', 'Belo Horizonte', 'MG'], ['meme', '', '']]);
 });
 
+// v25.2: convite cujo dia já passou
+t('statusEfetivo: convite sem resposta com o dia já passado é lido como expirado; no próprio dia ainda vale', () => {
+  const a = linha('a'); // jogo em 2026-10-20
+  assert.equal(statusEfetivo(a, new Date('2026-10-20T23:00:00.000Z')), 'pendente');  // 20h do dia do jogo, em Brasília
+  assert.equal(statusEfetivo(a, new Date('2026-10-21T02:59:00.000Z')), 'pendente');  // 23h59 do dia do jogo
+  assert.equal(statusEfetivo(a, new Date('2026-10-21T03:00:00.000Z')), 'expirado');  // virou o dia em Brasília
+  assert.equal(statusEfetivo(linha('b', { status: 'recusado' }), new Date('2030-01-01')), 'recusado');
+  // no app ele sai dos ativos e vai pro histórico
+  const bloco = mapearLiga({ grupos: GRUPOS, amistosos: [linha('a1')], mensagens: [], escalacoes: [], travas: [] }, 'meme', new Date('2026-11-01T12:00:00.000Z'));
+  assert.equal(bloco.amistosos[0].status, 'expirado');
+});
+
+await ta('responderConvite: não aceita convite com a data passada, mas a contraproposta com data nova o traz de volta', async () => {
+  const m = mundo();
+  const id = await convidar(m);
+  m.repoLiga.tabelas.amistosos[0].data = '2026-10-01'; // o dia do convite ficou pra trás
+  assert.deepEqual(await responderConvite(m.meme, { id, resposta: 'aceitar' }, ORG), { error: 'A data desse convite já passou. Proponha outra data ou recuse.' });
+  assert.equal(m.repoLiga.tabelas.amistosos[0].status, 'pendente');
+  const r = await responderConvite(m.meme, { id, resposta: 'contrapropor', ...CONVITE }, ORG);
+  assert.equal(r.status, 'ok');
+  assert.equal(r.liga.amistosos.find((a) => a.id === id).status, 'pendente');
+});
+
 fim();

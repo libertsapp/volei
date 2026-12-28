@@ -7,7 +7,7 @@ import { criarRepoMemoria } from '../../backend/repo-memoria.js';
 import { criarHandler } from '../../backend/handler.js';
 import { avisarMensalidades } from '../../backend/avisos-push.js';
 import { PERMISSOES } from '../../backend/permissoes.js';
-import { mensNormalizar, mensCoberto, mensEhMensalista, mensPago, mensAtivos } from '../../backend/mensalistas.js';
+import { mensNormalizar, mensCoberto, mensEhMensalista, mensPago, mensAtivos, mensValorDoMes } from '../../backend/mensalistas.js';
 
 const TOKENS = {
   'tok-a': { ok: true, email: 'a@exemplo.com', nome: 'A' }, // admin
@@ -52,10 +52,10 @@ await ta('contas puras: mensalista na data, mês pago, tolerância até o dia do
 });
 
 await ta('normalizar: lixo vira o padrão (valor 0, dia 10, listas vazias)', () => {
-  assert.deepEqual(mensNormalizar(null), { valor: 0, dia: 10, limite: 0, pix: '', lista: [], espera: [], pagos: {} });
-  assert.deepEqual(mensNormalizar('{oi'), { valor: 0, dia: 10, limite: 0, pix: '', lista: [], espera: [], pagos: {} });
+  assert.deepEqual(mensNormalizar(null), { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {} });
+  assert.deepEqual(mensNormalizar('{oi'), { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {} });
   assert.deepEqual(mensNormalizar({ valor: -5, dia: 31, lista: [{ id: '', desde: '2026-01-01' }, { id: 'p1', desde: 'ontem' }], pagos: { 'xx': {}, '2026-13': { p1: {} } } }),
-    { valor: 0, dia: 10, limite: 0, pix: '', lista: [], espera: [], pagos: {} });
+    { valor: 0, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {} });
 });
 
 await ta('permissão: as três ações são só do admin; organizador, jogador e visitante são recusados', async () => {
@@ -76,7 +76,7 @@ await ta('configuração: valor e dia; dia fora de 1 a 28 e valor negativo são 
   assert.match((await adm('salvarMensalistasConfig', { valor: -1, dia: 10 })).error, /maior ou igual/);
   const r = await adm('salvarMensalistasConfig', { valor: '80,50', dia: 10 });
   assert.equal(r.status, 'ok');
-  assert.deepEqual(r.mensalistas, { valor: 80.5, dia: 10, limite: 0, pix: '', lista: [], espera: [], pagos: {} });
+  assert.deepEqual(r.mensalistas, { valor: 80.5, dia: 10, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {} });
   assert.deepEqual((await h.get()).mensalistas, r.mensalistas);
 });
 
@@ -389,6 +389,86 @@ await ta('lembrete de vencimento: 3 dias antes, no dia e no dia seguinte, só pr
   // dia 28 em fevereiro: "venceu ontem" cai em 1º de março
   await adm('salvarMensalistasConfig', { valor: 80, dia: 28 });
   assert.equal(await roda('2027-03-01'), 2);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// v25.2
+await ta('reajuste com data: o valor novo vale do mês escolhido em diante; mês atrasado continua com o antigo', async () => {
+  hoje = '2026-12-15';
+  const { adm } = await novo();
+  await adm('salvarMensalistasConfig', { valor: 80, dia: 10 });
+  await adm('definirMensalista', { jogadorId: 'p3', ativo: true });
+  let r = await adm('salvarMensalistasConfig', { valor: 90, dia: 10, aPartirDe: '2027-02' });
+  assert.equal(r.mensalistas.valor, 80);
+  assert.deepEqual(r.mensalistas.valores, [{ desde: '2027-02', valor: 90 }]);
+  const m = mensNormalizar(r.mensalistas);
+  assert.deepEqual(['2026-12', '2027-01', '2027-02', '2027-08'].map((mes) => mensValorDoMes(m, mes)), [80, 80, 90, 90]);
+  // a baixa usa o valor do mês que está sendo pago
+  r = await adm('marcarMensalidade', { jogadorId: 'p3', mes: '2026-12', pago: true });
+  assert.equal(r.mensalistas.pagos['2026-12'].p3.valor, 80);
+  r = await adm('marcarMensalidade', { jogadorId: 'p3', mes: '2027-02', pago: true });
+  assert.equal(r.mensalistas.pagos['2027-02'].p3.valor, 90);
+  // salvar de novo sem mexer no valor (só o dia) não apaga o reajuste marcado
+  r = await adm('salvarMensalistasConfig', { valor: 80, dia: 12 });
+  assert.deepEqual(r.mensalistas.valores, [{ desde: '2027-02', valor: 90 }]);
+  // outro reajuste mais cedo substitui o que vinha depois; mês passado não pode
+  r = await adm('salvarMensalistasConfig', { valor: 85, dia: 12, aPartirDe: '2027-01' });
+  assert.deepEqual(r.mensalistas.valores, [{ desde: '2027-01', valor: 85 }]);
+  assert.match((await adm('salvarMensalistasConfig', { valor: 85, dia: 12, aPartirDe: '2026-11' })).error, /deste mês em diante/);
+  assert.match((await adm('salvarMensalistasConfig', { valor: 85, dia: 12, aPartirDe: 'jan' })).error, /inválido/);
+  // mudar o valor sem data vale pra tudo em aberto e limpa os reajustes
+  r = await adm('salvarMensalistasConfig', { valor: 100, dia: 12 });
+  assert.equal(r.mensalistas.valor, 100);
+  assert.deepEqual(r.mensalistas.valores, []);
+});
+
+await ta('quero ser mensalista: o próprio jogador entra e sai da fila; sem vínculo ou já mensalista não pode', async () => {
+  hoje = '2026-12-05';
+  const { adm, h } = await novo();
+  // grupo sem mensalistas configurados: recusa
+  assert.match((await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true })).error, /ainda não tem mensalistas/);
+  await adm('salvarMensalistasConfig', { valor: 80, dia: 10 });
+  // B é organizador com a conta ligada ao p2
+  let r = await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true });
+  assert.deepEqual(r.mensalistas.espera, [{ id: 'p2', desde: '2026-12-05', pedido: true }]);
+  assert.equal(r.financeiro, undefined); // a resposta de quem pede não leva o financeiro
+  r = await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true }); // de novo: não repete
+  assert.equal(r.mensalistas.espera.length, 1);
+  // C não tem jogador vinculado
+  assert.match((await h.post({ action: 'pedirMensalista', idToken: 'tok-c', ativo: true })).error, /Vincule/);
+  // o admin lança pela fila e ele sai dela; pedir de novo recusa
+  r = await adm('definirMensalista', { jogadorId: 'p2', ativo: true });
+  assert.deepEqual(r.mensalistas.espera, []);
+  assert.match((await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true })).error, /já é mensalista/);
+  // desistir da fila
+  await adm('definirMensalista', { jogadorId: 'p2', ativo: false });
+  await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true });
+  r = await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: false });
+  assert.deepEqual(r.mensalistas.espera, []);
+  assert.deepEqual(PERMISSOES.pedirMensalista, ['jogador', 'organizador', 'admin']);
+});
+
+await ta('2º jogo criado depois de abrir o check-in: quem prefere o 2º horário e entrou sozinho no 1º vai pra ele', async () => {
+  hoje = '2026-12-05';
+  const { adm, h } = await novo();
+  await adm('salvarMensalistasConfig', { valor: 80, dia: 10 });
+  await adm('definirMensalista', { jogadorId: 'p3', ativo: true });           // prefere o 1º
+  await adm('definirMensalista', { jogadorId: 'p4', ativo: true, jogo: 2 });  // prefere o 2º
+  await adm('definirMensalista', { jogadorId: 'p2', ativo: true, jogo: 2 });  // prefere o 2º, mas vai entrar À MÃO
+  await adm('marcarMensalidade', { jogadorId: 'p3', mes: '2026-12', pago: true });
+  await adm('marcarMensalidade', { jogadorId: 'p4', mes: '2026-12', pago: true });
+  hoje = '2026-12-15'; // depois do vencimento: p2 (sem pagar) não entra sozinho
+  await abrir(adm, '2026-12-15');
+  await adm('addCheckin', { checkin: { id: 'manual-p2', data: '2026-12-15', jogadorId: 'p2', jogadorNome: 'Bruno', jogo: 1 } });
+  const jogos = async () => (await h.get()).checkins.filter((c) => c.data === '2026-12-15' && ['p2', 'p3', 'p4'].includes(c.jogadorId)).map((c) => [c.jogadorId, c.jogo]).sort();
+  assert.deepEqual(await jogos(), [['p2', 1], ['p3', 1], ['p4', 1]]);
+  const r = await adm('salvarJogo2', { jogo2: { data: '2026-12-15', horario: '21:30', vagas: 12, travado: false } });
+  assert.equal(r.status, 'ok');
+  assert.deepEqual(await jogos(), [['p2', 1], ['p3', 1], ['p4', 2]]); // só o p4 (automático + prefere o 2º) mudou
+  // salvar o 2º jogo de novo (mudar vagas) não mexe em mais ninguém
+  await adm('moverCheckin', { id: 'mens-2026-12-15-p4', paraJogo: 1 });
+  await adm('salvarJogo2', { jogo2: { data: '2026-12-15', horario: '21:30', vagas: 14, travado: false } });
+  assert.deepEqual(await jogos(), [['p2', 1], ['p3', 1], ['p4', 1]]);
 });
 
 fim();

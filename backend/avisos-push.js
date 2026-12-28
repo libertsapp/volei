@@ -7,9 +7,9 @@
 // Os dois são bônus: NUNCA podem quebrar a ação que os disparou (check-in, configuração), então engolem qualquer erro
 // e só registram em deps.avisar.
 import { mapearCheckins, mapearConfig, mapearJogadores, texto } from './mapeadores.js';
-import { enviarNotificacao, enviarParaJogadores, enviarParaTodosExceto } from './notificacoes.js';
+import { enviarNotificacao, enviarParaJogadores, enviarParaTodosExceto, enviarParaOrganizadores } from './notificacoes.js';
 import { computeSumidos } from './sumidos.js';
-import { CHAVE as CHAVE_MENSALISTAS, lerMensalistas, mensAtivos, mensPago } from './mensalistas.js';
+import { CHAVE as CHAVE_MENSALISTAS, lerMensalistas, mensAtivos, mensPago, mensValorDoMes } from './mensalistas.js';
 
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 // "hoje" no Brasil (-03:00): às 22h de Brasília o servidor (UTC) já está no dia seguinte
@@ -237,9 +237,9 @@ export async function avisarMensalidades(deps, t) {
       return Math.floor(total / 12) + '-' + String(total % 12 + 1).padStart(2, '0');
     };
     const mesHoje = hoje.slice(0, 7);
-    const dinheiro = m.valor > 0 ? ' (R$ ' + m.valor.toFixed(2).replace('.', ',') + ')' : '';
     const pix = m.pix ? ' Pix: ' + m.pix + '.' : '';
     let avisados = 0;
+    const semApp = new Set(); // quem não tem o app com a conta: o lembrete não chega, alguém precisa cobrar à mão
     // o vencimento pode cair no mês passado (venceu ontem) ou no que vem (faltam 3 dias)
     for (const mes of [mesVizinho(mesHoje, -1), mesHoje, mesVizinho(mesHoje, 1)]) {
       const venc = mes + '-' + String(m.dia).padStart(2, '0');
@@ -248,12 +248,24 @@ export async function avisarMensalidades(deps, t) {
       const ids = ativos.filter((x) => !mensPago(m, mes, x.id)).map((x) => x.id);
       if (!ids.length) continue;
       const rotulo = mes.slice(5) + '/' + mes.slice(0, 4);
+      const doMes = mensValorDoMes(m, mes);
+      const dinheiro = doMes > 0 ? ' (R$ ' + doMes.toFixed(2).replace('.', ',') + ')' : '';
       const msg = faltam === -1
         ? { titulo: '⚠️ Mensalidade atrasada', corpo: 'A mensalidade de ' + rotulo + dinheiro + ' venceu ontem. Até acertar, você não entra sozinho no check-in e paga o jogo como avulso.' + pix }
         : { titulo: faltam === 0 ? '🗓️ Sua mensalidade vence hoje' : '🗓️ Sua mensalidade vence em 3 dias',
             corpo: 'Mensalidade de ' + rotulo + dinheiro + ', vencimento dia ' + m.dia + '.' + pix + ' Em dia, você entra sozinho no check-in.' };
-      await enviarParaJogadores(deps, ids, msg);
+      const r = await enviarParaJogadores(deps, ids, msg);
+      ids.filter((id) => !(r.alcancados || []).includes(id)).forEach((id) => semApp.add(id));
       avisados += ids.length;
+    }
+    // v25.2: quem organiza fica sabendo de quem o lembrete NÃO alcançou, pra cobrar pelo WhatsApp
+    if (semApp.size) {
+      const nomes = [...semApp].map((id) => { const j = (t.jogadores || []).find((x) => texto(x.id) === id); return j ? (texto(j.apelido) || texto(j.nome)) : ''; }).filter(Boolean);
+      if (nomes.length) {
+        await enviarParaOrganizadores(deps, { titulo: '📲 Mensalidade: cobrar pelo WhatsApp',
+          corpo: 'Sem o app para receber o lembrete: ' + nomes.slice(0, 12).join(', ') + (nomes.length > 12 ? ' e mais ' + (nomes.length - 12) : '')
+            + '. Use "Cobrar no WhatsApp" em Jogadores > Mensalistas.' });
+      }
     }
     return avisados;
   } catch (e) { avisar(deps, 'avisarMensalidades', e); return 0; }

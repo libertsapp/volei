@@ -16,6 +16,9 @@
 // As contas puras daqui têm uma cópia no app (bloco <mensalistas-puro> do volei-dashboard.html): mexeu numa, mexa na outra.
 import { texto, mapearConfig, mapearFinanceiro, mapearCheckins } from './mapeadores.js';
 import { aposAdicionarCheckin } from './financeiro.js'; // (financeiro.js também importa daqui: só funções, usadas depois de carregar)
+import { enviarParaOrganizadores } from './notificacoes.js';
+// v25.2: "valores" = reajustes com data ([{ desde: 'aaaa-mm', valor }]): cada mês usa o último reajuste que já vale nele
+// (mês atrasado continua com o valor antigo); "pedido: true" na fila = foi o próprio jogador que pediu pelo Meu Perfil.
 
 export const CHAVE = 'mensalistas';
 export const CHAVE_LANCADO = 'mensalistasLancadosEm'; // data do check-in em que os mensalistas já foram lançados (uma vez por data)
@@ -44,8 +47,16 @@ export function mensNormalizar(bruto) {
     if (!x || typeof x !== 'object' || !texto(x.id) || !ehData(x.desde)) continue;
     const id = texto(x.id);
     if (espera.some((e) => e.id === id) || lista.some((l) => l.id === id && !l.ate)) continue;
-    espera.push({ id, desde: String(x.desde) });
+    espera.push({ id, desde: String(x.desde), ...(x.pedido === true ? { pedido: true } : {}) });
   }
+  // reajustes: um por mês (o último vence), em ordem, no máximo 24
+  const porMes = {};
+  for (const x of (Array.isArray(o.valores) ? o.valores : [])) {
+    const v = x && typeof x === 'object' ? Number(x.valor) : NaN;
+    if (!x || typeof x !== 'object' || !ehMes(x.desde) || !Number.isFinite(v) || v < 0) continue;
+    porMes[String(x.desde)] = Math.round(v * 100) / 100;
+  }
+  const valores = Object.keys(porMes).sort().slice(-24).map((desde) => ({ desde, valor: porMes[desde] }));
   const pagos = {};
   if (o.pagos && typeof o.pagos === 'object' && !Array.isArray(o.pagos)) {
     for (const mes of Object.keys(o.pagos)) {
@@ -64,7 +75,7 @@ export function mensNormalizar(bruto) {
     dia: dia >= 1 && dia <= 28 ? dia : 10,
     limite: limite >= 1 && limite <= 999 ? limite : 0, // máximo de mensalistas que o admin definiu; 0 = igual às vagas do jogo
     pix: texto(o.pix).trim().slice(0, 80),
-    lista, espera, pagos
+    valores, lista, espera, pagos
   };
 }
 // quantos mensalistas cabem: o número que o admin definiu, nunca acima das vagas do jogo (sem número definido = as vagas)
@@ -73,6 +84,12 @@ export const mensLimite = (m, vagas) => {
   return m && m.limite > 0 ? Math.min(m.limite, v) : v;
 };
 export const mensMesDe = (data) => String(data || '').slice(0, 7);
+// quanto custa a mensalidade de um mês: o último reajuste que já vale nele; sem reajuste, o valor base
+export function mensValorDoMes(m, mes) {
+  let valor = m.valor;
+  for (const v of (m.valores || [])) if (v.desde <= mes) valor = v.valor;
+  return valor;
+}
 // era mensalista nessa data? (entre "desde" e "ate", os dois inclusive; sem "ate" = ainda é)
 export function mensEhMensalista(m, id, data) {
   return (m.lista || []).some((x) => x.id === String(id) && x.desde <= data && (!x.ate || data <= x.ate));
@@ -113,7 +130,7 @@ export function blocoMensalistas(t) {
     pagos[mes] = {};
     for (const id of Object.keys(m.pagos[mes])) { const p = m.pagos[mes][id]; pagos[mes][id] = { em: p.em, por: p.por, valor: p.valor }; }
   }
-  return { valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, lista: m.lista, espera: m.espera, pagos };
+  return { valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos };
 }
 
 // ---------- gravação ----------
@@ -125,7 +142,7 @@ async function gravar(deps, m) {
   const meses = Object.keys(m.pagos).sort().reverse().slice(0, MESES_GUARDADOS);
   const pagos = {};
   for (const mes of meses) pagos[mes] = m.pagos[mes];
-  await deps.repo.gravarConfig([{ chave: CHAVE, valor: JSON.stringify({ valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, lista: m.lista, espera: m.espera, pagos }) }]);
+  await deps.repo.gravarConfig([{ chave: CHAVE, valor: JSON.stringify({ valor: m.valor, dia: m.dia, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos }) }]);
 }
 async function log(deps, auth, acao, detalhe) {
   await deps.repo.inserirFinLog({ timestamp: agora(deps), nome: nomeDe(auth), email: (auth && auth.email) || '', acao, detalhe: { texto: JSON.stringify(detalhe) } });
@@ -148,7 +165,14 @@ export async function salvarMensalistasConfig(deps, b, auth) {
   if (!Number.isInteger(dia) || dia < 1 || dia > 28) return { error: 'O dia do pagamento precisa ser de 1 a 28.' };
   const t = await deps.repo.lerTudo();
   const m = lerMensalistas(t);
-  const antes = { valor: m.valor, dia: m.dia, limite: m.limite };
+  const antes = { valor: m.valor, dia: m.dia, limite: m.limite, valores: m.valores.slice() };
+  // b.aPartirDe ('aaaa-mm', opcional) = reajuste com data: o valor novo só vale desse mês em diante (os meses anteriores,
+  // inclusive os atrasados, continuam com o valor de antes). Sem ele, o valor troca pra todos os meses ainda não pagos.
+  const mesHoje = hojeBrasil(deps.relogio()).slice(0, 7);
+  const novoValor = Math.round(valor * 100) / 100;
+  const aPartirDe = texto(b && b.aPartirDe);
+  if (aPartirDe && !ehMes(aPartirDe)) return { error: 'Mês do reajuste inválido.' };
+  if (aPartirDe && aPartirDe < mesHoje) return { error: 'O reajuste só pode valer deste mês em diante.' };
   if (b && b.limite !== undefined) {
     const limite = b.limite === null || b.limite === '' ? 0 : Number(b.limite);
     if (!Number.isInteger(limite) || limite < 0) return { error: 'O número de mensalistas precisa ser um número inteiro (ou vazio, pra valer o número de vagas).' };
@@ -159,10 +183,16 @@ export async function salvarMensalistasConfig(deps, b, auth) {
     m.limite = limite;
   }
   if (b && b.pix !== undefined) m.pix = texto(b.pix).trim().slice(0, 80);
-  m.valor = Math.round(valor * 100) / 100;
+  if (aPartirDe) {
+    m.valores = m.valores.filter((v) => v.desde < aPartirDe); // reajuste marcado pra depois desse mês é substituído
+    if (novoValor !== mensValorDoMes(m, aPartirDe)) m.valores.push({ desde: aPartirDe, valor: novoValor });
+  } else if (novoValor !== mensValorDoMes(m, mesHoje)) {
+    m.valor = novoValor; // mudou sem data: vale pra tudo que está em aberto, e os reajustes marcados deixam de existir
+    m.valores = [];
+  }
   m.dia = dia;
   await gravar(deps, m);
-  await log(deps, auth, 'salvarMensalistasConfig', { antes, depois: { valor: m.valor, dia: m.dia, limite: m.limite } });
+  await log(deps, auth, 'salvarMensalistasConfig', { antes, depois: { valor: m.valor, dia: m.dia, limite: m.limite, valores: m.valores } });
   return ok(deps);
 }
 
@@ -235,6 +265,51 @@ export async function filaMensalista(deps, b, auth) {
   return ok(deps);
 }
 
+// 🙋 "Quero ser mensalista" (v25.2): o PRÓPRIO jogador (conta vinculada) entra ou sai da fila de espera. Só pede: quem
+// lança é o admin. Avisa quem organiza. A resposta não leva o financeiro (quem pede pode ser um jogador comum).
+export async function pedirMensalista(deps, b, auth) {
+  const id = texto(auth && auth.jogadorId);
+  if (!id) return { error: 'Vincule sua conta a um jogador antes de pedir.' };
+  const t = await deps.repo.lerTudo();
+  if (!(t.config || []).some((c) => c.chave === CHAVE)) return { error: 'Este grupo ainda não tem mensalistas.' };
+  const m = lerMensalistas(t);
+  const jogador = jogadorDoGrupo(t, id);
+  if (!jogador) return { error: 'Jogador não encontrado no cadastro.' };
+  const naFila = m.espera.some((e) => e.id === id);
+  if (b && b.ativo) {
+    if (mensAtivos(m).some((x) => x.id === id)) return { error: 'Você já é mensalista.' };
+    if (!naFila) {
+      m.espera.push({ id, desde: hojeBrasil(deps.relogio()), pedido: true });
+      await gravar(deps, m);
+      await log(deps, auth, 'filaMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true, pedido: true });
+      try {
+        await enviarParaOrganizadores(deps, { titulo: '🗓️ ' + nomeDoJogador(jogador) + ' quer ser mensalista',
+          corpo: 'Entrou na fila de espera. O admin lança em Jogadores > Mensalistas quando houver vaga.' });
+      } catch { /* o aviso é bônus: nunca derruba o pedido */ }
+    }
+  } else if (naFila) {
+    m.espera = m.espera.filter((e) => e.id !== id);
+    await gravar(deps, m);
+    await log(deps, auth, 'filaMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: false, pedido: true });
+  }
+  return { status: 'ok', mensalistas: blocoMensalistas(await deps.repo.lerTudo()) };
+}
+
+// 2º jogo criado DEPOIS de o check-in abrir (v25.2): quem prefere o 2º horário já tinha entrado sozinho no 1º. Leva pro
+// 2º só quem entrou pelo lançamento automático (id "mens-...") e ainda está no jogo 1 — quem se moveu ou entrou à mão fica.
+export async function moverMensalistasParaJogo2(deps, data) {
+  const t = await deps.repo.lerTudo();
+  if (!(t.config || []).some((c) => c.chave === CHAVE)) return 0;
+  const prefere2 = new Set(mensAtivos(lerMensalistas(t)).filter((x) => x.jogo === 2).map((x) => x.id));
+  let movidos = 0;
+  for (const c of (t.checkins || [])) {
+    if (texto(c.data) !== data || (Number(c.jogo) || 1) !== 1 || !texto(c.id).startsWith('mens-' + data + '-')) continue;
+    if (!prefere2.has(texto(c.jogador_id))) continue;
+    if (await deps.repo.moverCheckinDeJogo(c.id, 2)) movidos++;
+  }
+  return movidos;
+}
+
 // em qual jogo o mensalista entra sozinho: no horário preferido dele, se o dia tem mesmo dois jogos; senão, no único
 function jogoDoMensalista(t, data, x) {
   const j2 = mapearConfig(t.config).checkinJogo2;
@@ -269,7 +344,7 @@ export async function marcarMensalidade(deps, b, auth) {
   const jaPago = mensPago(m, mes, id);
   if (b.pago) {
     if (jaPago) return ok(deps);
-    let valor = m.valor;
+    let valor = mensValorDoMes(m, mes);
     if (b.valor !== undefined && b.valor !== null && b.valor !== '') {
       valor = Number(String(b.valor).replace(',', '.'));
       if (!Number.isFinite(valor) || valor < 0) return { error: 'O valor recebido precisa ser um número maior ou igual a zero.' };

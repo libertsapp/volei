@@ -10,7 +10,7 @@ const ini = html.indexOf('// <mensalistas-puro>');
 const fim = html.indexOf('// </mensalistas-puro>');
 assert.ok(ini > -1 && fim > ini, 'bloco <mensalistas-puro> não encontrado');
 const A = new Function(html.slice(ini, fim) + `
-  return { mensNormalizar, mensLimite, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca };`)();
+  return { mensNormalizar, mensLimite, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca, mensValorDoMes, mensResumoMeses };`)();
 
 let falhas = 0;
 const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e) { falhas++; console.log('FALHA - ' + nome + '\n        ' + e.message); } };
@@ -35,8 +35,9 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     ['2027-01', '2027-02', '2027-03', '2027-04'].forEach((mes) => {
       ids.forEach((id) => { if (sorteia(3) === 0) (pagos[mes] ||= {})[id] = { em: mes + '-05T12:00:00.000Z', por: 'Admin', valor: 80, lancamentoId: 'L' + id }; });
     });
-    const espera = ids.filter(() => sorteia(3) === 0).map((id) => ({ id, desde: dia() }));
-    return { valor: 80, dia: 1 + sorteia(28), limite: sorteia(3) ? sorteia(20) : undefined, pix: sorteia(2) ? ' chave@pix ' : undefined, lista, espera, pagos };
+    const espera = ids.filter(() => sorteia(3) === 0).map((id) => ({ id, desde: dia(), pedido: sorteia(2) === 0 }));
+    const valores = [0, 1, 2].filter(() => sorteia(2) === 0).map(() => ({ desde: dia().slice(0, 7), valor: 50 + sorteia(60) }));
+    return { valor: 80, dia: 1 + sorteia(28), limite: sorteia(3) ? sorteia(20) : undefined, pix: sorteia(2) ? ' chave@pix ' : undefined, valores, lista, espera, pagos };
   };
 
   t('500 cenários: app e servidor concordam em quem é mensalista, quem pagou e quem está coberto em cada data', () => {
@@ -45,7 +46,8 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
       const ma = A.mensNormalizar(JSON.stringify(bruto)), mb = B.mensNormalizar(JSON.stringify(bruto));
       assert.equal(ma.valor, mb.valor); assert.equal(ma.dia, mb.dia); assert.equal(ma.limite, mb.limite);
       for (const vagas of [0, 6, 12, 18]) assert.equal(A.mensLimite(ma, vagas), B.mensLimite(mb, vagas));
-      assert.deepEqual(ma.lista, mb.lista); assert.deepEqual(ma.espera, mb.espera); assert.equal(ma.pix, mb.pix);
+      assert.deepEqual(ma.lista, mb.lista); assert.deepEqual(ma.espera, mb.espera); assert.equal(ma.pix, mb.pix); assert.deepEqual(ma.valores, mb.valores);
+      for (const mes of ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05']) assert.equal(A.mensValorDoMes(ma, mes), B.mensValorDoMes(mb, mes));
       assert.deepEqual(A.mensAtivos(ma).map(x => x.id), B.mensAtivos(mb).map(x => x.id));
       for (let k = 0; k < 12; k++) {
         const data = dia(), id = ids[sorteia(ids.length)];
@@ -106,6 +108,8 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
       espera: [{ id: 'd', desde: '2027-02-01' }, { id: 'd', desde: '2027-02-02' }, { id: 'a', desde: '2027-02-01' }, { id: 'c', desde: '2027-02-03' }, { id: '', desde: '2027-02-01' }, { id: 'e', desde: 'ontem' }] });
     assert.deepEqual(m.lista.map((x) => x.jogo), [2, 1, 1]);
     assert.deepEqual(m.espera, [{ id: 'd', desde: '2027-02-01' }, { id: 'c', desde: '2027-02-03' }]); // "c" saiu, pode esperar de novo
+    assert.deepEqual(A.mensNormalizar({ espera: [{ id: 'z', desde: '2027-02-01', pedido: true }, { id: 'y', desde: '2027-02-01', pedido: 'sim' }] }).espera,
+      [{ id: 'z', desde: '2027-02-01', pedido: true }, { id: 'y', desde: '2027-02-01' }]);
   });
 
   t('histórico: 12 meses do mais antigo ao mais novo, com "fora" antes de virar mensalista e o valor de cada pagamento', () => {
@@ -126,6 +130,27 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     assert.ok(txt.includes('Falta pagar:\n1- Ana\n2- Bruno\n'));
     const semNada = A.mensTextoCobranca(A.mensNormalizar({ dia: 5 }), '2027-02', ['Ana'], fmt);
     assert.ok(!semNada.includes('Valor') && !semNada.includes('PIX'));
+  });
+
+  t('reajuste com data: cada mês usa o último reajuste que já vale nele; lixo é descartado e mês repetido fica com o último', () => {
+    const m = A.mensNormalizar({ valor: 80, valores: [{ desde: '2027-03', valor: 95 }, { desde: '2027-01', valor: 90 }, { desde: '2027-01', valor: 88 }, { desde: 'x', valor: 1 }, { desde: '2027-02', valor: -4 }] });
+    assert.deepEqual(m.valores, [{ desde: '2027-01', valor: 88 }, { desde: '2027-03', valor: 95 }]);
+    assert.deepEqual(['2026-12', '2027-01', '2027-02', '2027-03', '2028-01'].map((mes) => A.mensValorDoMes(m, mes)), [80, 88, 88, 95, 95]);
+    const fmt = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+    assert.ok(A.mensTextoCobranca(m, '2027-03', ['Ana'], fmt).includes('R$ 95,00'));
+    assert.ok(A.mensTextoCobranca(m, '2026-12', ['Ana'], fmt).includes('R$ 80,00'));
+  });
+
+  t('mensalidades x avulsos: soma por mês, do mais novo ao mais antigo, sem estornado e sem pagamento por crédito', () => {
+    const m = A.mensNormalizar({ valor: 80, lista: [{ id: 'a', desde: '2027-01-01' }],
+      pagos: { '2027-02': { a: { em: 'x', por: 'y', valor: 80 }, b: { em: 'x', por: 'y', valor: 45.5 } }, '2027-01': { a: { em: 'x', por: 'y', valor: 80 } } } });
+    const pagamentos = [{ data: '2027-02-03', valor: 15 }, { data: '2027-02-10', valor: 15, estornado: true }, { data: '2027-02-17', valor: 15, tipo: 'credito' },
+      { data: '2027-02-24', valor: 14.5 }, { data: '2027-01-20', valor: 15 }];
+    const r = A.mensResumoMeses(m, pagamentos, '2027-02', 3);
+    assert.deepEqual(r, [
+      { mes: '2027-02', mensalidades: 12550, nMensalidades: 2, avulsos: 2950, nAvulsos: 2 },
+      { mes: '2027-01', mensalidades: 8000, nMensalidades: 1, avulsos: 1500, nAvulsos: 1 },
+      { mes: '2026-12', mensalidades: 0, nMensalidades: 0, avulsos: 0, nAvulsos: 0 }]);
   });
 
   t('meses: vizinho atravessa a virada do ano e o rótulo sai em português', () => {
