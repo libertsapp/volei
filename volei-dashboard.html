@@ -3842,6 +3842,12 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v27.5: 💳 Quem começa no mês que vem já paga pelo app</summary>
+          <div>
+            <p style="line-height:1.6;">Quem foi lançado como mensalista <strong>a partir do mês que vem</strong> agora vê no Perfil a chave PIX e os botões <strong>Enviar comprovante</strong> e <strong>Já paguei</strong> da primeira mensalidade (antes o cartão só dizia que a vaga estava guardada). Com vencimento antecipado isso é necessário: a mensalidade de janeiro vence em dezembro, antes de a pessoa começar. O aviso de vencimento do Início também vale para essas pessoas.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>28/12/2026 — v27.4: ⏰ Aviso 5 dias antes de vencer a mensalidade</summary>
           <div>
             <p style="line-height:1.6;">O lembrete da mensalidade agora chega <strong>5 dias antes do vencimento</strong> (eram 3), além do dia do vencimento e do dia seguinte, e já diz que dá para pagar.</p>
@@ -4697,7 +4703,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.4">v27.4</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.5">v27.5</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -9870,7 +9876,9 @@ function renderResumoEu(){
     credito: finCreditoDe(FINANCEIRO, id),
     mensal: mensVigentes(MENSALISTAS, hojeLocalIso()).some(x=> x.id === id)
       ? { situacao: mensSituacao(MENSALISTAS, id, hojeLocalIso().slice(0, 7), hojeLocalIso()), valor: finCentavos(mensValorDoMes(MENSALISTAS, hojeLocalIso().slice(0, 7))), dia: MENSALISTAS.dia,
-          vence: (mensAVencer(MENSALISTAS, id, hojeLocalIso()) || {}).dias } : null
+          vence: (mensAVencer(MENSALISTAS, id, hojeLocalIso()) || {}).dias }
+      // v27.5: quem só começa no mês que vem ainda não é "vigente", mas a 1ª mensalidade já pode estar vencendo
+      : (mensAVencer(MENSALISTAS, id, hojeLocalIso()) ? { situacao: 'prazo', valor: 0, dia: MENSALISTAS.dia, vence: mensAVencer(MENSALISTAS, id, hojeLocalIso()).dias } : null)
   }, finFormatar);
   const bloco = (chave, valor, legenda, classe)=> `<button type="button" class="resumo-bloco${classe ? ' ' + classe : ''}" data-resumo="${chave}" data-som="nav"><b>${valor}</b><small>${legenda}</small></button>`;
   const html = '<p class="atalhos-titulo">Seu resumo</p><div class="resumo-grade">'
@@ -11295,9 +11303,19 @@ function mensCartaoPerfilHtml(id){
   const ativo = mensAtivos(m).find(x=> x.id === id);
   const rotulos = { pago: '✅ pago', prazo: '🕒 no prazo', atrasado: '⚠️ atrasado', fora: '—' };
   if(ativo && ativo.desde > hoje){ // já lançado, mas só começa num mês que vem
+    // v27.5: se o 1º mês é o próximo, já dá para pagar por aqui (no vencimento antecipado ele vence ANTES de a pessoa começar);
+    // o servidor só aceita comprovante do mês atual ou do próximo, então começo mais distante ainda não mostra o pagamento
+    const primeiro = ativo.desde.slice(0, 7), podePagar = primeiro === mensMesVizinho(mes, 1);
+    const av = podePagar ? mensAVencer(m, id, hoje) : null;
+    const quando = av ? (av.dias === 0 ? 'vence hoje' : (av.dias === 1 ? 'vence amanhã' : 'vence em ' + av.dias + ' dias')) : '';
+    const pixHtml = podePagar && m.pix && !mensPago(m, primeiro, id)
+      ? `<div class="mens-pix"><span>📌 Chave PIX</span><strong>${escapeHtml(m.pix)}</strong><button type="button" class="btn secondary" data-mens-copiar-pix="${escapeHtml(m.pix)}" title="Copiar a chave PIX"><i class="ti ti-copy"></i> Copiar</button></div>` : '';
     return `<div class="mens-perfil" role="group" aria-label="Minha mensalidade">
-      <h3>🗓️ Minha mensalidade</h3>
-      <p>Você será mensalista a partir de <strong>${mensRotuloMes(ativo.desde.slice(0, 7))}</strong>${mensValorDoMes(m, ativo.desde.slice(0, 7)) ? ' (' + finFormatar(finCentavos(mensValorDoMes(m, ativo.desde.slice(0, 7)))) + ' por mês, ' + mensRegraDia(m) + ')' : ''}. Sua vaga já está guardada; até lá você joga como avulso.</p>
+      <h3>🗓️ Minha mensalidade${av ? ` <span class="mens-chip prazo">⏰ ${quando}</span>` : ''}</h3>
+      <p>Você será mensalista a partir de <strong>${mensRotuloMes(primeiro)}</strong>${mensValorDoMes(m, primeiro) ? ' (' + finFormatar(finCentavos(mensValorDoMes(m, primeiro))) + ' por mês, ' + mensRegraDia(m) + ')' : ''}. Sua vaga já está guardada; até lá você joga como avulso.</p>
+      ${av ? `<p class="mens-avencer">⏰ A mensalidade de <strong>${mensRotuloMes(av.mes)}</strong> ${quando} (${av.vencimento.slice(8)}/${av.vencimento.slice(5, 7)}). Já dá para pagar: use a chave PIX e envie o comprovante aqui embaixo.</p>` : ''}
+      ${pixHtml}
+      ${podePagar ? mensPagamentoPerfilHtml(m, id, primeiro, true) : ''}
     </div>`;
   }
   if(ativo){
