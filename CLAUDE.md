@@ -182,6 +182,12 @@ nesse modo o `dia` vai até 31 (mês mais curto = último dia). Use SEMPRE `mens
 data com `m.dia`. No antecipado não há tolerância dentro do mês: sem pagar, o mensalista não entra sozinho no check-in daquele mês. Ligar o modo
 faz quem não pagou o mês corrente aparecer atrasado na hora (o app avisa o admin antes de salvar).
 
+v27.2: fila de espera por horário (pedido do usuário): cada item de `espera` pode ter `jogo` (1|2; sem o campo = "sem horário escolhido").
+`pedirMensalista` e `filaMensalista` aceitam `b.jogo`; quem não tinha horário só marca (guarda o lugar), o próprio jogador que troca de fila
+vai pro fim dela, e o admin troca sem a pessoa perder o lugar. `mensFilaPosicao(m, id)` (cópia no app e no servidor) = lugar dentro da própria
+fila. Lançar pela fila sem `jogo` usa o horário em que a pessoa esperava. O app só pergunta o horário quando `mensDoisHorarios(m)` (limite
+acima das vagas de um jogo, algum mensalista no 2º ou fila já dividida).
+
 ## Campeonatos internos (v26.0 no Terça, 2026-12-28)
 
 Página `Campeonatos` (`view-campeonatos`). Sem SQL novo: cada campeonato é um JSON na própria chave `campeonato:<id>` da tabela

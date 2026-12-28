@@ -10,7 +10,7 @@ const ini = html.indexOf('// <mensalistas-puro>');
 const fim = html.indexOf('// </mensalistas-puro>');
 assert.ok(ini > -1 && fim > ini, 'bloco <mensalistas-puro> não encontrado');
 const A = new Function(html.slice(ini, fim) + `
-  return { mensNormalizar, mensLimite, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensVencimento, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca, mensValorDoMes, mensResumoMeses, mensVigentes, mensRelatorioAno, MENS_FALTAS_ALERTA };`)();
+  return { mensNormalizar, mensLimite, mensFilaPosicao, mensMesDe, mensEhMensalista, mensPago, mensCoberto, mensVencimento, mensAtivos, mensDoMes, mensSituacao, mensMesVizinho, mensRotuloMes, mensHistorico, mensTextoCobranca, mensValorDoMes, mensResumoMeses, mensVigentes, mensRelatorioAno, MENS_FALTAS_ALERTA };`)();
 
 let falhas = 0;
 const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e) { falhas++; console.log('FALHA - ' + nome + '\n        ' + e.message); } };
@@ -35,7 +35,7 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     ['2027-01', '2027-02', '2027-03', '2027-04'].forEach((mes) => {
       ids.forEach((id) => { if (sorteia(3) === 0) (pagos[mes] ||= {})[id] = { em: mes + '-05T12:00:00.000Z', por: 'Admin', valor: 80, lancamentoId: 'L' + id }; });
     });
-    const espera = ids.filter(() => sorteia(3) === 0).map((id) => ({ id, desde: dia(), pedido: sorteia(2) === 0 }));
+    const espera = ids.filter(() => sorteia(3) === 0).map((id) => ({ id, desde: dia(), pedido: sorteia(2) === 0, jogo: sorteia(4) }));
     const valores = [0, 1, 2].filter(() => sorteia(2) === 0).map(() => ({ desde: dia().slice(0, 7), valor: 50 + sorteia(60) }));
     const avisos = {};
     ['2027-01', '2027-02', '2027-13'].forEach((mes) => { ids.forEach((id) => { if (sorteia(3) === 0) (avisos[mes] ||= {})[id] = sorteia(4) ? mes + '-06T12:00:00.000Z' : ''; }); });
@@ -120,6 +120,23 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
     assert.deepEqual(m.espera, [{ id: 'd', desde: '2027-02-01' }, { id: 'c', desde: '2027-02-03' }]); // "c" saiu, pode esperar de novo
     assert.deepEqual(A.mensNormalizar({ espera: [{ id: 'z', desde: '2027-02-01', pedido: true }, { id: 'y', desde: '2027-02-01', pedido: 'sim' }] }).espera,
       [{ id: 'z', desde: '2027-02-01', pedido: true }, { id: 'y', desde: '2027-02-01' }]);
+  });
+
+  t('fila por horário (v27.2): jogo só vale 1 ou 2; o lugar conta quem está na frente na mesma fila', () => {
+    const bruto = { espera: [{ id: 'a', desde: '2027-02-01', jogo: 1 }, { id: 'b', desde: '2027-02-01', jogo: 2 }, { id: 'c', desde: '2027-02-02' },
+      { id: 'd', desde: '2027-02-03', jogo: '2', pedido: true }, { id: 'e', desde: '2027-02-04', jogo: 1 }, { id: 'f', desde: '2027-02-05', jogo: 7 }] };
+    for (const X of [A, B]) {
+      const m = X.mensNormalizar(bruto);
+      assert.deepEqual(m.espera, [{ id: 'a', desde: '2027-02-01', jogo: 1 }, { id: 'b', desde: '2027-02-01', jogo: 2 }, { id: 'c', desde: '2027-02-02' },
+        { id: 'd', desde: '2027-02-03', pedido: true, jogo: 2 }, { id: 'e', desde: '2027-02-04', jogo: 1 }, { id: 'f', desde: '2027-02-05' }]);
+      assert.deepEqual(X.mensFilaPosicao(m, 'a'), { posicao: 1, jogo: 1 });
+      assert.deepEqual(X.mensFilaPosicao(m, 'b'), { posicao: 1, jogo: 2 });
+      assert.deepEqual(X.mensFilaPosicao(m, 'c'), { posicao: 1, jogo: 0 }); // sem horário: fila à parte
+      assert.deepEqual(X.mensFilaPosicao(m, 'd'), { posicao: 2, jogo: 2 }); // só b na frente
+      assert.deepEqual(X.mensFilaPosicao(m, 'e'), { posicao: 2, jogo: 1 }); // só a na frente
+      assert.deepEqual(X.mensFilaPosicao(m, 'f'), { posicao: 2, jogo: 0 });
+      assert.deepEqual(X.mensFilaPosicao(m, 'nao-esta'), { posicao: 0, jogo: 0 });
+    }
   });
 
   t('histórico: 12 meses do mais antigo ao mais novo, com "fora" antes de virar mensalista e o valor de cada pagamento', () => {

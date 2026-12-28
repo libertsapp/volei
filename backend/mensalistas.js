@@ -57,7 +57,9 @@ export function mensNormalizar(bruto) {
     if (!x || typeof x !== 'object' || !texto(x.id) || !ehData(x.desde)) continue;
     const id = texto(x.id);
     if (espera.some((e) => e.id === id) || lista.some((l) => l.id === id && !l.ate)) continue;
-    espera.push({ id, desde: String(x.desde), ...(x.pedido === true ? { pedido: true } : {}) });
+    // jogo (v27.2) = fila do 1º ou do 2º horário; quem entrou antes disso fica sem horário escolhido
+    const jogoFila = Number(x.jogo) === 1 || Number(x.jogo) === 2 ? Number(x.jogo) : 0;
+    espera.push({ id, desde: String(x.desde), ...(x.pedido === true ? { pedido: true } : {}), ...(jogoFila ? { jogo: jogoFila } : {}) });
   }
   // reajustes: um por mês (o último vence), em ordem, no máximo 24
   const porMes = {};
@@ -125,6 +127,14 @@ export const mensLimite = (m, vagas) => {
   const v = Math.max(0, Math.trunc(Number(vagas)) || 0);
   return m && m.limite > 0 ? Math.min(m.limite, v * 2) : v;
 };
+// lugar de alguém na fila de espera (v27.2): cada horário tem a sua fila, então conta só quem está na frente NA MESMA
+// fila (1º horário, 2º horário ou "sem horário escolhido"). Grupo de um horário só = todos sem horário = a fila inteira.
+export function mensFilaPosicao(m, id) {
+  const i = m.espera.findIndex((e) => e.id === id);
+  if (i < 0) return { posicao: 0, jogo: 0 };
+  const jogo = m.espera[i].jogo || 0;
+  return { posicao: 1 + m.espera.slice(0, i).filter((e) => (e.jogo || 0) === jogo).length, jogo };
+}
 export const mensMesDe = (data) => String(data || '').slice(0, 7);
 // quanto custa a mensalidade de um mês: o último reajuste que já vale nele; sem reajuste, o valor base
 export function mensValorDoMes(m, mes) {
@@ -294,7 +304,9 @@ export async function definirMensalista(deps, b, auth) {
     if (mensAtivos(m).length >= cabem) {
       return { error: 'O limite de mensalistas é o número de vagas do jogo (' + vagas + '). Tire um mensalista ou aumente as vagas antes.' };
     }
-    m.lista.push({ id, desde, ate: null, jogo: jogoPedido || 1 });
+    // sem horário dito na hora de lançar, vale o da fila em que a pessoa esperava (v27.2)
+    const daFila = m.espera.find((e) => e.id === id);
+    m.lista.push({ id, desde, ate: null, jogo: jogoPedido || (daFila && daFila.jogo) || 1 });
     m.espera = m.espera.filter((e) => e.id !== id); // saiu da fila: virou mensalista
     await gravar(deps, m);
     await log(deps, auth, 'definirMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true, desde });
@@ -329,10 +341,15 @@ export async function filaMensalista(deps, b, auth) {
     const jogador = jogadorDoGrupo(t, id);
     if (!jogador) return { error: 'Jogador não encontrado no cadastro.' };
     if (mensAtivos(m).some((x) => x.id === id)) return { error: 'Essa pessoa já é mensalista.' };
-    if (naFila) return ok(deps);
-    m.espera.push({ id, desde: hojeBrasil(deps.relogio()) });
+    // b.jogo (1|2, opcional; v27.2) = fila do 1º ou do 2º horário. Quem já está na fila só troca de horário, sem perder o lugar
+    const jogo = Number(b.jogo) === 1 || Number(b.jogo) === 2 ? Number(b.jogo) : 0;
+    if (naFila) {
+      const e = m.espera.find((x) => x.id === id);
+      if (!jogo || e.jogo === jogo) return ok(deps);
+      e.jogo = jogo;
+    } else m.espera.push({ id, desde: hojeBrasil(deps.relogio()), ...(jogo ? { jogo } : {}) });
     await gravar(deps, m);
-    await log(deps, auth, 'filaMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true });
+    await log(deps, auth, 'filaMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true, ...(jogo ? { jogo } : {}) });
     return ok(deps);
   }
   if (!naFila) return ok(deps);
@@ -355,14 +372,28 @@ export async function pedirMensalista(deps, b, auth) {
   const naFila = m.espera.some((e) => e.id === id);
   if (b && b.ativo) {
     if (mensAtivos(m).some((x) => x.id === id)) return { error: 'Você já é mensalista.' };
+    // b.jogo (1|2, opcional; v27.2) = a pessoa escolhe a fila do 1º ou do 2º horário
+    const jogo = Number(b.jogo) === 1 || Number(b.jogo) === 2 ? Number(b.jogo) : 0;
     if (!naFila) {
-      m.espera.push({ id, desde: hojeBrasil(deps.relogio()), pedido: true });
+      m.espera.push({ id, desde: hojeBrasil(deps.relogio()), pedido: true, ...(jogo ? { jogo } : {}) });
       await gravar(deps, m);
-      await log(deps, auth, 'filaMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true, pedido: true });
+      await log(deps, auth, 'filaMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true, pedido: true, ...(jogo ? { jogo } : {}) });
       try {
         await enviarParaOrganizadores(deps, { titulo: '🗓️ ' + nomeDoJogador(jogador) + ' quer ser mensalista',
-          corpo: 'Entrou na fila de espera. O admin lança em Jogadores > Mensalistas quando houver vaga.' });
+          corpo: 'Entrou na fila de espera' + (jogo ? ' do ' + jogo + 'º horário' : '') + '. O admin lança em Jogadores > Mensalistas quando houver vaga.' });
       } catch { /* o aviso é bônus: nunca derruba o pedido */ }
+    } else if (jogo) {
+      const e = m.espera.find((x) => x.id === id);
+      if (e.jogo !== jogo) {
+        // quem ainda não tinha escolhido só marca o horário (guarda o lugar); trocar de uma fila pra outra é entrar no fim dela
+        if (!e.jogo) e.jogo = jogo;
+        else {
+          m.espera = m.espera.filter((x) => x.id !== id);
+          m.espera.push({ id, desde: hojeBrasil(deps.relogio()), pedido: true, jogo });
+        }
+        await gravar(deps, m);
+        await log(deps, auth, 'filaMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true, pedido: true, jogo });
+      }
     }
   } else if (naFila) {
     m.espera = m.espera.filter((e) => e.id !== id);

@@ -370,6 +370,20 @@ await ta('fila de espera de mensalista: entra, não repete, sai ao virar mensali
   assert.deepEqual(r.mensalistas.espera.map((e) => e.id), ['p3']);
   r = await adm('filaMensalista', { jogadorId: 'p3', ativo: false });
   assert.deepEqual(r.mensalistas.espera, []);
+  // v27.2: fila por horário. O admin põe direto na fila de um horário e troca sem a pessoa perder o lugar
+  r = await adm('filaMensalista', { jogadorId: 'p3', ativo: true, jogo: 2 });
+  r = await adm('filaMensalista', { jogadorId: 'p4', ativo: true, jogo: 1 });
+  assert.deepEqual(r.mensalistas.espera, [{ id: 'p3', desde: '2026-12-05', jogo: 2 }, { id: 'p4', desde: '2026-12-05', jogo: 1 }]);
+  r = await adm('filaMensalista', { jogadorId: 'p3', ativo: true, jogo: 1 });
+  assert.deepEqual(r.mensalistas.espera.map((e) => e.id + e.jogo), ['p31', 'p41']);
+  r = await adm('filaMensalista', { jogadorId: 'p3', ativo: true, jogo: 9 }); // horário inválido: não mexe
+  assert.deepEqual(r.mensalistas.espera.map((e) => e.id + e.jogo), ['p31', 'p41']);
+  // lançado pela fila sem dizer o horário: vira mensalista do horário em que esperava
+  await adm('filaMensalista', { jogadorId: 'p4', ativo: true, jogo: 2 });
+  await adm('definirMensalista', { jogadorId: 'p2', ativo: false });
+  r = await adm('definirMensalista', { jogadorId: 'p4', ativo: true });
+  assert.equal(r.mensalistas.lista.find((x) => x.id === 'p4' && !x.ate).jogo, 2);
+  assert.deepEqual(r.mensalistas.espera.map((e) => e.id), ['p3']);
   assert.deepEqual(PERMISSOES.filaMensalista, ['admin']);
 });
 
@@ -463,6 +477,21 @@ await ta('quero ser mensalista: o próprio jogador entra e sai da fila; sem vín
   await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true });
   r = await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: false });
   assert.deepEqual(r.mensalistas.espera, []);
+  // v27.2: a pessoa escolhe a fila do 1º ou do 2º horário
+  await adm('filaMensalista', { jogadorId: 'p3', ativo: true, jogo: 2 });
+  await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true }); // sem horário (app antigo)
+  r = await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true, jogo: 1 }); // só marca: guarda o lugar
+  assert.deepEqual(r.mensalistas.espera, [{ id: 'p3', desde: '2026-12-05', jogo: 2 }, { id: 'p2', desde: '2026-12-05', pedido: true, jogo: 1 }]);
+  await adm('filaMensalista', { jogadorId: 'p4', ativo: true, jogo: 2 });
+  hoje = '2026-12-06';
+  r = await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true, jogo: 2 }); // troca de fila: vai pro fim dela
+  assert.deepEqual(r.mensalistas.espera.map((e) => e.id), ['p3', 'p4', 'p2']);
+  assert.deepEqual(r.mensalistas.espera[2], { id: 'p2', desde: '2026-12-06', pedido: true, jogo: 2 });
+  r = await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true, jogo: 2 }); // mesma fila: nada muda
+  assert.deepEqual(r.mensalistas.espera.map((e) => e.id), ['p3', 'p4', 'p2']);
+  r = await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: false });
+  r = await h.post({ action: 'pedirMensalista', idToken: 'tok-b', ativo: true, jogo: 1 }); // entra já escolhendo
+  assert.deepEqual(r.mensalistas.espera[2], { id: 'p2', desde: '2026-12-06', pedido: true, jogo: 1 });
   assert.deepEqual(PERMISSOES.pedirMensalista, ['jogador', 'organizador', 'admin']);
 });
 
