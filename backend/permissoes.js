@@ -61,6 +61,18 @@ export const PERMISSOES = {
   avisarPagamentoMensalidade: ['jogador', 'organizador', 'admin'], // 💬 "já paguei" (v25.3): só avisa; a baixa segue do admin
   ausenciaMensalista:      ['jogador', 'organizador', 'admin'], // 🙅 "não vou no próximo jogo", pela própria conta
   removerReajusteMensalidade: ['admin'],
+  // 🏆 campeonatos internos (v26.0): quem organiza cria, lança placar e transmite; sumir com um campeonato é só do admin
+  criarCampeonato:             ['organizador', 'admin'],
+  editarTimeCampeonato:        ['organizador', 'admin'],
+  substituirJogadorCampeonato: ['organizador', 'admin'],
+  agendarJogoCampeonato:       ['organizador', 'admin'],
+  lancarJogoCampeonato:        ['organizador', 'admin'],
+  reabrirJogoCampeonato:       ['organizador', 'admin'],
+  iniciarJogoCampeonato:       ['organizador', 'admin'],
+  lanceCampeonato:             ['organizador', 'admin'],
+  desfazerLanceCampeonato:     ['organizador', 'admin'],
+  fecharSetCampeonato:         ['organizador', 'admin'],
+  removerCampeonato:           ['admin'],
   marcarMensalidade:       ['admin'],
   // amistosos entre grupos (2026-10-12). entrarAmistoso/sairAmistoso ficam FORA da matriz de propósito: são como o
   // check-in (só pedem login, qualquer perfil) e o handler trata antes do porteiro

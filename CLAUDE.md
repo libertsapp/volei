@@ -166,6 +166,20 @@ no próximo `lancarMensalistasNoCheckin`); `removerReajusteMensalidade` (só rea
 dias (`MENS_FALTAS_ALERTA`); relatório do ano com CSV (`mensRelatorioAno`). Amistosos: `avisarConvitesVencidos` no `lembreteDoDia`,
 botão Revanche e amistosos no Meu Perfil. Ficaram de fora por decisão do usuário: mais de um plano e pausa de um mês.
 
+## Campeonatos internos (v26.0 no Terça, 2026-12-28)
+
+Página `Campeonatos` (`view-campeonatos`). Sem SQL novo: cada campeonato é um JSON na própria chave `campeonato:<id>` da tabela
+`config`. Backend em `backend/campeonatos.js`: o SERVIDOR calcula chave, tabela, estatísticas e pódio e manda o bloco pronto
+(`campeonatos`) no GET e na resposta de toda ação de campeonato; o HTML só desenha (bloco `<campeonatos-puro>` = sorteio dos
+times e leitura do bloco, testado em `tests/campeonatos-puro.test.js`; servidor em `tests/backend/campeonatos.test.mjs`).
+Formatos: `mata` (chave com folgas quando o número de times não é potência de 2; 3º lugar opcional a partir de 4 times) e `pontos`
+(todos contra todos em turno único; final opcional entre os 2 primeiros). Jogo em 1 set ou melhor de 3 (`melhorDe`,
+`finalMelhorDe`); vitória 3 pontos, 2×1 dá 2/1; desempate: vitórias, saldo de pontos, confronto direto, pontos feitos.
+Resultado pelo placar (`lancarJogoCampeonato`) ou ao vivo (`iniciarJogoCampeonato` → `lanceCampeonato` → `fecharSetCampeonato`).
+Decisões: estatísticas SEPARADAS (não entram em ranking, aproveitamento nem financeiro); um jogador só pode estar em um time
+por campeonato; organizador e admin fazem tudo, excluir é só do admin; quem assiste a um jogo ao vivo na página relê o servidor
+a cada 6 s (`campSincMs`). Ação nova de campeonato = entrada em `permissoes.js`, em `PERMISSOES_UI` e na lista do teste de permissões.
+
 ## Erros já vividos neste projeto (não repetir)
 
 - **Cache de GET no Apps Script**: nunca confiar em `fetch()` simples pra

@@ -20,6 +20,8 @@ import { salvarDestaqueAno } from './destaque-ano.js';
 import { addCheckin, removeCheckin, salvarEstrelasAjustadas, moverCheckin, salvarFaltas } from './checkins.js';
 import { inscreverPush, enviarNotificacao } from './notificacoes.js';
 import { cobrarPagamento, lembreteDoDia } from './avisos-push.js';
+import { blocoCampeonatos, criarCampeonato, editarTimeCampeonato, substituirJogadorCampeonato, agendarJogoCampeonato, lancarJogoCampeonato,
+  reabrirJogoCampeonato, iniciarJogoCampeonato, lanceCampeonato, desfazerLanceCampeonato, fecharSetCampeonato, removerCampeonato } from './campeonatos.js';
 import { salvarJogo2, removerJogo2 } from './jogos2.js';
 import {
   salvarFinDia, marcarPagamento, estornarPagamento, marcarTodosPagamentos, estornarTodosPagamentos,
@@ -77,6 +79,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         const mural = await lerBlocoMural(deps, t); // idem: tabela ausente = null (o app segue sem o mural compartilhado)
         const lances = await lerBlocoLances(deps, t); // idem: sem a tabela (ajuste 20) vem null e o Ao Vivo segue só com as vitórias
         const mensalistas = blocoMensalistas(t); // 🗓️ v25.0: null enquanto o grupo não usa (a resposta fica idêntica à de antes)
+        const campeonatos = blocoCampeonatos(t); // 🏆 v26.0: null enquanto o grupo nunca criou campeonato
         return {
           players: mapearJogadores(t.jogadores),
           removidos: mapearJogadoresRemovidos(t.jogadores), // arquivados: a aba Jogadores lista pra reativar; o resto do app ignora
@@ -90,7 +93,8 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           votacoes, // Craque/Bola Murcha (v19.1): sem quem votou em quem; resultado só depois que fecha
           mural, // 📣 mural da galera (v22.7): reações, fotos, enquetes e palpites; sem quem reagiu nem quem votou em quê
           lances, // 🏐 lances do jogo ao vivo (v23.0): linhas das rodadas ao vivo + totais por jogador (cartão) e por dia (mural)
-          ...(mensalistas ? { mensalistas } : {}) // 🗓️ quem é mensalista, valor, dia do pagamento e meses pagos
+          ...(mensalistas ? { mensalistas } : {}), // 🗓️ quem é mensalista, valor, dia do pagamento e meses pagos
+          ...(campeonatos ? { campeonatos } : {}) // 🏆 campeonatos internos: times, chave/tabela, jogo ao vivo e estatísticas
         };
       } catch (erro) {
         return falhaInesperada(erro);
@@ -225,6 +229,18 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           case 'ausenciaMensalista': return await travar(() => ausenciaMensalista(deps, b, auth)); // 🙅 "não vou no próximo jogo"
           case 'removerReajusteMensalidade': return await travar(() => removerReajusteMensalidade(deps, b, auth));
           case 'marcarMensalidade': return await travar(() => marcarMensalidade(deps, b, auth));
+          // 🏆 campeonatos internos (v26.0): tudo sob a trava (cada campeonato é um JSON só, regravado inteiro)
+          case 'criarCampeonato': return await travar(() => criarCampeonato(deps, b, auth));
+          case 'editarTimeCampeonato': return await travar(() => editarTimeCampeonato(deps, b));
+          case 'substituirJogadorCampeonato': return await travar(() => substituirJogadorCampeonato(deps, b));
+          case 'agendarJogoCampeonato': return await travar(() => agendarJogoCampeonato(deps, b));
+          case 'lancarJogoCampeonato': return await travar(() => lancarJogoCampeonato(deps, b));
+          case 'reabrirJogoCampeonato': return await travar(() => reabrirJogoCampeonato(deps, b));
+          case 'iniciarJogoCampeonato': return await travar(() => iniciarJogoCampeonato(deps, b));
+          case 'lanceCampeonato': return await travar(() => lanceCampeonato(deps, b));
+          case 'desfazerLanceCampeonato': return await travar(() => desfazerLanceCampeonato(deps, b));
+          case 'fecharSetCampeonato': return await travar(() => fecharSetCampeonato(deps, b));
+          case 'removerCampeonato': return await travar(() => removerCampeonato(deps, b));
           case 'enviarNotificacao': return await enviarNotificacao(deps, b.mensagem, auth);
           case 'criarEnquete': return await travar(() => criarEnquete(deps, b, auth)); // 📊 enquete rápida no mural (v22.7)
           // Ao Vivo (etapa 5): o .gs segurava a trava nas três

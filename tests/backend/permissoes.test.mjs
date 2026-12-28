@@ -43,7 +43,7 @@ if (!fs.existsSync(caminhoGs)) {
     const {
       restorePlayer, moverCheckin, salvarJogo2, removerJogo2, enviarNotificacao,
       convidarGrupo, responderConvite, cancelarAmistoso, recadoAmistoso, confirmarEscalado, desconfirmarEscalado,
-      travarEscalacao, destravarEscalacao, lancarPlacar, confirmarPlacar, contestarPlacar, aceitarTermos, salvarLogo, salvarFaltas, cobrarPagamento, solicitarEntrada, aprovarEntrada, salvarReplays, salvarQuadraDoDia, salvarFrasesAniversario, salvarDestaqueAno, criarEnquete, marcarLance, desfazerLance, encerrarJogoAoVivo, salvarSorteio, listarSorteios, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, removerReajusteMensalidade, ...resto
+      travarEscalacao, destravarEscalacao, lancarPlacar, confirmarPlacar, contestarPlacar, aceitarTermos, salvarLogo, salvarFaltas, cobrarPagamento, solicitarEntrada, aprovarEntrada, salvarReplays, salvarQuadraDoDia, salvarFrasesAniversario, salvarDestaqueAno, criarEnquete, marcarLance, desfazerLance, encerrarJogoAoVivo, salvarSorteio, listarSorteios, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, removerReajusteMensalidade, criarCampeonato, editarTimeCampeonato, substituirJogadorCampeonato, agendarJogoCampeonato, lancarJogoCampeonato, reabrirJogoCampeonato, iniciarJogoCampeonato, lanceCampeonato, desfazerLanceCampeonato, fecharSetCampeonato, removerCampeonato, ...resto
     } = PERMISSOES;
     assert.deepEqual(resto, doGs);
     assert.deepEqual(restorePlayer, ['organizador', 'admin']);
