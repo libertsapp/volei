@@ -3452,7 +3452,7 @@
             <p class="mens-resumo-config" id="mens-resumo-config" style="flex:1;margin:0;"></p>
             <button type="button" class="btn secondary" id="mens-config-btn" aria-expanded="false" aria-controls="mens-config" title="Configurações dos mensalistas" aria-label="Configurações dos mensalistas" style="flex:none;padding:6px 10px;"><i class="ti ti-settings" aria-hidden="true"></i></button>
           </div>
-          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (no máximo, as vagas do jogo). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Para lançar alguém que só começa num mês que vem, escolha o mês em “Quem for lançado começa”.</p>
+          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (até o dobro das vagas do jogo, pensando em dia com dois horários; em dia de um horário só, quem passar das vagas fica na espera). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Para lançar alguém que só começa num mês que vem, escolha o mês em “Quem for lançado começa”.</p>
           <div class="mens-config" id="mens-config">
             <label class="fin-campo">Valor mensal (R$)<input type="text" inputmode="decimal" id="mens-valor" placeholder="0,00" autocomplete="off"></label>
             <label class="fin-campo">Esse valor vale<select id="mens-apartir"></select></label>
@@ -3831,6 +3831,14 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v26.1: 🗓️ Até o dobro de mensalistas, para dias com dois horários</summary>
+          <div>
+            <p style="line-height:1.6;">O <strong>número de mensalistas</strong> (em Jogadores &gt; Mensalistas, na engrenagem) agora pode ir até o <strong>dobro das vagas do jogo</strong> — com 16 vagas, até 32 — porque o dia pode ter dois horários. Cada mensalista continua com o seu horário preferido (1º ou 2º), e o resumo mostra quantos estão em cada um.</p>
+            <p style="line-height:1.6;">Atenção: em dia com <strong>um horário só</strong>, todos entram nesse jogo; quem passar das vagas fica na espera do dia. Campo vazio continua valendo as vagas de um jogo.</p>
+          </div>
+        </details>
+
+        <details class="dash-accordion">
           <summary>28/12/2026 — v26.0: 🏆 Campeonatos internos</summary>
           <div>
             <p style="line-height:1.6;">Nova página <strong>Campeonatos</strong> no menu. Quem organiza dá um nome ao campeonato, escolhe <strong>mata-mata</strong> ou <strong>por pontos</strong> (todos contra todos), o número de times e quantos jogam em cada um, marca quem participa e o app sorteia times equilibrados (dá para trocar jogadores, renomear e mudar a cor de cada time).</p>
@@ -4640,7 +4648,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 26.0">v26.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 26.1">v26.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4841,10 +4849,11 @@ function mensNormalizar(bruto){
     pix: txt(o.pix).trim().slice(0, 80),
     valores, lista, espera, pagos, avisos, ausentes };
 }
-// quantos mensalistas cabem: o número que o admin definiu, nunca acima das vagas do jogo (sem número definido = as vagas)
+// quantos mensalistas cabem: o número que o admin definiu, até o DOBRO das vagas do jogo (v26.1: o dia pode ter dois
+// horários, cada um com as suas vagas); sem número definido = as vagas de um jogo
 function mensLimite(m, vagas){
   const v = Math.max(0, Math.trunc(Number(vagas)) || 0);
-  return m && m.limite > 0 ? Math.min(m.limite, v) : v;
+  return m && m.limite > 0 ? Math.min(m.limite, v * 2) : v;
 }
 function mensMesDe(data){ return String(data || '').slice(0, 7); }
 // quanto custa a mensalidade de um mês: o último reajuste que já vale nele; sem reajuste, o valor base (v25.2)
@@ -10913,7 +10922,9 @@ function renderMensalistas(){
   const reajustes = m.valores.filter(v=> v.desde > mesHoje).map(v=> ' (' + finFormatar(finCentavos(v.valor)) + ' a partir de ' + mensRotuloMes(v.desde) + ')').join('');
   document.getElementById('mens-resumo-config').textContent = m.lista.length || valorHoje || m.valores.length
     ? 'Mensalidade de ' + finFormatar(finCentavos(valorHoje)) + reajustes + ' · pagamento até o dia ' + m.dia + ' de cada mês · '
-      + (m.limite ? 'até ' + cabem + (cabem === 1 ? ' mensalista' : ' mensalistas') + (m.limite > vagas ? ' (o jogo tem ' + vagas + ' vagas)' : '') + ', de ' + vagas + ' vagas do jogo.' : 'até ' + vagas + ' mensalistas (as vagas do jogo).')
+      + (m.limite ? 'até ' + cabem + (cabem === 1 ? ' mensalista' : ' mensalistas') + (cabem > vagas
+          ? ' (' + vagas + ' vagas por horário: passa disso contando os dois horários — ' + ativos.filter(x=> x.jogo !== 2).length + ' no 1º e ' + ativos.filter(x=> x.jogo === 2).length + ' no 2º).'
+          : ', de ' + vagas + ' vagas do jogo.') : 'até ' + vagas + ' mensalistas (as vagas do jogo).')
       + (m.pix ? ' PIX: ' + m.pix : '')
     : (admin ? 'Defina o valor e o dia do pagamento, depois procure os jogadores para lançar como mensalistas.' : 'O admin ainda não configurou os mensalistas.');
   // busca: lançar, tirar ou pôr na fila de espera (quando o número de mensalistas está cheio)
@@ -11152,6 +11163,8 @@ document.getElementById('mensalistas-corpo').addEventListener('click', async (e)
     if(valor && !/^\d+([.,]\d{1,2})?$/.test(valor)){ alert('Escreva o valor só com números, por exemplo 80 ou 80,50.'); return; }
     const limite = document.getElementById('mens-limite').value.trim();
     if(limite && !/^\d{1,3}$/.test(limite)){ alert('Escreva o número de mensalistas só com números, ou deixe vazio para valer o número de vagas do jogo.'); return; }
+    const tetoMens = (SETTINGS.checkinVagas || 16) * 2;
+    if(limite && Number(limite) > tetoMens){ alert('O número de mensalistas vai até ' + tetoMens + ': são ' + (SETTINGS.checkinVagas || 16) + ' vagas do jogo, contando os dois horários.'); return; }
     const aPartirDe = document.getElementById('mens-apartir').value;
     MENS_FORM_SUJO = false;
     const dados = { valor: valor || '0', dia, limite: limite ? Number(limite) : 0, pix: document.getElementById('mens-pix').value.trim() };

@@ -246,8 +246,8 @@ await ta('número de mensalistas definido pelo admin: vale no lugar das vagas, n
   await adm('definirMensalista', { jogadorId: 'p1', ativo: true });
   await adm('definirMensalista', { jogadorId: 'p2', ativo: true });
   assert.match((await adm('definirMensalista', { jogadorId: 'p3', ativo: true })).error, /definido pelo admin.*\(2\)/);
-  // acima das vagas não pode; abaixo de quem já é mensalista também não
-  assert.match((await adm('salvarMensalistasConfig', { valor: 80, dia: 10, limite: 5 })).error, /vagas do jogo \(4\)/);
+  // acima do dobro das vagas (dois horários) não pode; abaixo de quem já é mensalista também não
+  assert.match((await adm('salvarMensalistasConfig', { valor: 80, dia: 10, limite: 9 })).error, /não pode passar de 8/);
   assert.match((await adm('salvarMensalistasConfig', { valor: 80, dia: 10, limite: 1 })).error, /Já existem 2 mensalistas/);
   assert.match((await adm('salvarMensalistasConfig', { valor: 80, dia: 10, limite: 1.5 })).error, /inteiro/);
   // sobe pra 3: cabe mais um
@@ -258,6 +258,24 @@ await ta('número de mensalistas definido pelo admin: vale no lugar das vagas, n
   assert.equal((await adm('salvarMensalistasConfig', { valor: 90, dia: 12 })).mensalistas.limite, 3);
   assert.equal((await adm('salvarMensalistasConfig', { valor: 90, dia: 12, limite: '' })).mensalistas.limite, 0);
   assert.equal((await adm('definirMensalista', { jogadorId: 'p4', ativo: true })).status, 'ok');
+});
+
+await ta('v26.1: com dois horários o número de mensalistas vai até o dobro das vagas', async () => {
+  const { adm, repo } = await novo();
+  for (let i = 5; i <= 9; i++) await repo.inserirJogador({ id: 'p' + i, nome: 'Jogador ' + i, apelido: null, foto: null, estrelas: 3, sexo: 'M', porte: null, ordem: i });
+  await abrir(adm, '2026-12-08', 4);
+  // 4 vagas por jogo -> até 8 mensalistas; 9 é recusado
+  assert.match((await adm('salvarMensalistasConfig', { valor: 80, dia: 10, limite: 9 })).error, /não pode passar de 8/);
+  assert.equal((await adm('salvarMensalistasConfig', { valor: 80, dia: 10, limite: 8 })).mensalistas.limite, 8);
+  for (let i = 1; i <= 8; i++) assert.equal((await adm('definirMensalista', { jogadorId: 'p' + i, ativo: true, jogo: i > 4 ? 2 : 1 })).status, 'ok', 'p' + i);
+  assert.match((await adm('definirMensalista', { jogadorId: 'p9', ativo: true })).error, /definido pelo admin.*\(8\)/);
+  // saiu um, cabe outro
+  await adm('definirMensalista', { jogadorId: 'p8', ativo: false });
+  assert.equal((await adm('definirMensalista', { jogadorId: 'p9', ativo: true })).status, 'ok');
+});
+
+await ta('número de mensalistas: organizador não muda', async () => {
+  const { h } = await novo();
   // organizador não muda
   assert.ok((await h.post({ action: 'salvarMensalistasConfig', idToken: 'tok-b', valor: 1, dia: 1, limite: 1 })).error);
 });

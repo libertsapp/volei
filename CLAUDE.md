@@ -145,8 +145,8 @@ cidade/UF, cor, logo, `desde` e `jogouNoMes`, mais os totais; 5 min em memória.
 Jogador que paga por mês. Tudo num JSON só, na chave `mensalistas` da tabela `config` (sem SQL novo): `{ valor, dia, limite, pix, lista:
 [{id, desde, ate, jogo}], espera: [{id, desde}], pagos: {'aaaa-mm': {jogadorId: {em, por, valor, lancamentoId}}} }`. Backend em `backend/mensalistas.js`;
 as contas puras têm CÓPIA no HTML (bloco `<mensalistas-puro>`), e `tests/mensalistas-puro.test.js` compara as duas.
-Regras decididas: só admin configura, lança/tira e marca pagamento (organizador só vê); o admin define o número de mensalistas (`limite`; 0 = as vagas) e ele nunca passa de
-`checkinVagas`; "em dia" = mês do jogo pago OU jogo até o dia do pagamento (tolerância); quem está em dia entra sozinho no
+Regras decididas: só admin configura, lança/tira e marca pagamento (organizador só vê); o admin define o número de mensalistas (`limite`; 0 = as vagas) e ele nunca passa do
+dobro de `checkinVagas` (v26.1); "em dia" = mês do jogo pago OU jogo até o dia do pagamento (tolerância); quem está em dia entra sozinho no
 check-in ao abrir (`lancarMensalistasNoCheckin`, uma vez por data) e o jogo dele não é cobrado (🗓️) — o dinheiro entra no caixa
 quando a mensalidade é marcada como paga (lançamento "Mensalidade MM/AAAA — NOME"; desfazer = estorno). Quem sai da lista ganha
 `ate`, pra o financeiro dos dias antigos não mudar.
@@ -165,6 +165,9 @@ v25.3: `desde` no futuro = mensalista lançado pra começar num mês que vem (`d
 no próximo `lancarMensalistasNoCheckin`); `removerReajusteMensalidade` (só reajuste que ainda não começou); alerta com 3 faltas em 90
 dias (`MENS_FALTAS_ALERTA`); relatório do ano com CSV (`mensRelatorioAno`). Amistosos: `avisarConvitesVencidos` no `lembreteDoDia`,
 botão Revanche e amistosos no Meu Perfil. Ficaram de fora por decisão do usuário: mais de um plano e pausa de um mês.
+
+v26.1: o `limite` vai até o DOBRO de `checkinVagas` (dia com dois horários; `mensLimite` = min(limite, 2×vagas); vazio = as vagas de um jogo). Em dia de
+um horário só, todos entram no jogo 1 e quem passa das vagas fica na espera do dia. Pedido do usuário.
 
 ## Campeonatos internos (v26.0 no Terça, 2026-12-28)
 

@@ -101,7 +101,9 @@ const t = (nome, fn) => { try { fn(); console.log('ok    - ' + nome); } catch (e
 
   t('número de mensalistas: o que o admin definiu, nunca acima das vagas; sem número = as vagas', () => {
     assert.equal(A.mensLimite(A.mensNormalizar({ limite: 8 }), 16), 8);
-    assert.equal(A.mensLimite(A.mensNormalizar({ limite: 20 }), 16), 16);
+    assert.equal(A.mensLimite(A.mensNormalizar({ limite: 20 }), 16), 20); // v26.1: até o dobro das vagas (dois horários)
+    assert.equal(A.mensLimite(A.mensNormalizar({ limite: 32 }), 16), 32);
+    assert.equal(A.mensLimite(A.mensNormalizar({ limite: 40 }), 16), 32);
     assert.equal(A.mensLimite(A.mensNormalizar({}), 16), 16);
     assert.equal(A.mensLimite(A.mensNormalizar({ limite: -2 }), 12), 12);
     assert.equal(A.mensNormalizar({ limite: 'x' }).limite, 0);

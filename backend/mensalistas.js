@@ -1,6 +1,6 @@
 // 🗓️ Mensalistas (v25.0). Jogador que paga por mês em vez de pagar por jogo.
 //   - o admin define o VALOR da mensalidade e o DIA do pagamento, e diz quem é mensalista (no máximo o número de vagas
-//     do jogo, pra nunca sobrar mensalista sem vaga);
+//     do jogo; v26.1: o admin pode subir esse número até o dobro, pra dia com dois horários);
 //   - o admin marca a mensalidade de cada mês como paga: o dinheiro entra no caixa como um lançamento de entrada;
 //   - o mensalista "em dia" entra sozinho no check-in quando ele abre, e o jogo já fica coberto (não paga o valor do dia);
 //   - se preferir não jogar, é só tirar o nome: a fila de espera sobe, como sempre.
@@ -97,10 +97,11 @@ export function mensNormalizar(bruto) {
     valores, lista, espera, pagos, avisos, ausentes
   };
 }
-// quantos mensalistas cabem: o número que o admin definiu, nunca acima das vagas do jogo (sem número definido = as vagas)
+// quantos mensalistas cabem: o número que o admin definiu, até o DOBRO das vagas do jogo (v26.1: o dia pode ter dois
+// horários, cada um com as suas vagas); sem número definido = as vagas de um jogo
 export const mensLimite = (m, vagas) => {
   const v = Math.max(0, Math.trunc(Number(vagas)) || 0);
-  return m && m.limite > 0 ? Math.min(m.limite, v) : v;
+  return m && m.limite > 0 ? Math.min(m.limite, v * 2) : v;
 };
 export const mensMesDe = (data) => String(data || '').slice(0, 7);
 // quanto custa a mensalidade de um mês: o último reajuste que já vale nele; sem reajuste, o valor base
@@ -199,7 +200,7 @@ export async function salvarMensalistasConfig(deps, b, auth) {
     const limite = b.limite === null || b.limite === '' ? 0 : Number(b.limite);
     if (!Number.isInteger(limite) || limite < 0) return { error: 'O número de mensalistas precisa ser um número inteiro (ou vazio, pra valer o número de vagas).' };
     const vagas = mapearConfig(t.config).checkinVagas || 16;
-    if (limite > vagas) return { error: 'O número de mensalistas não pode passar das vagas do jogo (' + vagas + ').' };
+    if (limite > vagas * 2) return { error: 'O número de mensalistas não pode passar de ' + (vagas * 2) + ': são ' + vagas + ' vagas do jogo, contando os dois horários.' };
     const ativos = mensAtivos(m).length;
     if (limite > 0 && limite < ativos) return { error: 'Já existem ' + ativos + ' mensalistas. Tire alguém antes de baixar o número para ' + limite + '.' };
     m.limite = limite;
@@ -247,10 +248,11 @@ export async function definirMensalista(deps, b, auth) {
       return ok(deps);
     }
     const vagas = mapearConfig(t.config).checkinVagas || 16;
-    if (m.limite > 0 && m.limite <= vagas && mensAtivos(m).length >= m.limite) {
-      return { error: 'O número de mensalistas definido pelo admin já foi atingido (' + m.limite + '). Tire um mensalista ou aumente esse número antes.' };
+    const cabem = mensLimite(m, vagas);
+    if (m.limite > 0 && mensAtivos(m).length >= cabem) {
+      return { error: 'O número de mensalistas definido pelo admin já foi atingido (' + cabem + '). Tire um mensalista ou aumente esse número antes.' };
     }
-    if (mensAtivos(m).length >= vagas) {
+    if (mensAtivos(m).length >= cabem) {
       return { error: 'O limite de mensalistas é o número de vagas do jogo (' + vagas + '). Tire um mensalista ou aumente as vagas antes.' };
     }
     m.lista.push({ id, desde, ate: null, jogo: jogoPedido || 1 });
