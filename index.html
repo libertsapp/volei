@@ -3039,6 +3039,8 @@
   .mens-grupo-titulo span{font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
   .mens-acoes .btn.mens-hbtn.h1{border-color:var(--mens-h1);color:var(--mens-h1);}
   .mens-acoes .btn.mens-hbtn.h2{border-color:var(--mens-h2);color:var(--mens-h2);}
+  .mens-pendentes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb, #e07020 45%, transparent);background:color-mix(in srgb, #e07020 10%, transparent);font-size:13px;line-height:1.45;}
+  .mens-pendentes span{flex:1;min-width:200px;}
   .mens-fila-titulo{margin:14px 0 2px;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);}
   @media (max-width:640px){ .mens-extra{margin-left:0;} }
   @media (max-width:640px){ .resumo-grade{grid-template-columns:repeat(2,1fr);} }
@@ -3314,6 +3316,11 @@
       <div id="checkin-status"></div>
 
       <div class="checkin-admin-controls" id="checkin-admin-controls" style="display:none;">
+        <!-- 🕗 v27.8: dia de um horário só — os mensalistas do 2º horário esperam quem organiza decidir trazer todos -->
+        <div class="mens-pendentes" id="mens-pendentes" style="display:none;" role="group" aria-label="Mensalistas do 2º horário fora da lista">
+          <span id="mens-pendentes-texto"></span>
+          <button type="button" class="btn" id="trazer-mensalistas-btn">🗓️ Trazer todos os mensalistas</button>
+        </div>
         <div class="checkin-admin-row">
           <div class="checkin-admin-field">
             <label for="checkin-admin-date">Data do próximo jogo</label>
@@ -3479,7 +3486,7 @@
             <p class="mens-resumo-config" id="mens-resumo-config" style="flex:1;margin:0;"></p>
             <button type="button" class="btn secondary" id="mens-config-btn" aria-expanded="false" aria-controls="mens-config" title="Configurações dos mensalistas" aria-label="Configurações dos mensalistas" style="flex:none;padding:6px 10px;"><i class="ti ti-settings" aria-hidden="true"></i></button>
           </div>
-          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (até o dobro das vagas do jogo, pensando em dia com dois horários; em dia de um horário só, quem passar das vagas fica na espera). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Ao tocar em “Lançar” (na busca ou na fila de espera), escolha o mês em que a pessoa começa; depois dá para mudar esse mês tocando nele (em “Começam depois”) ou no nome da pessoa na lista do mês. Para receber antes de o mês começar, escolha em “Vence” a opção “No mês anterior”: a mensalidade de janeiro passa a vencer em dezembro, no dia escolhido, e no dia seguinte já conta como atrasada. O mensalista pode anexar o comprovante (foto ou PDF) pelo Meu Perfil, do mês atual ou do próximo: aparece aqui o selo 📎, o admin abre, confere e dá baixa.</p>
+          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (até o dobro das vagas do jogo, pensando em dia com dois horários; em dia de um horário só, quem passar das vagas fica na espera). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, quem é do 1º horário entra no jogo mais cedo e quem é do 2º no mais tarde (e pode ser movido no check-in). Em dia de um horário só, entram sozinhos os do 1º horário; para os do 2º aparece, no Check-in, o botão “Trazer todos os mensalistas”. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Ao tocar em “Lançar” (na busca ou na fila de espera), escolha o mês em que a pessoa começa; depois dá para mudar esse mês tocando nele (em “Começam depois”) ou no nome da pessoa na lista do mês. Para receber antes de o mês começar, escolha em “Vence” a opção “No mês anterior”: a mensalidade de janeiro passa a vencer em dezembro, no dia escolhido, e no dia seguinte já conta como atrasada. O mensalista pode anexar o comprovante (foto ou PDF) pelo Meu Perfil, do mês atual ou do próximo: aparece aqui o selo 📎, o admin abre, confere e dá baixa.</p>
           <div class="mens-config" id="mens-config">
             <label class="fin-campo">Valor mensal (R$)<input type="text" inputmode="decimal" id="mens-valor" placeholder="0,00" autocomplete="off"></label>
             <label class="fin-campo">Esse valor vale<select id="mens-apartir"></select></label>
@@ -3863,6 +3870,13 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v27.8: 🕗 Mensalistas entram no check-in cada um no seu horário</summary>
+          <div>
+            <p style="line-height:1.6;">Ao abrir o check-in, os mensalistas em dia já aparecem com o check-in feito: quem é do <strong>1º horário</strong> no jogo que começa <strong>mais cedo</strong> e quem é do <strong>2º horário</strong> no <strong>mais tarde</strong>.</p>
+            <p style="line-height:1.6;">Quando o dia tem <strong>um horário só</strong>, entram sozinhos os do 1º horário. Para os do 2º, quem organiza vê no Check-in o botão <strong>🗓️ Trazer todos os mensalistas</strong> (quem passar das vagas fica na espera do dia). Se em vez disso o 2º jogo for adicionado, eles entram nele sozinhos.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>28/12/2026 — v27.7: 🎨 Mensalistas por horário e mês de início na hora de lançar</summary>
           <div>
             <p style="line-height:1.6;">A área dos <strong>Mensalistas</strong> (em Jogadores) ficou mais organizada: cada parte tem um quadro com fundo próprio (lançar, começam depois, fila de espera e pagamentos do mês) e as pessoas aparecem separadas por horário, o <strong>1º em azul</strong> e o <strong>2º em laranja</strong>.</p>
@@ -4737,7 +4751,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.7">v27.7</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.8">v27.8</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -4755,6 +4769,8 @@ let JOGO_ATIVO = 1; // 1 ou 2 — a aba do check-in; reaproveitado como "chave d
 // Controle Financeiro: espelho do que o backend devolve em "financeiro" (formato no plano). Nunca é editado à mão:
 // cada ação devolve o estado completo e ele é substituído inteiro em finPost().
 let FINANCEIRO = finNormalizar(null);
+let MENS_PENDENTES = []; // 🕗 v27.8: mensalistas do 2º horário que não entraram no check-in aberto (dia de um horário só)
+function mensPendentesDe(bloco){ return bloco && Array.isArray(bloco.pendentes) ? bloco.pendentes.map(String) : []; }
 let MENSALISTAS = mensNormalizar(null); // 🗓️ v25.0: valor, dia do pagamento, quem é mensalista e meses pagos (ver <mensalistas-puro>)
 // amistosos entre grupos: bloco "liga" do servidor (ver <amistosos-puro>); vazio até a primeira leitura
 let LIGA = { disponivel: false, grupoId: '', grupos: [], amistosos: [] };
@@ -4811,6 +4827,7 @@ const PERMISSOES_UI = {
   verComprovanteMensalidade:     ['jogador', 'organizador', 'admin'],
   removerComprovanteMensalidade: ['jogador', 'organizador', 'admin'],
   removerReajusteMensalidade: ['admin'],
+  trazerMensalistas:       ['organizador', 'admin'], // 🕗 dia de um horário só: traz os mensalistas do 2º horário (v27.8)
   marcarMensalidade:       ['admin'],
   saveSettings:        ['admin'], // visibilidade das estrelas pro público (config global)
   saveCheckinSettings: ['organizador','admin'], // travar/abrir/fechar check-in
@@ -5982,6 +5999,7 @@ function aplicarDados(json){
   CHECKINS = json.checkins || [];
   FINANCEIRO = finNormalizar(json.financeiro);
   MENSALISTAS = mensNormalizar(json.mensalistas); // sem o bloco (grupo que não usa) vira o padrão vazio
+  MENS_PENDENTES = mensPendentesDe(json.mensalistas);
   LIGA = amiNormalizar(json.liga);
   CAMPEONATOS = Array.isArray(json.campeonatos) ? json.campeonatos : [];
   VOTACOES = Array.isArray(json.votacoes) ? json.votacoes : [];
@@ -6091,7 +6109,11 @@ async function relerDepoisDeAbrirCheckin(semAviso){
     SINC.ultimaLeitura = sincAssinatura(texto);
     renderDepoisDeSincronizar();
     const n = CHECKINS.filter(c=> c.data === SETTINGS.checkinDataAberta && String(c.id).indexOf('mens-') === 0).length;
-    if(n && !semAviso) mostrarToast(n === 1 ? '1 mensalista em dia já entrou na lista.' : n + ' mensalistas em dia já entraram na lista.', 'sucesso');
+    // v27.8: em dia de um horário só, quem é do 2º horário não entra sozinho (fica o botão "Trazer todos os mensalistas")
+    const esperam = SETTINGS.checkinJogo2 && SETTINGS.checkinJogo2.data === SETTINGS.checkinDataAberta ? 0 : MENS_PENDENTES.length;
+    const aviso = (n ? (n === 1 ? '1 mensalista em dia já entrou na lista.' : n + ' mensalistas em dia já entraram na lista.') : '')
+      + (esperam ? (n ? ' ' : '') + (esperam === 1 ? '1 do 2º horário ficou de fora' : esperam + ' do 2º horário ficaram de fora') + ' (só há um horário): use “Trazer todos os mensalistas” se quiser.' : '');
+    if(aviso && !semAviso) mostrarToast(aviso, 'sucesso');
   }catch(e){ /* sem internet agora: a sincronia automática traz a lista em seguida */ }
 }
 // redesenha o que o renderAll desenha, MENOS a grade da Nova Rodada (ela guarda os times que a pessoa está montando),
@@ -8961,7 +8983,10 @@ async function finPost(acao, payload){
   if(ULTIMA_RESPOSTA_POST && ULTIMA_RESPOSTA_POST.financeiro){
     FINANCEIRO = finNormalizar(ULTIMA_RESPOSTA_POST.financeiro);
   }
-  if(ULTIMA_RESPOSTA_POST && ULTIMA_RESPOSTA_POST.mensalistas) MENSALISTAS = mensNormalizar(ULTIMA_RESPOSTA_POST.mensalistas);
+  if(ULTIMA_RESPOSTA_POST && ULTIMA_RESPOSTA_POST.mensalistas){
+    MENSALISTAS = mensNormalizar(ULTIMA_RESPOSTA_POST.mensalistas);
+    MENS_PENDENTES = mensPendentesDe(ULTIMA_RESPOSTA_POST.mensalistas);
+  }
   renderFinanceiroTudo();
   return true;
 }
@@ -15780,6 +15805,19 @@ function abrirModalAdicionarJogo2(){
     }, 'Adicionar jogo');
 }
 document.getElementById('add-jogo2-btn').addEventListener('click', abrirModalAdicionarJogo2);
+// 🕗 v27.8: traz para o único jogo do dia os mensalistas do 2º horário (quem passar das vagas fica na espera do dia)
+document.getElementById('trazer-mensalistas-btn').addEventListener('click', async (e)=>{
+  const botao = e.currentTarget, n = MENS_PENDENTES.length;
+  if(!confirm('Trazer ' + (n === 1 ? 'o mensalista' : 'os ' + n + ' mensalistas') + ' do 2º horário para a lista deste jogo?\n\nQuem passar das vagas fica na espera do dia.')) return;
+  botao.disabled = true;
+  if(await finPost('trazerMensalistas', {})){
+    const trazidos = (ULTIMA_RESPOSTA_POST && ULTIMA_RESPOSTA_POST.trazidos) || 0;
+    mostrarToast(trazidos === 1 ? '1 mensalista entrou na lista.' : trazidos + ' mensalistas entraram na lista.', 'sucesso');
+    await relerDepoisDeAbrirCheckin(true); // a lista do check-in mudou no servidor
+    renderCheckinStatus();
+  }
+  botao.disabled = false;
+});
 
 // modal de remover um jogo: se tem gente na lista, pergunta mover (fim da fila do outro) ou desconfirmar;
 // remover o jogo 1 reaproveita a MESMA ação com manter:2 ("trocar os papéis" — o servidor explica em backend/jogos2.js)
@@ -15818,6 +15856,14 @@ function renderCheckinStatus(){
   renderJogosAjustes();
   const addJogo2Btn = document.getElementById('add-jogo2-btn');
   if(addJogo2Btn) addJogo2Btn.style.display = (data && jogosDoDia(SETTINGS, CHECKINS, data).length === 1) ? 'inline-block' : 'none';
+  // 🕗 v27.8: dia de um horário só — os mensalistas do 2º horário esperam quem organiza decidir trazer todos
+  const pendBox = document.getElementById('mens-pendentes');
+  if(pendBox){
+    const nPend = data && jogosDoDia(SETTINGS, CHECKINS, data).length === 1 && temPermissao('trazerMensalistas') ? MENS_PENDENTES.length : 0;
+    pendBox.style.display = nPend ? 'flex' : 'none';
+    if(nPend) document.getElementById('mens-pendentes-texto').textContent = '🗓️ ' + (nPend === 1 ? '1 mensalista do 2º horário não entrou' : nPend + ' mensalistas do 2º horário não entraram')
+      + ' na lista, porque este dia só tem um horário. Traga todos para este jogo ou adicione o 2º jogo (aí entram nele sozinhos).';
+  }
   renderHuds(); // v22.0: o HUD (data, hora, vagas, quem confirmou) no lugar da faixa de texto
 
   const adminDateInput = document.getElementById('checkin-admin-date');
