@@ -3022,6 +3022,23 @@
   .mens-hist-total{flex-basis:100%;font-size:12px;color:var(--muted);margin-top:4px;}
   .mens-cobrar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px;}
   .mens-cobrar .btn{padding:8px 14px;font-size:13px;}
+  /* v27.7: cada parte da tela dos mensalistas num quadro com fundo próprio, e cada horário com a sua cor */
+  .mens-corpo{--mens-h1:#2f80ed;--mens-h2:#e07020;}
+  .mens-area{margin:14px 0 0;padding:10px 12px 8px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb, var(--chalk) 4%, transparent);}
+  .mens-area.futuros{background:color-mix(in srgb, var(--ball-yellow) 9%, transparent);border-color:color-mix(in srgb, var(--ball-yellow) 40%, transparent);}
+  .mens-area.fila{background:color-mix(in srgb, #9b6dff 9%, transparent);border-color:color-mix(in srgb, #9b6dff 40%, transparent);}
+  .mens-area.mes{background:color-mix(in srgb, #3fbf74 7%, transparent);border-color:color-mix(in srgb, #3fbf74 40%, transparent);}
+  .mens-area-titulo{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;margin:0 0 6px;}
+  .mens-area .mens-mes{margin-top:0;}
+  .mens-area .jog-busca{margin-bottom:4px;}
+  .mens-area-titulo + .removido-linha, .mens-grupo-titulo + .removido-linha{border-top:0;}
+  .mens-grupo{--cor:var(--muted);margin:8px 0 6px;padding:2px 10px;border-radius:10px;border-left:4px solid var(--cor);background:color-mix(in srgb, var(--cor) 11%, transparent);}
+  .mens-grupo.h1{--cor:var(--mens-h1);}
+  .mens-grupo.h2{--cor:var(--mens-h2);}
+  .mens-grupo-titulo{display:flex;align-items:baseline;gap:8px;padding:7px 0 3px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--cor);}
+  .mens-grupo-titulo span{font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
+  .mens-acoes .btn.mens-hbtn.h1{border-color:var(--mens-h1);color:var(--mens-h1);}
+  .mens-acoes .btn.mens-hbtn.h2{border-color:var(--mens-h2);color:var(--mens-h2);}
   .mens-fila-titulo{margin:14px 0 2px;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);}
   @media (max-width:640px){ .mens-extra{margin-left:0;} }
   @media (max-width:640px){ .resumo-grade{grid-template-columns:repeat(2,1fr);} }
@@ -3462,7 +3479,7 @@
             <p class="mens-resumo-config" id="mens-resumo-config" style="flex:1;margin:0;"></p>
             <button type="button" class="btn secondary" id="mens-config-btn" aria-expanded="false" aria-controls="mens-config" title="Configurações dos mensalistas" aria-label="Configurações dos mensalistas" style="flex:none;padding:6px 10px;"><i class="ti ti-settings" aria-hidden="true"></i></button>
           </div>
-          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (até o dobro das vagas do jogo, pensando em dia com dois horários; em dia de um horário só, quem passar das vagas fica na espera). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Para lançar alguém que só começa num mês que vem, escolha o mês em “Quem for lançado começa”. Para receber antes de o mês começar, escolha em “Vence” a opção “No mês anterior”: a mensalidade de janeiro passa a vencer em dezembro, no dia escolhido, e no dia seguinte já conta como atrasada. O mensalista pode anexar o comprovante (foto ou PDF) pelo Meu Perfil, do mês atual ou do próximo: aparece aqui o selo 📎, o admin abre, confere e dá baixa.</p>
+          <p class="removidos-aviso" id="mens-ajuda" style="display:none;margin-top:10px;">Mensalista paga por mês e entra sozinho no check-in quando ele abre. O admin define quantos mensalistas o grupo aceita (até o dobro das vagas do jogo, pensando em dia com dois horários; em dia de um horário só, quem passar das vagas fica na espera). Até o dia do pagamento todos entram; depois dele, só quem está com o mês pago. O jogo de quem está em dia já fica pago (🗓️). Quem não for jogar tira o nome e a vaga vai pra fila de espera. A mensalidade é fixa: jogo cancelado não muda o valor. Em dia com dois jogos, cada um entra no horário preferido e pode ser movido no check-in. Para reajustar sem mexer nos meses atrasados, escolha em “Esse valor vale” o mês em que o valor novo começa. Ao tocar em “Lançar” (na busca ou na fila de espera), escolha o mês em que a pessoa começa; depois dá para mudar esse mês tocando nele (em “Começam depois”) ou no nome da pessoa na lista do mês. Para receber antes de o mês começar, escolha em “Vence” a opção “No mês anterior”: a mensalidade de janeiro passa a vencer em dezembro, no dia escolhido, e no dia seguinte já conta como atrasada. O mensalista pode anexar o comprovante (foto ou PDF) pelo Meu Perfil, do mês atual ou do próximo: aparece aqui o selo 📎, o admin abre, confere e dá baixa.</p>
           <div class="mens-config" id="mens-config">
             <label class="fin-campo">Valor mensal (R$)<input type="text" inputmode="decimal" id="mens-valor" placeholder="0,00" autocomplete="off"></label>
             <label class="fin-campo">Esse valor vale<select id="mens-apartir"></select></label>
@@ -3473,13 +3490,16 @@
             <button type="button" class="btn" id="mens-salvar-btn">Salvar</button>
           </div>
           <div class="mens-cobrar" id="mens-reajustes"></div>
-          <div class="jog-busca" id="mens-busca-wrap">
-            <i class="ti ti-search" aria-hidden="true"></i>
-            <input type="search" id="mens-busca" placeholder="Procurar jogador para lançar ou tirar" autocomplete="off" aria-label="Procurar jogador para lançar ou tirar como mensalista">
+          <div class="mens-area lancar" id="mens-busca-wrap">
+            <div class="mens-area-titulo">➕ Lançar ou tirar mensalista</div>
+            <div class="jog-busca">
+              <i class="ti ti-search" aria-hidden="true"></i>
+              <input type="search" id="mens-busca" placeholder="Procurar jogador para lançar ou tirar" autocomplete="off" aria-label="Procurar jogador para lançar ou tirar como mensalista">
+            </div>
+            <div id="mens-busca-resultados"></div>
           </div>
-          <label class="fin-campo" id="mens-desde-wrap" style="max-width:260px;margin-top:8px;">Quem for lançado começa<select id="mens-desde"></select></label>
-          <div id="mens-busca-resultados"></div>
           <div id="mens-fila"></div>
+          <div class="mens-area mes">
           <div class="mens-mes">
             <button type="button" id="mens-mes-ant" aria-label="Mês anterior">‹</button>
             <strong id="mens-mes-rotulo"></strong>
@@ -3489,6 +3509,7 @@
           <div class="mens-cobrar" id="mens-cobrar"></div>
           <div id="mens-lista"></div>
           <p class="mens-resumo-config" id="mens-ano"></p>
+          </div>
           <details class="ami-msgs" id="mens-relatorio-sec" style="margin-top:10px;">
             <summary id="mens-relatorio-titulo">📊 Relatório do ano</summary>
             <div id="mens-relatorio"></div>
@@ -3842,6 +3863,13 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>28/12/2026 — v27.7: 🎨 Mensalistas por horário e mês de início na hora de lançar</summary>
+          <div>
+            <p style="line-height:1.6;">A área dos <strong>Mensalistas</strong> (em Jogadores) ficou mais organizada: cada parte tem um quadro com fundo próprio (lançar, começam depois, fila de espera e pagamentos do mês) e as pessoas aparecem separadas por horário, o <strong>1º em azul</strong> e o <strong>2º em laranja</strong>.</p>
+            <p style="line-height:1.6;">Ao tocar em <strong>Lançar</strong> (na busca ou na fila de espera), o admin escolhe <strong>a partir de que mês</strong> a pessoa começa. Esse mês pode ser mudado depois: toque no botão 📅 em “Começam depois” ou no nome da pessoa na lista do mês (“mudar o início”). Só não dá para adiar passando por cima de um mês já pago.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>28/12/2026 — v27.6: 👆 Aviso da mensalidade leva direto ao pagamento</summary>
           <div>
             <p style="line-height:1.6;">No Início, tocar no quadro da mensalidade em <strong>Seu resumo</strong> (“2 dias para vencer a mensalidade”, “mensalidade em aberto”...) agora abre o Perfil já no cartão <strong>Minha mensalidade</strong>, onde ficam a chave PIX e o botão de enviar o comprovante.</p>
@@ -4709,7 +4737,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.6">v27.6</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.7">v27.7</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -11000,6 +11028,8 @@ var MENS_MES = '';          // mês mostrado na lista de pagamento ('aaaa-mm'); 
 var MENS_BUSCA = '';        // o que está digitado na busca de lançar/tirar
 var MENS_FORM_SUJO = false; // mexeu no valor/dia e ainda não salvou: redesenhar não pode apagar o que foi digitado
 var MENS_PAGANDO = '';      // jogador com o campo "valor recebido" aberto (um por vez)
+var MENS_INICIO = '';       // jogador com a escolha do mês de início aberta (ao lançar ou ao mudar o início; v27.7)
+var MENS_INICIO_MES = '';   // último mês escolhido ao lançar: já vem marcado no próximo lançamento
 var MENS_CONFIG_ABERTA = null; // ⚙️ configurações à mostra? null = ainda não mexeu (abre sozinha só enquanto não há nada configurado)
 var MENS_HIST = '';         // jogador com o histórico de meses aberto (um por vez)
 function mensMesMostrado(){ return MENS_MES || hojeLocalIso().slice(0, 7); }
@@ -11058,14 +11088,22 @@ function renderMensalistas(){
     document.getElementById('mens-limite').value = m.limite ? String(m.limite) : '';
     document.getElementById('mens-pix').value = m.pix || '';
   }
-  const selDesde = document.getElementById('mens-desde');
-  if(selDesde.dataset.mes !== mesHoje){ // meses de início de quem for lançado: refeitos só quando vira o mês
-    selDesde.dataset.mes = mesHoje;
-    selDesde.innerHTML = '<option value="">já neste mês</option>'
-      + [1, 2, 3, 4, 5, 6].map(i=>{ const k = mensMesVizinho(mesHoje, i); return `<option value="${k}">em ${mensRotuloMes(k)}</option>`; }).join('');
-  }
-  // o mês de início só aparece na hora de lançar alguém: com a busca em uso ou com a fila podendo ser atendida
-  document.getElementById('mens-desde-wrap').style.display = admin && (buscaNormalizar(MENS_BUSCA) || (m.espera.length && !cheio)) ? '' : 'none';
+  // v27.7: o mês de início é escolhido pessoa por pessoa, na hora de lançar, e pode ser mudado depois (mesma caixinha)
+  const inicioHtml = (id)=>{
+    if(!admin || MENS_INICIO !== id) return '';
+    const at = ativos.find(x=> x.id === id);
+    const marcado = at ? (at.desde > hoje ? at.desde.slice(0, 7) : mesHoje) : (MENS_INICIO_MES >= mesHoje ? MENS_INICIO_MES : mesHoje);
+    const meses = [0, 1, 2, 3, 4, 5, 6].map(i=> mensMesVizinho(mesHoje, i));
+    if(!meses.includes(marcado)) meses.push(marcado);
+    return `<div class="mens-extra mens-pagar">
+        <label class="fin-campo">${at ? 'Mensalista a partir de' : 'Começa em'}<select data-mens-inicio-mes="1">${meses.map(k=> `<option value="${k}"${k === marcado ? ' selected=""' : ''}>${k === mesHoje ? 'já neste mês (' + mensRotuloMes(k) + ')' : mensRotuloMes(k)}</option>`).join('')}</select></label>
+        <button type="button" class="btn" data-mens-inicio-ok="${escapeHtml(id)}">${at ? 'Salvar' : 'Lançar'}</button>
+        <button type="button" class="btn secondary" data-mens-cancelar="1">Cancelar</button></div>`;
+  };
+  // quadro de uma parte da tela e bloco de um horário (1 = azul, 2 = laranja, 0 = sem horário)
+  const area = (classe, titulo, corpo)=> corpo ? `<div class="mens-area ${classe}"><div class="mens-area-titulo">${titulo}</div>${corpo}</div>` : '';
+  const grupoH = (jogo, linhas, info)=> linhas ? `<div class="mens-grupo h${jogo}"><div class="mens-grupo-titulo">${jogo ? jogo + 'º horário' : 'Sem horário escolhido'} <span>${info}</span></div>${linhas}</div>` : '';
+  const pessoas = (n)=> n + (n === 1 ? ' pessoa' : ' pessoas');
   // reajustes marcados pra um mês que ainda não chegou: o admin confere e pode desfazer
   poe('mens-reajustes', m.valores.filter(v=> v.desde > mesHoje).map(v=>
     `<span class="mens-chip prazo">💲 ${finFormatar(finCentavos(v.valor))} a partir de ${mensRotuloMes(v.desde)}${admin ? ` <button type="button" class="mens-nome" data-mens-reajuste="${v.desde}" title="Desfazer este reajuste" aria-label="Desfazer o reajuste de ${mensRotuloMes(v.desde)}">✕</button>` : ''}</span>`).join(' '));
@@ -11094,24 +11132,28 @@ function renderMensalistas(){
               : `<button type="button" class="btn" data-mens-fila="${pid}" data-mens-ativo="1" title="O número de mensalistas está completo: guarda o lugar para a próxima vaga">Pôr na fila</button>`)));
       return `<div class="removido-linha">${avatarHtml(p, 'sm')}
         <div class="removido-info"><div class="removido-nome">${nomeComApelidoHtml(p)}</div><div class="removido-jogos">${eh ? (comeca ? 'Mensalista a partir de ' + mensRotuloMes(comeca.slice(0, 7)) : 'Já é mensalista') : (naFila ? 'Na fila de espera' + (filaJogo ? ' do ' + filaJogo + 'º horário' : '') : (cheio ? 'Avulso · mensalistas completos' : 'Avulso'))}</div></div>
-        <div class="mens-acoes">${botao}</div></div>`;
+        <div class="mens-acoes">${botao}</div></div>${inicioHtml(p.id)}`;
     }).join('') : '<div class="removido-jogos" style="padding:8px 0;">Nenhum jogador com esse nome.</div>';
   }
   poe('mens-busca-resultados', htmlBusca);
   // 📋 fila de espera de mensalista
   // ⏳ quem já foi lançado mas só começa num mês que vem (a vaga já está guardada)
-  const futuros = ativos.filter(x=> x.desde > hoje);
-  const htmlFuturos = futuros.length ? `<div class="mens-fila-titulo">⏳ Começam depois (${futuros.length})</div>`
-    + futuros.map(x=>{
-      const p = getPlayer(x.id), eid = escapeHtml(x.id);
-      return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
+  const futuros = ativos.filter(x=> x.desde > hoje).sort((a, b)=> a.desde.localeCompare(b.desde) || mensNomeDe(a.id).localeCompare(mensNomeDe(b.id), 'pt-BR'));
+  const futuroLinha = (x)=>{
+    const p = getPlayer(x.id), eid = escapeHtml(x.id), h = x.jogo === 2 ? 2 : 1;
+    return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
         <div class="removido-info"><div class="removido-nome">${escapeHtml(mensNomeDe(x.id))}</div>
-          <div class="removido-jogos">mensalista a partir de ${mensRotuloMes(x.desde.slice(0, 7))} · <strong>${x.jogo === 2 ? '2º' : '1º'} horário</strong> · a vaga já está guardada</div></div>
+          <div class="removido-jogos">começa em <strong>${mensRotuloMes(x.desde.slice(0, 7))}</strong> · a vaga já está guardada</div></div>
         ${admin ? `<div class="mens-acoes">
-          <button type="button" class="btn secondary" data-mens-jogo="${eid}" data-mens-para="${x.jogo === 2 ? 1 : 2}" title="Horário em que vai jogar como mensalista (é nele que entra sozinho em dia com dois jogos). Toque para trocar.">${x.jogo === 2 ? '2º' : '1º'} horário</button>
+          <button type="button" class="btn secondary" data-mens-inicio="${eid}" title="Mês em que começa como mensalista. Toque para mudar.">📅 ${mensRotuloMes(x.desde.slice(0, 7))}</button>
+          <button type="button" class="btn secondary mens-hbtn h${h}" data-mens-jogo="${eid}" data-mens-para="${h === 2 ? 1 : 2}" title="Horário em que vai jogar como mensalista (é nele que entra sozinho em dia com dois jogos). Toque para trocar.">${h}º horário</button>
           <button type="button" class="btn secondary" data-mens-definir="${eid}" data-mens-ativo="0" title="Desistir do lançamento">✕</button></div>` : ''}
-      </div>`;
-    }).join('') : '';
+      </div>${inicioHtml(x.id)}`;
+  };
+  const futurosDo = (h)=> futuros.filter(x=> (x.jogo === 2 ? 2 : 1) === h);
+  const htmlFuturos = area('futuros', `⏳ Começam depois (${futuros.length})`, !futuros.length ? '' : (dois
+    ? [1, 2].map(h=> grupoH(h, futurosDo(h).map(futuroLinha).join(''), pessoas(futurosDo(h).length))).join('')
+    : futuros.map(futuroLinha).join('')));
   // v27.2: com dois horários, uma fila para cada um (e uma terceira com quem ainda não escolheu)
   const filaLinha = (e)=>{
     const p = getPlayer(e.id), eid = escapeHtml(e.id), lugar = mensFilaPosicao(m, e.id).posicao;
@@ -11121,17 +11163,15 @@ function renderMensalistas(){
       <div class="removido-info"><div class="removido-nome">${lugar}º ${escapeHtml(mensNomeDe(e.id))}</div>
         <div class="removido-jogos">na fila desde ${dataCurta(e.desde)}${e.pedido ? ' · pediu pelo app' : ''}${lugar === 1 && temLugar ? ' · <strong>abriu vaga: pode lançar</strong>' : ''}</div></div>
       ${admin ? `<div class="mens-acoes">
-        ${dois ? `<button type="button" class="btn secondary" data-mens-fila="${eid}" data-mens-ativo="1" data-mens-fila-jogo="${e.jogo === 1 ? 2 : 1}" title="Fila em que a pessoa espera. Toque para trocar (ela não perde o lugar).">${e.jogo ? e.jogo + 'º horário' : 'Escolher horário'}</button>` : ''}
-        <button type="button" class="btn${cheio ? ' secondary' : ''}" data-mens-definir="${eid}" data-mens-ativo="1"${cheio ? ' disabled title="Sem vaga de mensalista no momento"' : ''}>Lançar</button>
+        ${dois ? `<button type="button" class="btn secondary${e.jogo ? ' mens-hbtn h' + e.jogo : ''}" data-mens-fila="${eid}" data-mens-ativo="1" data-mens-fila-jogo="${e.jogo === 1 ? 2 : 1}" title="Fila em que a pessoa espera. Toque para trocar (ela não perde o lugar).">${e.jogo ? e.jogo + 'º horário' : 'Escolher horário'}</button>` : ''}
+        <button type="button" class="btn${cheio ? ' secondary' : ''}" data-mens-definir="${eid}" data-mens-ativo="1"${cheio ? ' disabled title="Sem vaga de mensalista no momento"' : ' title="Aceitar como mensalista: você escolhe a partir de que mês"'}>Lançar</button>
         <button type="button" class="btn secondary" data-mens-fila="${eid}" data-mens-ativo="0" title="Tirar da fila">✕</button></div>` : ''}
-    </div>`;
+    </div>${inicioHtml(e.id)}`;
   };
-  const filaGrupo = (titulo, itens)=> itens.length ? `<div class="mens-fila-titulo">${titulo} (${itens.length})</div>` + itens.map(filaLinha).join('') : '';
-  poe('mens-fila', htmlFuturos + (!m.espera.length ? '' : (m.espera.some(e=> e.jogo)
-    ? filaGrupo('📋 Fila de espera · 1º horário', m.espera.filter(e=> e.jogo === 1))
-      + filaGrupo('📋 Fila de espera · 2º horário', m.espera.filter(e=> e.jogo === 2))
-      + filaGrupo('📋 Fila de espera · sem horário escolhido', m.espera.filter(e=> !e.jogo))
-    : filaGrupo('📋 Fila de espera para mensalista', m.espera))));
+  const filaDo = (h)=> m.espera.filter(e=> (e.jogo || 0) === h);
+  poe('mens-fila', htmlFuturos + area('fila', `📋 Fila de espera para mensalista (${m.espera.length})`, !m.espera.length ? '' : (m.espera.some(e=> e.jogo)
+    ? [1, 2, 0].map(h=> grupoH(h, filaDo(h).map(filaLinha).join(''), pessoas(filaDo(h).length) + ' esperando')).join('')
+    : m.espera.map(filaLinha).join(''))));
   // lista de pagamento do mês
   document.getElementById('mens-mes-rotulo').textContent = mensRotuloMes(mes);
   const ids = mensDoMes(m, mes).sort((a, b)=> mensNomeDe(a).localeCompare(mensNomeDe(b), 'pt-BR'));
@@ -11145,7 +11185,7 @@ function renderMensalistas(){
     <button type="button" class="btn secondary" data-mens-cobrar="copiar" title="Copiar a mensagem de cobrança"><i class="ti ti-copy"></i></button>` : '');
   const rotulos = { pago: '✅ pago', prazo: '🕒 no prazo', atrasado: '⚠️ atrasado', fora: '—' };
   const faltasNaJanela = computeFaltas(CHECKINS, hoje);
-  const htmlLista = ids.length ? ids.map(id=>{
+  const linhaDoMes = (id)=>{
     const p = getPlayer(id), sit = mensSituacao(m, id, mes, hoje), ativo = ativos.find(x=> x.id === id), eid = escapeHtml(id);
     const pg = sit === 'pago' ? m.pagos[mes][id] : null;
     const diferente = pg && Math.round(pg.valor * 100) !== Math.round(mensValorDoMes(m, mes) * 100);
@@ -11171,18 +11211,26 @@ function renderMensalistas(){
     } else if(MENS_HIST === id){
       const hist = mensHistorico(m, id, hoje.slice(0, 7), hoje, 12);
       const total = hist.reduce((s, h)=> s + finCentavos(h.valor), 0), nPagos = hist.filter(h=> h.situacao === 'pago').length;
+      // v27.7: o admin vê desde quando a pessoa é mensalista e pode mudar o início por aqui
+      const desdeHtml = ativo ? `<div class="mens-hist-total">Mensalista desde ${mensRotuloMes(ativo.desde.slice(0, 7))}${admin ? ` · <button type="button" class="mens-nome" data-mens-inicio="${eid}" title="Mudar o mês em que começa como mensalista">📅 mudar o início</button>` : ''}</div>` : '';
       extra = `<div class="mens-extra mens-hist">${hist.map(h=> `<span class="mens-chip ${h.situacao}" title="${rotulos[h.situacao]}">${h.situacao === 'pago' ? '✅' : h.situacao === 'atrasado' ? '⚠️' : h.situacao === 'prazo' ? '🕒' : '—'} ${mensRotuloMes(h.mes)}</span>`).join('')}
-        <div class="mens-hist-total">Últimos 12 meses: ${nPagos} ${nPagos === 1 ? 'mensalidade paga' : 'mensalidades pagas'} · ${finFormatar(total)}</div></div>`;
+        <div class="mens-hist-total">Últimos 12 meses: ${nPagos} ${nPagos === 1 ? 'mensalidade paga' : 'mensalidades pagas'} · ${finFormatar(total)}</div>${desdeHtml}</div>`;
     }
     return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
       <div class="removido-info"><div class="removido-nome"><button type="button" class="mens-nome" data-mens-hist="${eid}" title="Ver os últimos 12 meses">${escapeHtml(mensNomeDe(id))}</button> <span class="mens-chip ${sit}">${rotulos[sit]}</span>${ativo ? '' : ' <span class="mens-chip">saiu</span>'}${selos}</div>
         <div class="removido-jogos">${detalhe}</div></div>
       ${admin ? `<div class="mens-acoes">
-        ${ativo ? `<button type="button" class="btn secondary" data-mens-jogo="${eid}" data-mens-para="${ativo.jogo === 2 ? 1 : 2}" title="Horário preferido em dia com dois jogos (é nele que entra sozinho). Toque para trocar.">${ativo.jogo === 2 ? '2º' : '1º'} horário</button>` : ''}
+        ${ativo ? `<button type="button" class="btn secondary mens-hbtn h${ativo.jogo === 2 ? 2 : 1}" data-mens-jogo="${eid}" data-mens-para="${ativo.jogo === 2 ? 1 : 2}" title="Horário preferido em dia com dois jogos (é nele que entra sozinho). Toque para trocar.">${ativo.jogo === 2 ? '2º' : '1º'} horário</button>` : ''}
         <button type="button" class="btn${pg ? ' secondary' : ''}" data-mens-pago="${eid}" data-mens-marcar="${pg ? '0' : '1'}">${pg ? 'Desfazer' : 'Marcar pago'}</button>
         ${ativo ? `<button type="button" class="btn secondary" data-mens-definir="${eid}" data-mens-ativo="0" title="Tirar dos mensalistas">✕</button>` : ''}</div>` : ''}
-    </div>${extra}`;
-  }).join('') : `<div class="removido-jogos" style="padding:8px 0;">Nenhum mensalista em ${mensRotuloMes(mes)}.${admin ? ' Use a busca acima para lançar o primeiro.' : ''}</div>`;
+    </div>${extra}${inicioHtml(id)}`;
+  };
+  // horário de cada um no mês: o de hoje, ou o que tinha quando saiu
+  const horarioDe = (id)=>{ const x = ativos.find(a=> a.id === id) || m.lista.filter(a=> a.id === id).pop(); return x && x.jogo === 2 ? 2 : 1; };
+  const idsDo = (h)=> ids.filter(id=> horarioDe(id) === h);
+  const htmlLista = ids.length ? (dois
+    ? [1, 2].map(h=> grupoH(h, idsDo(h).map(linhaDoMes).join(''), idsDo(h).filter(id=> mensPago(m, mes, id)).length + ' de ' + idsDo(h).length + (idsDo(h).length === 1 ? ' pagou' : ' pagaram'))).join('')
+    : ids.map(linhaDoMes).join('')) : `<div class="removido-jogos" style="padding:8px 0;">Nenhum mensalista em ${mensRotuloMes(mes)}.${admin ? ' Use a busca acima para lançar o primeiro.' : ''}</div>`;
   poe('mens-lista', htmlLista);
   // total do ano do mês mostrado
   const ano = mes.slice(0, 4);
@@ -11504,7 +11552,26 @@ document.getElementById('mensalistas-corpo').addEventListener('click', async (e)
   }
   const hist = e.target.closest('[data-mens-hist]');
   if(hist){ MENS_HIST = MENS_HIST === hist.dataset.mensHist ? '' : hist.dataset.mensHist; MENS_PAGANDO = ''; return renderMensalistas(); }
-  if(e.target.closest('[data-mens-cancelar]')){ MENS_PAGANDO = ''; return renderMensalistas(); }
+  if(e.target.closest('[data-mens-cancelar]')){ MENS_PAGANDO = ''; MENS_INICIO = ''; return renderMensalistas(); }
+  // v27.7: abrir a escolha do mês de início (de quem já foi lançado) e confirmar (lançar ou mudar o início)
+  const abreInicio = e.target.closest('[data-mens-inicio]');
+  if(abreInicio){ MENS_INICIO = MENS_INICIO === abreInicio.dataset.mensInicio ? '' : abreInicio.dataset.mensInicio; MENS_PAGANDO = ''; return renderMensalistas(); }
+  const okInicio = e.target.closest('[data-mens-inicio-ok]');
+  if(okInicio){
+    const id = okInicio.dataset.mensInicioOk, nome = mensNomeDe(id), hojeIso = hojeLocalIso(), mesHoje = hojeIso.slice(0, 7);
+    const desdeMes = okInicio.closest('.mens-extra').querySelector('[data-mens-inicio-mes]').value;
+    const era = mensAtivos(MENSALISTAS).find(x=> x.id === id);
+    if(era && era.desde <= hojeIso && desdeMes === mesHoje){ MENS_INICIO = ''; return renderMensalistas(); } // já começou e ficou no mês de agora: nada a mudar
+    okInicio.disabled = true;
+    if(await mensPost('definirMensalista', { jogadorId: id, ativo: true, desdeMes })){
+      MENS_INICIO = '';
+      if(!era) MENS_INICIO_MES = desdeMes;
+      renderMensalistas();
+      mostrarToast(era ? 'Início de ' + nome + ' como mensalista: ' + (desdeMes > mesHoje ? mensRotuloMes(desdeMes) : 'já neste mês') + '.'
+        : (desdeMes > mesHoje ? nome + ' será mensalista a partir de ' + mensRotuloMes(desdeMes) + '.' : nome + ' agora é mensalista.'), 'sucesso');
+    } else okInicio.disabled = false;
+    return;
+  }
   const jogo = e.target.closest('[data-mens-jogo]');
   if(jogo){
     const id = jogo.dataset.mensJogo, para = Number(jogo.dataset.mensPara);
@@ -11525,12 +11592,13 @@ document.getElementById('mensalistas-corpo').addEventListener('click', async (e)
   const definir = e.target.closest('[data-mens-definir]');
   if(definir){
     const id = definir.dataset.mensDefinir, ativo = definir.dataset.mensAtivo === '1', nome = mensNomeDe(id);
-    if(!ativo && !confirm('Tirar ' + nome + ' dos mensalistas?\n\nA partir de hoje volta a ser avulso: não entra mais sozinho no check-in e paga o valor do dia. O que já foi pago continua registrado.')) return;
+    // v27.7: "Lançar" não lança direto: abre a escolha do mês em que a pessoa começa
+    if(ativo){ MENS_INICIO = MENS_INICIO === id ? '' : id; MENS_PAGANDO = ''; return renderMensalistas(); }
+    if(!confirm('Tirar ' + nome + ' dos mensalistas?\n\nA partir de hoje volta a ser avulso: não entra mais sozinho no check-in e paga o valor do dia. O que já foi pago continua registrado.')) return;
     definir.disabled = true;
-    const desdeMes = ativo ? document.getElementById('mens-desde').value : ''; // começa já ou só num mês que vem
-    if(await mensPost('definirMensalista', Object.assign({ jogadorId: id, ativo }, desdeMes ? { desdeMes } : {}))){
-      const proximo = !ativo && MENSALISTAS.espera.length ? ' Próximo da fila de espera: ' + mensNomeDe(MENSALISTAS.espera[0].id) + '.' : '';
-      mostrarToast(ativo ? (desdeMes ? nome + ' será mensalista a partir de ' + mensRotuloMes(desdeMes) + '.' : nome + ' agora é mensalista.') : nome + ' saiu dos mensalistas.' + proximo, 'sucesso');
+    if(await mensPost('definirMensalista', { jogadorId: id, ativo: false })){
+      const proximo = MENSALISTAS.espera.length ? ' Próximo da fila de espera: ' + mensNomeDe(MENSALISTAS.espera[0].id) + '.' : '';
+      mostrarToast(nome + ' saiu dos mensalistas.' + proximo, 'sucesso');
     } else definir.disabled = false;
     return;
   }

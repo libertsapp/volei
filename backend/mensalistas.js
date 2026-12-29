@@ -306,7 +306,15 @@ export async function definirMensalista(deps, b, auth) {
     if (atual) {
       const mudou = {};
       if (jogoPedido && atual.jogo !== jogoPedido) { atual.jogo = jogoPedido; mudou.jogo = jogoPedido; }
-      if (desdeMes && atual.desde > hoje && atual.desde !== desde) { atual.desde = desde; mudou.desde = desde; } // ainda não começou: dá pra trocar o mês
+      // o mês de início é sempre editável (v27.7): quem ainda não começou troca à vontade; quem já começou pode ser adiado
+      // para um mês que vem, desde que não exista mensalidade paga nos meses que deixariam de valer
+      if (desdeMes && atual.desde !== desde && (atual.desde > hoje || desde > hoje)) {
+        if (atual.desde <= hoje) {
+          const pago = Object.keys(m.pagos).filter((k) => k >= atual.desde.slice(0, 7) && k < desdeMes && m.pagos[k] && m.pagos[k][id]).sort()[0];
+          if (pago) return { error: 'A mensalidade de ' + pago.slice(5, 7) + '/' + pago.slice(0, 4) + ' já está paga. Desfaça esse pagamento antes de adiar o início.' };
+        }
+        atual.desde = desde; mudou.desde = desde;
+      }
       if (Object.keys(mudou).length) {
         await gravar(deps, m);
         await log(deps, auth, 'definirMensalista', { jogadorId: id, jogadorNome: nomeDoJogador(jogador), ativo: true, ...mudou });

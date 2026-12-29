@@ -193,6 +193,11 @@ v27.4: aviso de vencimento 5 dias antes (pedido do usuário; eram 3): `MENS_AVIS
 pagar que vence em até 5 dias (olha o atual e o próximo, por causa do antecipado); alimenta o quadro "Seu resumo" (`mensal.vence`) e o
 cartão Minha mensalidade. Pagar antes sempre foi liberado (mês atual e o próximo): nada mudou nisso.
 
+v27.7: mês de início escolhido pessoa por pessoa ao tocar em "Lançar" (busca ou fila; caixinha `inicioHtml`, estado `MENS_INICIO`) e sempre
+editável (pedido do usuário): `definirMensalista` com `desdeMes` também adia quem JÁ começou, menos quando há mensalidade paga nos meses que
+deixariam de valer (primeiro desfaz o pagamento). A tela do admin ficou em quadros (`.mens-area`) e separada por horário (`.mens-grupo h1/h2`:
+1º azul, 2º laranja) quando `mensDoisHorarios(m)`.
+
 ## Campeonatos internos (v26.0 no Terça, 2026-12-28)
 
 Página `Campeonatos` (`view-campeonatos`). Sem SQL novo: cada campeonato é um JSON na própria chave `campeonato:<id>` da tabela

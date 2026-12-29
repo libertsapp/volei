@@ -552,6 +552,23 @@ await ta('v25.3 — início em mês futuro: guarda a vaga, mas só é mensalista
   // "este mês" = hoje, como sempre
   r = await b.adm('definirMensalista', { jogadorId: 'p4', ativo: true, desdeMes: '2026-12' });
   assert.equal(r.mensalistas.lista[0].desde, '2026-12-05');
+  // v27.7: o início é sempre editável. Quem já começou pode ser adiado para um mês que vem...
+  r = await b.adm('definirMensalista', { jogadorId: 'p4', ativo: true, desdeMes: '2027-02' });
+  assert.equal(r.mensalistas.lista[0].desde, '2027-02-01');
+  // ...e voltar para este mês
+  r = await b.adm('definirMensalista', { jogadorId: 'p4', ativo: true, desdeMes: '2026-12' });
+  assert.equal(r.mensalistas.lista[0].desde, '2026-12-05');
+  // já começou e o mês escolhido é o de agora: nada muda (o dia de início não anda)
+  hoje = '2026-12-20';
+  r = await b.adm('definirMensalista', { jogadorId: 'p4', ativo: true, desdeMes: '2026-12' });
+  assert.equal(r.mensalistas.lista[0].desde, '2026-12-05');
+  // com mês pago no caminho, não adia (primeiro desfaz o pagamento)
+  await b.adm('marcarMensalidade', { jogadorId: 'p4', mes: '2026-12', pago: true });
+  assert.match((await b.adm('definirMensalista', { jogadorId: 'p4', ativo: true, desdeMes: '2027-01' })).error, /já está paga/);
+  await b.adm('marcarMensalidade', { jogadorId: 'p4', mes: '2026-12', pago: false });
+  r = await b.adm('definirMensalista', { jogadorId: 'p4', ativo: true, desdeMes: '2027-01' });
+  assert.equal(r.mensalistas.lista[0].desde, '2027-01-01');
+  hoje = '2026-12-05';
 });
 
 await ta('v25.3 — lembrete de vencimento não cobra mês em que a pessoa ainda não era mensalista', async () => {
