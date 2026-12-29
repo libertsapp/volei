@@ -198,6 +198,13 @@ editável (pedido do usuário): `definirMensalista` com `desdeMes` também adia 
 deixariam de valer (primeiro desfaz o pagamento). A tela do admin ficou em quadros (`.mens-area`) e separada por horário (`.mens-grupo h1/h2`:
 1º azul, 2º laranja) quando `mensDoisHorarios(m)`.
 
+v27.8: lançamento automático por horário (pedido do usuário; MUDA o que a v26.1 dizia do dia de um horário só). Com dois jogos no dia, o
+mensalista do 1º horário entra no jogo que começa MAIS CEDO e o do 2º no mais tarde (`jogoDoMensalista` compara os horários: o "jogo 2" pode
+ser o mais cedo). Com um jogo só, entram só os do 1º horário; os do 2º ficam em `mensalistasPendentes` (chave própria da `config`:
+`{ data, ids }`; vai pro app em `mensalistas.pendentes` → `MENS_PENDENTES`) até quem organiza tocar em "Trazer todos os mensalistas" no
+Check-in (`trazerMensalistas`, organizador e admin) ou criar o 2º jogo (`moverMensalistasParaJogo2` também lança os pendentes). Quem é do 2º
+horário e paga atrasado com o check-in aberto num dia de um jogo só entra nos pendentes, não na lista.
+
 ## Campeonatos internos (v26.0 no Terça, 2026-12-28)
 
 Página `Campeonatos` (`view-campeonatos`). Sem SQL novo: cada campeonato é um JSON na própria chave `campeonato:<id>` da tabela

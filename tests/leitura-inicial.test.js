@@ -26,6 +26,7 @@ function ambiente(respostas) {
     let DATA, SETTINGS = {}, PERFIS_PUBLICOS, CHECKINS, FINANCEIRO, JOGO_ATIVO, LIGA;
     const finNormalizar = f => f || {}; const reconstituirConvidadosDosCheckins = () => {};
     let MENSALISTAS; const mensNormalizar = m => m || {}; // mensalistas (v25.0): aplicarDados guarda o bloco
+    let MENS_PENDENTES; const mensPendentesDe = () => []; // v27.8: quem ficou fora do check-in por ser do 2º horário
     const amiNormalizar = l => l || {}; // amistosos (v17.0): aplicarDados guarda o bloco "liga
     const jogosDoDia = () => [{ numero: 1 }];
     const aplicarLogo = () => {}; // logo do grupo (v18.3): mexe no cabeçalho, fora do escopo deste teste

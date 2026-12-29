@@ -31,6 +31,7 @@ import { CAMINHO_DO_COFRE } from './cofre.js';
 // própria pessoa e o admin abrem. Enviar marca também o "já paguei"; a baixa segue só do admin. Guardado por 12 meses.
 
 export const CHAVE = 'mensalistas';
+export const CHAVE_PENDENTES = 'mensalistasPendentes'; // { data, ids }: mensalistas do 2º horário que não entraram porque o dia só tem um jogo (v27.8)
 export const CHAVE_LANCADO = 'mensalistasLancadosEm'; // data do check-in em que os mensalistas já foram lançados (uma vez por data)
 export const MESES_GUARDADOS = 24;
 const MAXIMO = 99999999.99;
@@ -213,8 +214,20 @@ export function blocoMensalistas(t) {
     comprovantes[mes] = {};
     for (const id of Object.keys(m.comprovantes[mes])) { const c = m.comprovantes[mes][id]; comprovantes[mes][id] = { caminho: '', tipo: c.tipo, em: c.em }; }
   }
-  return { valor: m.valor, dia: m.dia, antecipado: m.antecipado, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos: m.avisos, ausentes: m.ausentes, comprovantes };
+  // 🕗 quem ficou de fora do check-in ABERTO por ser do 2º horário num dia de um jogo só (o app mostra o botão "trazer todos")
+  const pend = lerPendentes(t);
+  const pendentes = pend.data && pend.data === texto(mapearConfig(t.config).checkinDataAberta) ? pend.ids : [];
+  return { valor: m.valor, dia: m.dia, antecipado: m.antecipado, limite: m.limite, pix: m.pix, valores: m.valores, lista: m.lista, espera: m.espera, pagos, avisos: m.avisos, ausentes: m.ausentes, comprovantes, pendentes };
 }
+function lerPendentes(t) {
+  const linha = (t.config || []).find((c) => c.chave === CHAVE_PENDENTES);
+  try {
+    const v = JSON.parse(texto(linha && linha.valor) || '{}') || {};
+    return { data: /^\d{4}-\d{2}-\d{2}$/.test(texto(v.data)) ? texto(v.data) : '', ids: Array.isArray(v.ids) ? v.ids.map(String) : [] };
+  } catch { return { data: '', ids: [] }; }
+}
+const gravarPendentes = (deps, data, ids) => deps.repo.gravarConfig([{ chave: CHAVE_PENDENTES, valor: JSON.stringify({ data, ids }) }]);
+const temDoisJogos = (t, data) => { const j2 = mapearConfig(t.config).checkinJogo2; return !!(j2 && texto(j2.data) === data); };
 
 // ---------- gravação ----------
 const agora = (deps) => deps.relogio().toISOString();
@@ -494,25 +507,55 @@ export async function removerReajusteMensalidade(deps, b, auth) {
   return ok(deps);
 }
 
-// 2º jogo criado DEPOIS de o check-in abrir (v25.2): quem prefere o 2º horário já tinha entrado sozinho no 1º. Leva pro
-// 2º só quem entrou pelo lançamento automático (id "mens-...") e ainda está no jogo 1 — quem se moveu ou entrou à mão fica.
+// 2º jogo criado DEPOIS de o check-in abrir (v25.2; v27.8). Duas coisas acontecem:
+// 1) quem entrou pelo lançamento automático (id "mens-...") e ainda está no jogo 1, mas cujo horário agora é o jogo 2,
+//    vai pra ele — quem se moveu ou entrou à mão fica;
+// 2) os mensalistas do 2º horário que tinham ficado de fora (dia de um jogo só) entram agora, cada um no seu jogo.
 export async function moverMensalistasParaJogo2(deps, data) {
   const t = await deps.repo.lerTudo();
   if (!(t.config || []).some((c) => c.chave === CHAVE)) return 0;
-  const prefere2 = new Set(mensAtivos(lerMensalistas(t)).filter((x) => x.jogo === 2).map((x) => x.id));
+  const m = lerMensalistas(t), ativos = mensAtivos(m);
   let movidos = 0;
   for (const c of (t.checkins || [])) {
     if (texto(c.data) !== data || (Number(c.jogo) || 1) !== 1 || !texto(c.id).startsWith('mens-' + data + '-')) continue;
-    if (!prefere2.has(texto(c.jogador_id))) continue;
+    const x = ativos.find((a) => a.id === texto(c.jogador_id));
+    if (!x || jogoDoMensalista(t, data, x) !== 2) continue;
     if (await deps.repo.moverCheckinDeJogo(c.id, 2)) movidos++;
   }
-  return movidos;
+  return movidos + await lancarPendentes(deps, t, m, data);
+}
+// põe na lista quem estava esperando (pendentes) e zera a espera. Devolve quantos entraram.
+async function lancarPendentes(deps, t, m, data) {
+  const pend = lerPendentes(t);
+  if (pend.data !== data || !pend.ids.length) return 0;
+  await gravarPendentes(deps, data, []);
+  const ativos = mensAtivos(m);
+  let lancados = 0;
+  for (const id of pend.ids) {
+    const x = ativos.find((a) => a.id === id);
+    if (x && mensCoberto(m, data, id) && await lancarUmNoCheckin(deps, t, data, x)) lancados++;
+  }
+  if (lancados) await aposAdicionarCheckin(deps, data);
+  return lancados;
+}
+// 🕗 "Trazer todos os mensalistas" (v27.8): em dia de um jogo só, quem é do 2º horário não entra sozinho; quem organiza
+// decide trazer todos pra lista do único jogo (quem passar das vagas fica na espera do dia).
+export async function trazerMensalistas(deps, b, auth) {
+  const t = await deps.repo.lerTudo();
+  const data = texto(mapearConfig(t.config).checkinDataAberta);
+  if (!ehData(data) || lerPendentes(t).data !== data || !lerPendentes(t).ids.length) return { error: 'Não há mensalistas esperando para entrar neste check-in.' };
+  const trazidos = await lancarPendentes(deps, t, lerMensalistas(t), data);
+  await log(deps, auth, 'trazerMensalistas', { data, trazidos });
+  return { ...(await ok(deps)), trazidos };
 }
 
-// em qual jogo o mensalista entra sozinho: no horário preferido dele, se o dia tem mesmo dois jogos; senão, no único
+// em qual jogo o mensalista entra sozinho, se o dia tem mesmo dois jogos: o do 1º horário no jogo que começa MAIS CEDO e
+// o do 2º no mais tarde (o "jogo 2" do dia pode ter sido marcado pra antes do jogo 1; v27.8). Com um jogo só, nele.
 function jogoDoMensalista(t, data, x) {
-  const j2 = mapearConfig(t.config).checkinJogo2;
-  return x && x.jogo === 2 && j2 && texto(j2.data) === data ? 2 : 1;
+  const cfg = mapearConfig(t.config), j2 = cfg.checkinJogo2;
+  if (!j2 || texto(j2.data) !== data) return 1;
+  const cedo = texto(j2.horario) < texto(cfg.checkinHorario) ? 2 : 1;
+  return x && x.jogo === 2 ? (cedo === 1 ? 2 : 1) : cedo;
 }
 // põe UM mensalista na lista do dia (se ainda não está em nenhum jogo dele). true = entrou.
 async function lancarUmNoCheckin(deps, t, data, x) {
@@ -568,9 +611,16 @@ export async function marcarMensalidade(deps, b, auth) {
     let entrou = '';
     const ativo = mensAtivos(m).find((x) => x.id === id);
     if (ativo && ehData(dataAberta) && dataAberta >= hojeBrasil(deps.relogio()) && mensMesDe(dataAberta) === mes
-        && !cobertoAntes && mensCoberto(m, dataAberta, id) && await lancarUmNoCheckin(deps, t, dataAberta, ativo)) {
-      entrou = dataAberta;
-      await aposAdicionarCheckin(deps, dataAberta);
+        && !cobertoAntes && mensCoberto(m, dataAberta, id)) {
+      if (!temDoisJogos(t, dataAberta) && ativo.jogo === 2) {
+        // dia de um jogo só e a pessoa é do 2º horário: fica esperando o "trazer todos" (ou o 2º jogo), como os outros
+        const pend = lerPendentes(t);
+        const naLista = (t.checkins || []).some((c) => texto(c.data) === dataAberta && texto(c.jogador_id) === id);
+        if (!naLista) await gravarPendentes(deps, dataAberta, [...new Set([...(pend.data === dataAberta ? pend.ids : []), id])]);
+      } else if (await lancarUmNoCheckin(deps, t, dataAberta, ativo)) {
+        entrou = dataAberta;
+        await aposAdicionarCheckin(deps, dataAberta);
+      }
     }
     const r = await ok(deps);
     return entrou ? { ...r, entrouNoCheckin: entrou } : r;
@@ -585,8 +635,9 @@ export async function marcarMensalidade(deps, b, auth) {
   return ok(deps);
 }
 
-// Check-in aberto numa data: os mensalistas em dia entram sozinhos na lista (no horário preferido de cada um, quando o
-// dia tem dois jogos; senão no jogo 1), UMA vez por data (a marca é gravada
+// Check-in aberto numa data: os mensalistas em dia entram sozinhos na lista. Com dois jogos no dia, os do 1º horário no
+// jogo mais cedo e os do 2º no mais tarde; com um jogo só, entram os do 1º horário e os do 2º ficam esperando (pendentes)
+// até quem organiza tocar em "trazer todos" ou criar o 2º jogo (v27.8). UMA vez por data (a marca é gravada
 // antes — quem tirou o nome pra ceder a vaga não volta se o check-in for salvo de novo). Primeiro quem já pagou o mês, na
 // ordem em que pagou; depois quem ainda está na tolerância, na ordem da lista. Data antiga (correção) não lança ninguém.
 // Devolve quantos entraram. Quem chama (configuracoes.js) roda depois o gancho do financeiro.
@@ -606,8 +657,10 @@ export async function lancarMensalistasNoCheckin(deps, data) {
   const emDia = mensAtivos(m).filter((x) => mensCoberto(m, data, x.id) && !ausentes.has(x.id));
   const quando = (x) => (mensPago(m, mes, x.id) ? m.pagos[mes][x.id].em || '0' : '9999');
   emDia.sort((a, b) => (quando(a) < quando(b) ? -1 : quando(a) > quando(b) ? 1 : 0)); // sort estável: empate mantém a ordem da lista
+  const dois = temDoisJogos(t, data);
+  await gravarPendentes(deps, data, dois ? [] : emDia.filter((x) => x.jogo === 2).map((x) => x.id));
   let lancados = 0;
-  for (const x of emDia) if (await lancarUmNoCheckin(deps, t, data, x)) lancados++;
+  for (const x of emDia) if ((dois || x.jogo !== 2) && await lancarUmNoCheckin(deps, t, data, x)) lancados++;
   return lancados;
 }
 

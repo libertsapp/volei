@@ -65,6 +65,7 @@ export const PERMISSOES = {
   removerComprovanteMensalidade: ['jogador', 'organizador', 'admin'],
   ausenciaMensalista:      ['jogador', 'organizador', 'admin'], // 🙅 "não vou no próximo jogo", pela própria conta
   removerReajusteMensalidade: ['admin'],
+  trazerMensalistas:       ['organizador', 'admin'], // 🕗 traz pro check-in os mensalistas do 2º horário em dia de um jogo só (v27.8)
   // 🏆 campeonatos internos (v26.0): quem organiza cria, lança placar e transmite; sumir com um campeonato é só do admin
   criarCampeonato:             ['organizador', 'admin'],
   editarTimeCampeonato:        ['organizador', 'admin'],

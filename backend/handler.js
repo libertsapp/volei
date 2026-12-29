@@ -38,7 +38,7 @@ import { comTrava } from './trava.js';
 import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
 import { lerBlocoLances, lerLancesAoVivo, marcarLance, desfazerLance, encerrarJogo } from './lances.js';
 import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
-import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, removerReajusteMensalidade, enviarComprovanteMensalidade, verComprovanteMensalidade, removerComprovanteMensalidade } from './mensalistas.js';
+import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, trazerMensalistas, removerReajusteMensalidade, enviarComprovanteMensalidade, verComprovanteMensalidade, removerComprovanteMensalidade } from './mensalistas.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
 
 const naoDisponivel = (acao) => ({ error: 'Esta ação ainda não está disponível na versão Supabase (' + acao + ').' });
@@ -230,6 +230,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           case 'verComprovanteMensalidade': return await verComprovanteMensalidade(deps, b, auth); // só a própria pessoa e o admin (conferido lá dentro)
           case 'removerComprovanteMensalidade': return await travar(() => removerComprovanteMensalidade(deps, b, auth));
           case 'ausenciaMensalista': return await travar(() => ausenciaMensalista(deps, b, auth)); // 🙅 "não vou no próximo jogo"
+          case 'trazerMensalistas': return await travar(() => trazerMensalistas(deps, b, auth)); // 🕗 dia de um jogo só: traz os do 2º horário (v27.8)
           case 'removerReajusteMensalidade': return await travar(() => removerReajusteMensalidade(deps, b, auth));
           case 'marcarMensalidade': return await travar(() => marcarMensalidade(deps, b, auth));
           // 🏆 campeonatos internos (v26.0): tudo sob a trava (cada campeonato é um JSON só, regravado inteiro)

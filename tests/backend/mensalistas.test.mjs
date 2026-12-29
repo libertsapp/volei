@@ -76,7 +76,7 @@ await ta('configuração: valor e dia; dia fora de 1 a 28 e valor negativo são 
   assert.match((await adm('salvarMensalistasConfig', { valor: -1, dia: 10 })).error, /maior ou igual/);
   const r = await adm('salvarMensalistasConfig', { valor: '80,50', dia: 10 });
   assert.equal(r.status, 'ok');
-  assert.deepEqual(r.mensalistas, { valor: 80.5, dia: 10, antecipado: false, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {} });
+  assert.deepEqual(r.mensalistas, { valor: 80.5, dia: 10, antecipado: false, limite: 0, pix: '', valores: [], lista: [], espera: [], pagos: {}, avisos: {}, ausentes: [], comprovantes: {}, pendentes: [] });
   assert.deepEqual((await h.get()).mensalistas, r.mensalistas);
 });
 
@@ -325,7 +325,7 @@ await ta('pagou com o check-in aberto: quem estava atrasado entra na lista na ho
   assert.equal(r.entrouNoCheckin, undefined);
 });
 
-await ta('horário preferido: em dia com dois jogos cada mensalista entra no seu horário; com um jogo só, todos no jogo 1', async () => {
+await ta('horário preferido: com dois jogos, 1º horário no jogo mais cedo e 2º no mais tarde; com um jogo só, os do 2º esperam o "trazer todos" (v27.8)', async () => {
   hoje = '2026-12-05';
   const { adm, h, repo } = await novo();
   await adm('salvarMensalistasConfig', { valor: 80, dia: 10 });
@@ -338,15 +338,55 @@ await ta('horário preferido: em dia com dois jogos cada mensalista entra no seu
   r = await adm('definirMensalista', { jogadorId: 'p3', ativo: true, jogo: 1 });
   assert.equal(r.mensalistas.lista.filter((x) => x.id === 'p3').length, 1);
   assert.equal(r.mensalistas.lista.find((x) => x.id === 'p3').jogo, 1);
-  // dia com um jogo só
+  // dia com um jogo só: entra quem é do 1º horário; o do 2º fica esperando
   await abrir(adm, '2026-12-08');
-  let ck = (await h.get()).checkins.filter((c) => c.data === '2026-12-08' && (c.jogadorId === 'p3' || c.jogadorId === 'p4'));
-  assert.deepEqual(ck.map((c) => [c.jogadorId, c.jogo]).sort(), [['p3', 1], ['p4', 1]]);
+  const doDia = async (data) => (await h.get()).checkins.filter((c) => c.data === data && (c.jogadorId === 'p3' || c.jogadorId === 'p4')).map((c) => [c.jogadorId, c.jogo]).sort();
+  assert.deepEqual(await doDia('2026-12-08'), [['p3', 1]]);
+  assert.deepEqual((await h.get()).mensalistas.pendentes, ['p4']);
+  // quem organiza traz todos (a permissão por perfil é conferida na matriz de permissões)
+  r = await adm('trazerMensalistas', {});
+  assert.equal(r.trazidos, 1);
+  assert.deepEqual(r.mensalistas.pendentes, []);
+  assert.deepEqual(await doDia('2026-12-08'), [['p3', 1], ['p4', 1]]);
+  assert.match((await adm('trazerMensalistas', {})).error, /Não há mensalistas esperando/);
+  // o 2º jogo nasce depois (mais tarde): quem foi trazido e é do 2º horário vai pra ele
+  await adm('salvarJogo2', { jogo2: { data: '2026-12-08', horario: '21:30', vagas: 12, travado: false } });
+  assert.deepEqual(await doDia('2026-12-08'), [['p3', 1], ['p4', 2]]);
+  let ck;
   // dia com dois jogos: o 2º jogo já existe quando o check-in abre
   await repo.gravarConfig([{ chave: 'checkinJogo2Data', valor: '2026-12-09' }, { chave: 'checkinJogo2Horario', valor: '21:00' }, { chave: 'checkinJogo2Vagas', valor: '12' }]);
   await abrir(adm, '2026-12-09');
   ck = (await h.get()).checkins.filter((c) => c.data === '2026-12-09' && (c.jogadorId === 'p3' || c.jogadorId === 'p4'));
   assert.deepEqual(ck.map((c) => [c.jogadorId, c.jogo]).sort(), [['p3', 1], ['p4', 2]]);
+  assert.deepEqual((await h.get()).mensalistas.pendentes, []);
+  // o "jogo 2" marcado pra ANTES do jogo 1 (19:00 x 20:00): o 1º horário é o mais cedo, então p3 vai pro jogo 2 e p4 pro 1
+  await repo.gravarConfig([{ chave: 'checkinJogo2Data', valor: '2026-12-10' }, { chave: 'checkinJogo2Horario', valor: '19:00' }, { chave: 'checkinJogo2Vagas', valor: '12' }]);
+  await abrir(adm, '2026-12-10');
+  assert.deepEqual(await doDia('2026-12-10'), [['p3', 2], ['p4', 1]]);
+});
+
+await ta('v27.8 — um jogo só: quem é do 2º horário e paga atrasado com o check-in aberto fica esperando; o 2º jogo criado depois traz todos', async () => {
+  hoje = '2026-12-05';
+  const { adm, h } = await novo();
+  await adm('salvarMensalistasConfig', { valor: 80, dia: 10 });
+  await adm('definirMensalista', { jogadorId: 'p3', ativo: true, jogo: 2 });
+  await adm('definirMensalista', { jogadorId: 'p4', ativo: true, jogo: 2 });
+  await adm('marcarMensalidade', { jogadorId: 'p3', mes: '2026-12', pago: true });
+  hoje = '2026-12-15'; // p4 está atrasado
+  await abrir(adm, '2026-12-15');
+  assert.deepEqual(await naLista(h, '2026-12-15'), []);
+  assert.deepEqual((await h.get()).mensalistas.pendentes, ['p3']);
+  const r = await adm('marcarMensalidade', { jogadorId: 'p4', mes: '2026-12', pago: true });
+  assert.equal(r.entrouNoCheckin, undefined);
+  assert.deepEqual(r.mensalistas.pendentes, ['p3', 'p4']);
+  // abrir de novo (salvar ajustes) não muda nada: o lançamento é uma vez por data
+  await abrir(adm, '2026-12-15');
+  assert.deepEqual((await h.get()).mensalistas.pendentes, ['p3', 'p4']);
+  // criar o 2º jogo (mais tarde) põe os dois nele
+  await adm('salvarJogo2', { jogo2: { data: '2026-12-15', horario: '21:30', vagas: 12, travado: false } });
+  const ck = (await h.get()).checkins.filter((c) => c.data === '2026-12-15').map((c) => [c.jogadorId, c.jogo]).sort();
+  assert.deepEqual(ck, [['p3', 2], ['p4', 2]]);
+  assert.deepEqual((await h.get()).mensalistas.pendentes, []);
 });
 
 await ta('fila de espera de mensalista: entra, não repete, sai ao virar mensalista; só admin', async () => {
@@ -509,10 +549,10 @@ await ta('2º jogo criado depois de abrir o check-in: quem prefere o 2º horári
   await abrir(adm, '2026-12-15');
   await adm('addCheckin', { checkin: { id: 'manual-p2', data: '2026-12-15', jogadorId: 'p2', jogadorNome: 'Bruno', jogo: 1 } });
   const jogos = async () => (await h.get()).checkins.filter((c) => c.data === '2026-12-15' && ['p2', 'p3', 'p4'].includes(c.jogadorId)).map((c) => [c.jogadorId, c.jogo]).sort();
-  assert.deepEqual(await jogos(), [['p2', 1], ['p3', 1], ['p4', 1]]);
+  assert.deepEqual(await jogos(), [['p2', 1], ['p3', 1]]); // v27.8: p4 (2º horário) espera, o dia só tem um jogo
   const r = await adm('salvarJogo2', { jogo2: { data: '2026-12-15', horario: '21:30', vagas: 12, travado: false } });
   assert.equal(r.status, 'ok');
-  assert.deepEqual(await jogos(), [['p2', 1], ['p3', 1], ['p4', 2]]); // só o p4 (automático + prefere o 2º) mudou
+  assert.deepEqual(await jogos(), [['p2', 1], ['p3', 1], ['p4', 2]]); // p4 entra direto no 2º; p2 (entrou à mão) fica onde estava
   // salvar o 2º jogo de novo (mudar vagas) não mexe em mais ninguém
   await adm('moverCheckin', { id: 'mens-2026-12-15-p4', paraJogo: 1 });
   await adm('salvarJogo2', { jogo2: { data: '2026-12-15', horario: '21:30', vagas: 14, travado: false } });
