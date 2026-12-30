@@ -4026,6 +4026,12 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>30/12/2026 — v28.1: ◀️ Botão voltar fecha o que está aberto</summary>
+          <div>
+            <p style="line-height:1.6;">O <strong>voltar do celular</strong> agora funciona como nas redes sociais: com um <strong>story</strong>, os <strong>comentários</strong>, o perfil de um jogador, a busca, o menu <strong>Mais</strong> ou o placar deitado abertos, ele <strong>fecha só aquilo</strong> e você continua na mesma tela. Antes, ele trocava de tela ou saía do app. Com nada aberto, segue como sempre: volta pra tela anterior e, no Início, sai.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>30/12/2026 — v28.0: 📱 Início com cara de rede social</summary>
           <div>
             <p style="line-height:1.6;">O <strong>Início</strong> ganhou uma faixa de <strong>círculos</strong> no topo, como os stories: 📢 <strong>Avisos</strong>, 🎂 <strong>Aniversários</strong>, 📣 <strong>Mural</strong> (com as fotos da galera), ⚔️ <strong>Rivalidades</strong>, 🏐 <strong>Presença</strong>, 🏅 <strong>Recordes</strong> e 🏆 <strong>Temporada</strong>. Toque num círculo e ele abre em <strong>tela cheia</strong>, passando sozinho de uma tela pra outra e depois pro próximo círculo. Toque na direita pra avançar, na esquerda pra voltar, segure pra pausar e arraste pra baixo (ou toque no ✕) pra sair. O anel fica cinza no que você já viu.</p>
@@ -4941,7 +4947,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 28.0">v28.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 28.1">v28.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -10422,7 +10428,13 @@ function telaMudou(view){
   window.scrollTo(0, 0);
   if(HISTORICO_SEM_REGISTRAR) return;
   const atual = location.hash.replace(/^#/, '') || 'dashboard';
-  if(atual !== view){ try { history.pushState({ tela: view }, '', '#' + view); } catch(e){ /* endereço bloqueado (arquivo local): segue sem histórico */ } }
+  if(atual !== view){
+    try {
+      // (v28.1) havia janela aberta (busca, menu Mais, perfil): a entrada dela no histórico passa a ser a da tela nova
+      if(CAMADAS_NO_HISTORICO > 0){ CAMADAS_NO_HISTORICO = 0; history.replaceState({ tela: view }, '', '#' + view); }
+      else history.pushState({ tela: view }, '', '#' + view);
+    } catch(e){ /* endereço bloqueado (arquivo local): segue sem histórico */ }
+  }
 }
 function abrirTelaDoEndereco(){
   const v = telaDoEndereco(location.hash, telasDoMenu()) || (location.hash ? '' : 'dashboard');
@@ -10431,11 +10443,74 @@ function abrirTelaDoEndereco(){
   try { abrirTelaVia(v); } finally { HISTORICO_SEM_REGISTRAR = false; }
 }
 window.addEventListener('popstate', ()=>{
+  if(camadasVoltar()) return; // (v28.1) fechou uma janela aberta por cima: a tela fica onde está
   if(document.getElementById('busca-fundo')) buscaFechar();
   document.getElementById('simbolos-fundo')?.remove();
   fecharMaisSheet();
   abrirTelaDoEndereco();
 });
+/* ---------- botão voltar fecha o que está aberto por cima (v28.1) ----------
+   Como numa rede social: com story, comentários, perfil, busca, menu Mais ou placar deitado abertos, o voltar do celular
+   fecha só aquilo, em vez de trocar de tela ou sair do app. Cada janela aberta ganha uma entrada no histórico (mesmo
+   endereço); o voltar tira a entrada e fecha a janela de cima. Fechar pelo ✕ devolve a entrada sozinho.
+   As janelas são criadas em dezenas de lugares, então nada é ligado uma a uma: um observador vê o que entra e sai da página.
+   Ficam de fora os Termos de uso (precisam de resposta) e a tela de "Salvando...". */
+var CAMADAS_NO_HISTORICO = 0; // entradas de janela que este app pôs no histórico
+var CAMADAS_IGNORAR = 0;      // "voltar" disparado pelo próprio app (ao fechar pelo ✕), que não deve fechar mais nada
+function camadasAbertas(){
+  const lista = [...document.querySelectorAll('body > .profile-overlay:not(.termos-overlay), body > .st-ver, body > .feed-veu, body > .lc-veu, body > .da-zoom, body > .busca-fundo, body > .placar-board.deitado')];
+  const mais = document.getElementById('mais-sheet-overlay');
+  if(mais && mais.classList.contains('aberto')) lista.push(mais);
+  return lista;
+}
+// a de cima: maior z-index; no empate, a que entrou por último na página
+function camadaDeCima(lista){
+  let melhor = null, zMelhor = -Infinity;
+  lista.forEach(el=>{ const z = Number(getComputedStyle(el).zIndex) || 0; if(z >= zMelhor){ zMelhor = z; melhor = el; } });
+  return melhor;
+}
+function camadaFechar(el){
+  if(el.classList.contains('st-ver')) return fecharStories();
+  if(el.classList.contains('feed-veu')) return feedFecharComentarios();
+  if(el.id === 'mais-sheet-overlay') return fecharMaisSheet();
+  if(el.id === 'busca-fundo') return buscaFechar();
+  if(el.classList.contains('placar-board')) return deitarPlacar(false);
+  // as demais: o próprio botão de fechar da janela (faz a limpeza dela); sem botão, ou se ele não fechou, sai da página
+  const b = el.querySelector('.profile-close, [data-acao="fechar"]');
+  if(b) b.click();
+  if(el.isConnected) el.remove();
+}
+// chamado a cada "voltar": true = foi assunto das janelas (a tela não muda)
+function camadasVoltar(){
+  if(CAMADAS_IGNORAR > 0){ CAMADAS_IGNORAR--; return true; }
+  const abertas = camadasAbertas();
+  if(CAMADAS_NO_HISTORICO > 0 && abertas.length){
+    CAMADAS_NO_HISTORICO--;
+    try{ camadaFechar(camadaDeCima(abertas)); }catch(e){ console.error('voltar', e); }
+    return true;
+  }
+  CAMADAS_NO_HISTORICO = 0;
+  return false;
+}
+// acerta o histórico com o que está aberto: janela nova = entrada nova; janela fechada pelo app = devolve a entrada
+function camadasAcertar(){
+  const abertas = camadasAbertas().length;
+  try{
+    while(CAMADAS_NO_HISTORICO < abertas){ history.pushState({ camada: true }, ''); CAMADAS_NO_HISTORICO++; }
+    if(CAMADAS_NO_HISTORICO > abertas){
+      const sobra = CAMADAS_NO_HISTORICO - abertas;
+      CAMADAS_NO_HISTORICO = abertas;
+      CAMADAS_IGNORAR++;
+      history.go(-sobra);
+    }
+  }catch(e){ /* endereço bloqueado (arquivo local): segue sem histórico */ }
+}
+(function(){
+  const obs = new MutationObserver(camadasAcertar);
+  obs.observe(document.body, { childList: true });
+  const mais = document.getElementById('mais-sheet-overlay');
+  if(mais) obs.observe(mais, { attributes: true, attributeFilter: ['class'] });
+})();
 (function(){
   // link direto (ex.: .../#ranking): abre a tela assim que o app aparece pela primeira vez
   const app = document.getElementById('app');
