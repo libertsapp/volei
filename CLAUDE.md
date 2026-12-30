@@ -264,6 +264,8 @@ reduz antes), push opcional. No app: foto no post dos campeões (`.feed-oficial-
 e a galeria (`fcAbrir`, botão no fim do Início e 📸 no post) com ano, mês e ampliar (`fcVer`). Contas puras no bloco `<fotos-campeoes-puro>` (`tests/fotos-campeoes-front.test.js`);
 servidor em `tests/backend/fotos-campeoes.test.mjs`.
 
+v30.1 (pedido do usuário: galeria no menu, "tipo um perfil de rede social"): a galeria deixou de ser janela e virou a página `view-galeria` (menu lateral em Números e painel Mais; `renderGaleria`): topo de perfil (fotos, campeões, anos) e as fotos com data e nomes dos vencedores; `FC.modo` troca entre `posts` (data + nomes) e `grade` (só fotos). `fcAbrir()` agora só leva pra página.
+
 ## Erros já vividos neste projeto (não repetir)
 
 - **Cache de GET no Apps Script**: nunca confiar em `fetch()` simples pra
