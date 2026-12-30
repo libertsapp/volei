@@ -246,7 +246,7 @@ Nenhuma mensagem vai no GET público: lá só `chat: { v, dm }`, que acende a bo
 pessoa). `lerChat`/`resumoChat`/`enviarChat`/`removerChat` pedem conta com vínculo aprovado e ficam ANTES do porteiro. Particular: só os dois
 leem; organizador e admin não leem nem apagam pelo app. Grupo: apaga quem escreveu ou organizador/admin. Limites: 500 letras, 300 mensagens no
 grupo, 200 na particular, 20 mensagens em 5 min por pessoa. Com a janela aberta o app relê a cada 5 s (`CHAT_MS`); o que já foi visto fica no
-aparelho. Não há push de mensagem nova (não foi pedido). Testes: `tests/backend/chat.test.mjs`.
+aparelho. Testes: `tests/backend/chat.test.mjs`. v29.1 (pedidos do usuário): push de mensagem nova dentro de `enviarChat` (particular avisa a outra pessoa; grupo avisa quem tem conta vinculada menos quem escreveu; `avisadoEm` guardado na conversa limita a 1 aviso por minuto na particular e 1 a cada 10 min no grupo; `CHAT_PUSH_DM_MIN`/`CHAT_PUSH_GRUPO_MIN`), convite "Ativar" na lista de conversas (`chatAvisosHtml`, clica no `#push-notif-btn`), botão flutuante no computador (`#chat-fab`, some até 640px) e ícone do bate-papo na cor de atenção (`--ball-yellow`) no celular e no computador.
 
 Buscas: Ranking por nome (`#ranking-search`; a posição de cada um não muda) e Histórico por data e nome (`#history-search`; `historicoBate`),
 contas no bloco `<listas-puro>` (`tests/busca-listas.test.js`). Os botões de resumo da semana e de exportar CSV foram para o fim das páginas

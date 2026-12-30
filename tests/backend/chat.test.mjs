@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { ta, fim } from './executor.mjs';
 import { criarRepoMemoria } from '../../backend/repo-memoria.js';
 import { criarHandler } from '../../backend/handler.js';
-import { MAX_MSG_CHAT, MAX_MSGS_CHAT, MAX_MSGS_DM, MAX_CHAT_POR_5MIN, lerChatBruto, chaveDaConversa } from '../../backend/chat.js';
+import { inscreverPush } from '../../backend/notificacoes.js';
+import { CHAT_PUSH_GRUPO_MIN, CHAT_PUSH_DM_MIN, MAX_MSG_CHAT, MAX_MSGS_CHAT, MAX_MSGS_DM, MAX_CHAT_POR_5MIN, lerChatBruto, chaveDaConversa } from '../../backend/chat.js';
 
 const conta = (email, jogador, perfil = 'jogador') => ({ email, nome: email, perfil, jogador_id: jogador, jogador_id_pendente: null, criado_em: '2026-09-01T10:00:00+00:00' });
 function ambiente() {
@@ -14,11 +15,12 @@ function ambiente() {
   });
   let agora = new Date('2026-12-30T22:00:00.000Z');
   let n = 0;
-  const d = { repo, relogio: () => agora, gerarId: () => 'id' + (++n), config: { adminPassword: '' },
+  const enviados = [];
+  const d = { repo, enviarPush: async (insc, payload) => { enviados.push({ para: insc.email, ...JSON.parse(payload) }); }, relogio: () => agora, gerarId: () => 'id' + (++n), config: { adminPassword: '' },
     verificarToken: async (tok) => (tok ? { ok: true, email: tok, nome: tok } : { ok: false, erro: 'Entre com sua conta Google.' }) };
   const h = criarHandler(d);
   const como = (email, action, extra) => h.post({ action, idToken: email, ...extra });
-  return { d, h, como, avancar: (min) => { agora = new Date(agora.getTime() + min * 60000); } };
+  return { d, h, como, enviados, avancar: (min) => { agora = new Date(agora.getTime() + min * 60000); } };
 }
 
 await ta('GET sem conversa não traz a chave chat; com conversa traz só { v }, nunca as mensagens nem a chave nas configurações', async () => {
@@ -165,6 +167,45 @@ await ta('particular: só o autor apaga (admin não); apagada a última, a conve
   assert.equal(cheio.msgs.length, MAX_MSGS_DM);
   assert.equal(cheio.msgs[0].id, 'a1');
   assert.equal(chaveDaConversa('bia', 'ana'), chaveDaConversa('ana', 'bia'));
+});
+
+// ---------- notificação no celular (v29.1) ----------
+const aparelho = (d, email) => inscreverPush(d, { endpoint: 'https://push/' + email, keys: { p256dh: 'k', auth: 'a' } }, email);
+
+await ta('push particular: só a outra pessoa recebe, com o nome de quem escreveu; no máximo um aviso por minuto', async () => {
+  const { d, como, enviados, avancar } = ambiente();
+  for (const e of ['ana@x.com', 'bia@x.com', 'caio@x.com', 'adm@x.com']) await aparelho(d, e);
+  await como('ana@x.com', 'enviarChat', { com: 'bia', texto: 'oi\nbia' });
+  assert.deepEqual(enviados, [{ para: 'bia@x.com', titulo: '💬 ana (particular)', corpo: 'oi bia' }]);
+  await como('ana@x.com', 'enviarChat', { com: 'bia', texto: 'de novo' });
+  assert.equal(enviados.length, 1); // dentro do mesmo minuto: não avisa outra vez
+  avancar(CHAT_PUSH_DM_MIN + 1);
+  await como('bia@x.com', 'enviarChat', { com: 'ana', texto: 'oi ana' });
+  assert.deepEqual(enviados[1], { para: 'ana@x.com', titulo: '💬 bia (particular)', corpo: 'oi ana' });
+  assert.equal(enviados.length, 2);
+});
+
+await ta('push do grupo: vai pra quem tem conta vinculada, menos quem escreveu e quem não tem vínculo; um aviso a cada 10 minutos', async () => {
+  const { d, como, enviados, avancar } = ambiente();
+  for (const e of ['ana@x.com', 'bia@x.com', 'caio@x.com', 'semvinculo@x.com', 'org@x.com']) await aparelho(d, e);
+  await como('ana@x.com', 'enviarChat', { texto: 'bora terça?' });
+  assert.deepEqual(enviados.map((x) => x.para).sort(), ['bia@x.com', 'caio@x.com']);
+  assert.deepEqual([enviados[0].titulo, enviados[0].corpo], ['💬 Bate-papo do grupo', 'ana: bora terça?']);
+  avancar(2);
+  await como('bia@x.com', 'enviarChat', { texto: 'bora' });
+  assert.equal(enviados.length, 2); // conversa quente: sem aviso novo
+  avancar(CHAT_PUSH_GRUPO_MIN);
+  await como('bia@x.com', 'enviarChat', { texto: 'e aí?' });
+  assert.deepEqual(enviados.slice(2).map((x) => x.para).sort(), ['ana@x.com', 'caio@x.com']);
+});
+
+await ta('push que falha não derruba o envio da mensagem', async () => {
+  const { d, como } = ambiente();
+  await aparelho(d, 'bia@x.com');
+  d.enviarPush = async () => { throw new Error('serviço fora'); };
+  const r = await como('ana@x.com', 'enviarChat', { com: 'bia', texto: 'chega mesmo assim' });
+  assert.equal(r.status, 'ok');
+  assert.equal(r.msgs.length, 1);
 });
 
 fim();

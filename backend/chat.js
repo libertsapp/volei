@@ -10,12 +10,17 @@
 import { texto } from './mapeadores.js';
 import { identificar } from './porteiro.js';
 import { lerUsuarios } from './usuarios.js';
+import { enviarParaJogadores } from './notificacoes.js';
 
 export const CHAVE_CHAT = 'chat';
 export const MAX_MSG_CHAT = 500;      // letras por mensagem
 export const MAX_MSGS_CHAT = 300;     // mensagens guardadas na sala do grupo (a mais antiga sai primeiro)
 export const MAX_MSGS_DM = 200;       // idem, em cada conversa particular
 export const MAX_CHAT_POR_5MIN = 20;  // por pessoa em cada conversa (não vira metralhadora)
+// 🔔 notificação no celular (v29.1): particular avisa a outra pessoa; grupo avisa quem tem conta vinculada (menos quem escreveu).
+// Pra não virar enxurrada, cada conversa avisa no máximo uma vez a cada intervalo ("avisadoEm" fica guardado junto da conversa).
+export const CHAT_PUSH_GRUPO_MIN = 10;
+export const CHAT_PUSH_DM_MIN = 1;
 const ID_JOGADOR = /^[A-Za-z0-9._-]{1,60}$/;
 
 const agoraDe = (deps) => (deps.relogio ? deps.relogio() : new Date());
@@ -29,10 +34,10 @@ function lerSala(config, chave) {
   let c = null;
   try { c = linha ? JSON.parse(linha.valor) : null; } catch { c = null; } // chave estragada: começa de novo
   if (!c || typeof c !== 'object') c = {};
-  return { v: Number(c.v) || 0, dm: Number(c.dm) || 0, msgs: Array.isArray(c.msgs) ? c.msgs : [] };
+  return { v: Number(c.v) || 0, dm: Number(c.dm) || 0, avisadoEm: texto(c.avisadoEm), msgs: Array.isArray(c.msgs) ? c.msgs : [] };
 }
 export const lerChatBruto = (config) => lerSala(config, CHAVE_CHAT);
-const linhaDoGrupo = (g) => ({ chave: CHAVE_CHAT, valor: JSON.stringify({ v: g.v, dm: g.dm, msgs: g.msgs }) });
+const linhaDoGrupo = (g) => ({ chave: CHAVE_CHAT, valor: JSON.stringify({ v: g.v, dm: g.dm, avisadoEm: g.avisadoEm, msgs: g.msgs }) });
 
 // o que vai na leitura pública: só os números da última mudança. null = ninguém conversou (GET idêntico ao de antes)
 export function blocoChat(t) {
@@ -114,7 +119,23 @@ export async function enviarChat(deps, b) {
   const max = s.com ? MAX_MSGS_DM : MAX_MSGS_CHAT;
   if (sala.msgs.length > max) sala.msgs = sala.msgs.slice(-max);
   sala.v += 1;
+  // 🔔 decide ANTES de gravar se esta mensagem avisa (o horário do último aviso é gravado junto)
+  const espera = (s.com ? CHAT_PUSH_DM_MIN : CHAT_PUSH_GRUPO_MIN) * 60000;
+  const avisa = !(Date.parse(sala.avisadoEm) > agora.getTime() - espera);
+  if (avisa) sala.avisadoEm = agora.toISOString();
   await gravarSala(deps, config, s, sala);
+  if (avisa) {
+    try { // o aviso no celular é bônus: nunca derruba o envio
+      const eu = (await deps.repo.lerTudo()).jogadores.find((j) => String(j.id) === e.jogadorId);
+      const nome = texto(eu && (eu.apelido || eu.nome)).slice(0, 30) || 'Alguém';
+      const corpo = msg.replace(/\n+/g, ' ').slice(0, 140);
+      if (s.com) await enviarParaJogadores(deps, [s.com], { titulo: '💬 ' + nome + ' (particular)', corpo });
+      else {
+        const outros = e.usuarios.map((u) => String(u.jogadorId || '')).filter((id) => id && id !== e.jogadorId);
+        await enviarParaJogadores(deps, outros, { titulo: '💬 Bate-papo do grupo', corpo: nome + ': ' + corpo });
+      }
+    } catch { /* nada */ }
+  }
   return paraOApp(sala, s.com);
 }
 // grava a conversa; se for particular, sobe também o contador "dm" que vai na leitura pública
@@ -122,7 +143,7 @@ async function gravarSala(deps, config, s, sala) {
   if (!s.com) return deps.repo.gravarConfig([linhaDoGrupo(sala)]);
   const g = lerChatBruto(config);
   g.dm += 1;
-  await deps.repo.gravarConfig([{ chave: s.chave, valor: JSON.stringify({ v: sala.v, msgs: sala.msgs }) }, linhaDoGrupo(g)]);
+  await deps.repo.gravarConfig([{ chave: s.chave, valor: JSON.stringify({ v: sala.v, avisadoEm: sala.avisadoEm, msgs: sala.msgs }) }, linhaDoGrupo(g)]);
 }
 
 // b: { com (opcional), id } — quem escreveu apaga a própria; na sala do grupo, organizador e admin apagam qualquer uma
