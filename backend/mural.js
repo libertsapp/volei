@@ -15,13 +15,13 @@ import { lerUsuarios } from './usuarios.js';
 import { enviarParaJogadores } from './notificacoes.js';
 import { decodificar, ehJpeg, novoCaminho, LIMITE_BYTES, CAMINHO_VALIDO } from './fotos.js';
 
-export const REACOES = ['🔥', '😂', '👏', '🏐'];
+export const REACOES = ['🔥', '😂', '👏', '🏐', '❤️']; // ❤️ = a curtida dos posts do Início (v28.0)
 export const MAX_FOTOS_POR_DIA = 3;
 export const MAX_LEGENDA = 140;
 export const MAX_SALVES_POR_DIA = 10;
 export const MAX_POSTS_NO_GET = 40;
 // posts que podem receber reação: os automáticos do app e os gravados aqui
-const PREFIXOS = ['campeao', 'craque', 'titulos', 'jogos', 'estreia', 'aniversario', 'recorde', 'rival', 'foto', 'enquete', 'lances'];
+const PREFIXOS = ['campeao', 'craque', 'titulos', 'jogos', 'estreia', 'aniversario', 'recorde', 'rival', 'foto', 'enquete', 'lances', 'aviso'];
 const ID_DE_POST = /^[A-Za-z0-9:|._-]{3,160}$/;
 
 const agoraDe = (deps) => (deps.relogio ? deps.relogio() : new Date());

@@ -37,6 +37,7 @@ import {
 import { comTrava } from './trava.js';
 import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
 import { lerBlocoLances, lerLancesAoVivo, marcarLance, desfazerLance, encerrarJogo } from './lances.js';
+import { blocoFeed, comentar, removerComentario, postarAviso, removerAviso } from './feed.js';
 import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
 import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, trazerMensalistas, removerReajusteMensalidade, enviarComprovanteMensalidade, verComprovanteMensalidade, removerComprovanteMensalidade } from './mensalistas.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
@@ -80,6 +81,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         const lances = await lerBlocoLances(deps, t); // idem: sem a tabela (ajuste 20) vem null e o Ao Vivo segue só com as vitórias
         const mensalistas = blocoMensalistas(t); // 🗓️ v25.0: null enquanto o grupo não usa (a resposta fica idêntica à de antes)
         const campeonatos = blocoCampeonatos(t); // 🏆 v26.0: null enquanto o grupo nunca criou campeonato
+        const feed = blocoFeed(t, relogio()); // 💬 v28.0: comentários e avisos do Início; null enquanto ninguém usou
         return {
           players: mapearJogadores(t.jogadores),
           removidos: mapearJogadoresRemovidos(t.jogadores), // arquivados: a aba Jogadores lista pra reativar; o resto do app ignora
@@ -94,6 +96,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           mural, // 📣 mural da galera (v22.7): reações, fotos, enquetes e palpites; sem quem reagiu nem quem votou em quê
           lances, // 🏐 lances do jogo ao vivo (v23.0): linhas das rodadas ao vivo + totais por jogador (cartão) e por dia (mural)
           ...(mensalistas ? { mensalistas } : {}), // 🗓️ quem é mensalista, valor, dia do pagamento e meses pagos
+          ...(feed ? { feed } : {}), // 💬 comentários dos posts do Início e 📢 avisos de quem organiza (v28.0)
           ...(campeonatos ? { campeonatos } : {}) // 🏆 campeonatos internos: times, chave/tabela, jogo ao vivo e estatísticas
         };
       } catch (erro) {
@@ -155,6 +158,9 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         if (acao === 'votarEnquete') return await travar(() => votarEnquete(deps, b));
         if (acao === 'palpitar') return await travar(() => palpitar(deps, b));
         if (acao === 'mandarSalve') return await travar(() => mandarSalve(deps, b));
+        // 💬 comentários do Início (v28.0): mesma regra do mural (login com conta vinculada); apagar = autor ou organizador/admin
+        if (acao === 'comentar') return await travar(() => comentar(deps, b));
+        if (acao === 'removerComentario') return await travar(() => removerComentario(deps, b));
         // apagar post: o autor apaga o próprio; organizador/admin apagam qualquer um (a regra está dentro da ação)
         if (acao === 'removerPostMural') return await travar(() => removerPostMural(deps, b));
 
@@ -246,6 +252,8 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           case 'fecharSetCampeonato': return await travar(() => fecharSetCampeonato(deps, b));
           case 'removerCampeonato': return await travar(() => removerCampeonato(deps, b));
           case 'enviarNotificacao': return await enviarNotificacao(deps, b.mensagem, auth);
+          case 'postarAviso': return await travar(() => postarAviso(deps, b, auth)); // 📢 aviso de quem organiza no Início (v28.0)
+          case 'removerAviso': return await travar(() => removerAviso(deps, b));
           case 'criarEnquete': return await travar(() => criarEnquete(deps, b, auth)); // 📊 enquete rápida no mural (v22.7)
           // Ao Vivo (etapa 5): o .gs segurava a trava nas três
           case 'iniciarTransmissaoAoVivo': return await travar(() => iniciarTransmissaoAoVivo(deps, b.roundId, b.duracaoMinutos));

@@ -219,6 +219,18 @@ Decisões: estatísticas SEPARADAS (não entram em ranking, aproveitamento nem f
 por campeonato; organizador e admin fazem tudo, excluir é só do admin; quem assiste a um jogo ao vivo na página relê o servidor
 a cada 6 s (`campSincMs`). Ação nova de campeonato = entrada em `permissoes.js`, em `PERMISSOES_UI` e na lista do teste de permissões.
 
+## Início em formato de rede social (v28.0 no Terça, 2026-12-30)
+
+Pedido do usuário: Início inspirado no Instagram. Faixa de stories no topo (`#stories-bar`, `storiesDoInicio` → `renderStories`): 📢 Avisos,
+🎂 Aniversários, 📣 Mural, ⚔️ Rivalidades, 🏐 Presença, 🏅 Recordes, 🏆 Temporada; tocar abre o visualizador em tela cheia (`abrirStories`,
+z-index 450), que passa sozinho (`ST_MS`, `storyTique`). O que já foi visto fica só no aparelho (assinatura por story). O quadro dos campeões
+virou post (`renderFeedCampeoes`, id `campeao:<data>`): curtida = reação ❤️ do mural (`reagir`); comentários e avisos moram num JSON só, na
+chave `feed` da `config` (sem SQL novo; `backend/feed.js`, bloco `feed` no GET): `{ avisos: [{id, texto, fotoUrl, fotoArquivo, autor, autorId,
+em, ate}], comentarios: { postId: [{id, jogadorId, texto, em}] } }`. Comentar = conta com vínculo aprovado (como o mural); apagar = autor ou
+organizador/admin. Aviso (`postarAviso`/`removerAviso`) = organizador e admin; texto + foto opcional, validade 1/3/7/15/30 dias, push opcional.
+O cartão "O grupo em números" saiu (decisão do usuário: ficou confuso); `renderMural` agora só desenha palpite e enquete. Contas puras no bloco
+`<stories-puro>` (`tests/stories-front.test.js`); servidor em `tests/backend/feed.test.mjs`. `?praia=0` desliga tudo e volta o cartão de aniversário.
+
 ## Erros já vividos neste projeto (não repetir)
 
 - **Cache de GET no Apps Script**: nunca confiar em `fetch()` simples pra
