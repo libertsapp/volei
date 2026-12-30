@@ -38,6 +38,7 @@ import { comTrava } from './trava.js';
 import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
 import { lerBlocoLances, lerLancesAoVivo, marcarLance, desfazerLance, encerrarJogo } from './lances.js';
 import { blocoFeed, comentar, removerComentario, postarAviso, removerAviso } from './feed.js';
+import { blocoChat, lerChat, resumoChat, enviarChat, removerChat } from './chat.js';
 import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
 import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, trazerMensalistas, removerReajusteMensalidade, enviarComprovanteMensalidade, verComprovanteMensalidade, removerComprovanteMensalidade } from './mensalistas.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
@@ -82,6 +83,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         const mensalistas = blocoMensalistas(t); // 🗓️ v25.0: null enquanto o grupo não usa (a resposta fica idêntica à de antes)
         const campeonatos = blocoCampeonatos(t); // 🏆 v26.0: null enquanto o grupo nunca criou campeonato
         const feed = blocoFeed(t, relogio()); // 💬 v28.0: comentários e avisos do Início; null enquanto ninguém usou
+        const chat = blocoChat(t); // 💬 v29.0: bate-papo; aqui só os números da última mudança (a conversa pede login)
         return {
           players: mapearJogadores(t.jogadores),
           removidos: mapearJogadoresRemovidos(t.jogadores), // arquivados: a aba Jogadores lista pra reativar; o resto do app ignora
@@ -97,6 +99,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           lances, // 🏐 lances do jogo ao vivo (v23.0): linhas das rodadas ao vivo + totais por jogador (cartão) e por dia (mural)
           ...(mensalistas ? { mensalistas } : {}), // 🗓️ quem é mensalista, valor, dia do pagamento e meses pagos
           ...(feed ? { feed } : {}), // 💬 comentários dos posts do Início e 📢 avisos de quem organiza (v28.0)
+          ...(chat ? { chat } : {}), // 💬 bate-papo (v29.0): só { v, dm }; as mensagens saem por lerChat, com login
           ...(campeonatos ? { campeonatos } : {}) // 🏆 campeonatos internos: times, chave/tabela, jogo ao vivo e estatísticas
         };
       } catch (erro) {
@@ -161,6 +164,11 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         // 💬 comentários do Início (v28.0): mesma regra do mural (login com conta vinculada); apagar = autor ou organizador/admin
         if (acao === 'comentar') return await travar(() => comentar(deps, b));
         if (acao === 'removerComentario') return await travar(() => removerComentario(deps, b));
+        // 💬 bate-papo (v29.0), grupo e particular: ler e escrever pedem conta vinculada; apagar = autor (no grupo, também organizador/admin)
+        if (acao === 'lerChat') return await lerChat(deps, b);
+        if (acao === 'resumoChat') return await resumoChat(deps, b); // as conversas particulares de quem pede
+        if (acao === 'enviarChat') return await travar(() => enviarChat(deps, b));
+        if (acao === 'removerChat') return await travar(() => removerChat(deps, b));
         // apagar post: o autor apaga o próprio; organizador/admin apagam qualquer um (a regra está dentro da ação)
         if (acao === 'removerPostMural') return await travar(() => removerPostMural(deps, b));
 

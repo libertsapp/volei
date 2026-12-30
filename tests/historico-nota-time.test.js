@@ -59,6 +59,7 @@ function telaDoHistorico(admin) {
     const formatDate = (d) => d; const escapeHtml = (x) => String(x); const avatarHtml = () => '';
     const nomeComApelidoHtml = (p) => p.nome; const souCampeao = (r, i) => r.vencedores.includes(i);
     const HISTORICO_LIMITE = 20;
+    const listaNormalizar = (s) => String(s || '').trim(); // 🔎 busca do Histórico (v29.0): campo vazio aqui; coberta em tests/busca-listas.test.js
     const lancesSalvosPorRodada = () => ({}); const lancesBotaoDaRodadaHtml = () => ''; // 🏐 jogos da rodada (v23.2): cobertos em tests/lances.test.js
     ${pegar('function notaTotalDoTime(')}
     ${pegar('function formatarNotaTotal(')}

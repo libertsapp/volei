@@ -175,7 +175,7 @@ marca também o "já paguei" e avisa quem organiza; a baixa continua SÓ do admi
 de 2 minutos só pra própria pessoa e pro admin; `removerComprovanteMensalidade` (a pessoa enquanto não pago; o admin sempre = recusa, com push).
 O arquivo mora no COFRE privado (`backend/cofre.js`, `deps.cofre`; bucket `comprovantes`, criado sozinho no 1º envio; pastas `terca/`, `meme/`,
 `grupo-<id>/`) e o caminho NUNCA vai pro app (o bloco manda `caminho: ''`). `limparComprovantesAntigos` no `lembreteDoDia` apaga após 12 meses.
-Os Termos de uso (`TERMOS_VERSAO`) ainda não citam o comprovante: mudar o texto faz todo mundo aceitar de novo, então é decisão do usuário.
+Os Termos de uso citam o comprovante desde a versão 2 (v29.0).
 
 v27.1: `antecipado: true` = a mensalidade vence no MÊS ANTERIOR (pedido do usuário: janeiro vence em 30/12; em 31/12 já está atrasada). Só
 nesse modo o `dia` vai até 31 (mês mais curto = último dia). Use SEMPRE `mensVencimento(m, mes)` (cópia no app e no servidor); nunca monte a
@@ -235,6 +235,23 @@ v28.1: o voltar do celular fecha o que está aberto por cima (pedido do usuário
 (menos os Termos), busca, menu Mais e placar deitado. Um observador (`camadasAcertar`) põe uma entrada no histórico por janela aberta e devolve
 quando ela fecha pelo ✕; `camadasVoltar()` roda primeiro no `popstate`. Janela nova pendurada direto no `<body>` com uma dessas classes já entra
 sozinha; classe nova de janela = acrescentar em `camadasAbertas()`.
+
+## Bate-papo, buscas nas listas e Termos v2 (v29.0 no Terça, 2026-12-30)
+
+Pedido do usuário: jogadores conversarem dentro do app, no grupo e individualmente. Ícone **Papo** na barra de baixo (`#tab-chat-btn`) e 💬 no
+cabeçalho (`#chat-btn`) abrem a janela `.chat-ver` (z-index 440; `chatAbrir`): lista de conversas, sala do grupo e conversa particular
+(`CHAT.tela` = `lista`/`sala`/`nova`; `CHAT.com` = '' é o grupo). Sem SQL novo (`backend/chat.js`): chave `chat` da `config` = `{ v, dm, msgs }`
+(sala do grupo; `dm` sobe a cada mudança em QUALQUER particular) e `chat:<idA>|<idB>` = `{ v, msgs }` (particular; ids dos jogadores em ordem).
+Nenhuma mensagem vai no GET público: lá só `chat: { v, dm }`, que acende a bolinha (`chatBolinha`; mudou `dm` → `resumoChat` diz se é com a
+pessoa). `lerChat`/`resumoChat`/`enviarChat`/`removerChat` pedem conta com vínculo aprovado e ficam ANTES do porteiro. Particular: só os dois
+leem; organizador e admin não leem nem apagam pelo app. Grupo: apaga quem escreveu ou organizador/admin. Limites: 500 letras, 300 mensagens no
+grupo, 200 na particular, 20 mensagens em 5 min por pessoa. Com a janela aberta o app relê a cada 5 s (`CHAT_MS`); o que já foi visto fica no
+aparelho. Não há push de mensagem nova (não foi pedido). Testes: `tests/backend/chat.test.mjs`.
+
+Buscas: Ranking por nome (`#ranking-search`; a posição de cada um não muda) e Histórico por data e nome (`#history-search`; `historicoBate`),
+contas no bloco `<listas-puro>` (`tests/busca-listas.test.js`). Os botões de resumo da semana e de exportar CSV foram para o fim das páginas
+(`.fim-acoes`). Termos de uso **versão 2** (`TERMOS_VERSAO = '2'`, pedido do usuário): explicam quem vê mural, comentários, avisos, bate-papo
+(particular não é criptografada de ponta a ponta) e comprovante; todo mundo aceita de novo.
 
 ## Erros já vividos neste projeto (não repetir)
 

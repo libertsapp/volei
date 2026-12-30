@@ -287,6 +287,58 @@
   .feed-folha-topo h3{margin:0;font-size:15px;}
   .feed-folha-topo button{background:none;border:0;color:var(--chalk);font-size:18px;min-width:40px;min-height:40px;cursor:pointer;}
   .feed-folha .feed-coments{flex:1;min-height:60px;overflow-y:auto;}
+  /* 💬 bate-papo do grupo (v29.0): janela em tela cheia no celular, coluna no computador; abaixo dos stories (450) e acima dos modais (300) */
+  .chat-ver{position:fixed;inset:0;z-index:440;background:rgba(4,8,18,.66);display:flex;justify-content:center;align-items:flex-end;}
+  .chat-caixa{width:100%;max-width:560px;height:100vh;height:var(--chat-h, 100dvh);display:flex;flex-direction:column;background:var(--court-navy);color:var(--chalk);}
+  @media (min-width:641px){ .chat-ver{align-items:center;} .chat-caixa{height:min(86vh, 760px);border:1px solid var(--line);border-radius:18px;overflow:hidden;} }
+  .chat-topo{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 10px 10px 14px;background:var(--court-navy-2);border-bottom:1px solid var(--line);}
+  .chat-topo-ic{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;
+    background:color-mix(in srgb, var(--accent) 22%, transparent);color:var(--accent);}
+  .chat-topo div{flex:1;min-width:0;line-height:1.25;}
+  .chat-topo b{display:block;font-size:15px;}
+  .chat-topo small{display:block;font-size:11.5px;color:var(--muted);}
+  .chat-topo button{flex:none;background:none;border:0;color:var(--chalk);font-size:18px;min-width:44px;min-height:44px;cursor:pointer;}
+  .chat-lista{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px 6px;display:flex;flex-direction:column;gap:3px;}
+  .chat-dia{align-self:center;margin:8px 0 6px;padding:3px 10px;border-radius:999px;background:var(--court-navy-2);border:1px solid var(--line);font-size:11px;color:var(--muted);}
+  .chat-vazio{margin:auto;max-width:300px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5;}
+  .chat-vazio i{display:block;font-size:40px;margin-bottom:8px;color:var(--accent);}
+  .chat-msg{display:flex;align-items:flex-end;gap:6px;max-width:86%;align-self:flex-start;}
+  .chat-msg.minha{align-self:flex-end;flex-direction:row-reverse;}
+  .chat-msg.novo-autor{margin-top:8px;}
+  .chat-msg .chat-av{flex:none;width:28px;}
+  .chat-msg .chat-av .avatar{width:28px;height:28px;font-size:11px;}
+  .chat-balao{min-width:0;padding:7px 11px 5px;border-radius:16px 16px 16px 5px;background:var(--court-navy-2);border:1px solid var(--line);cursor:pointer;
+    font-size:14.5px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;}
+  .chat-msg.minha .chat-balao{border-radius:16px 16px 5px 16px;background:color-mix(in srgb, var(--accent) 24%, var(--court-navy-2));border-color:color-mix(in srgb, var(--accent) 40%, transparent);}
+  .chat-balao b{display:block;font-size:12px;color:var(--accent);margin-bottom:1px;white-space:normal;}
+  .chat-balao small{display:block;text-align:right;font-size:10px;color:var(--muted);margin-top:1px;white-space:normal;}
+  .chat-apagar{display:block;margin:5px 0 2px auto;background:none;border:1px solid var(--danger);color:var(--danger);border-radius:999px;font:600 12px 'Work Sans',sans-serif;padding:4px 10px;cursor:pointer;}
+  .chat-escrever{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--court-navy-2);border-top:1px solid var(--line);}
+  .chat-escrever textarea{flex:1;min-width:0;resize:none;max-height:120px;background:var(--court-navy);color:var(--chalk);border:1px solid var(--line);border-radius:20px;
+    padding:10px 14px;font:400 16px/1.3 'Work Sans',sans-serif;}
+  .chat-escrever textarea:focus{outline:none;border-color:var(--accent);}
+  .chat-escrever button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--court-navy);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .chat-escrever button:disabled{opacity:.45;}
+  .chat-topo .chat-voltar{font-size:20px;min-width:40px;margin-left:-8px;}
+  .chat-topo .chat-av .avatar, .chat-item .chat-av .avatar{width:38px;height:38px;font-size:13px;}
+  .chat-topo .chat-av, .chat-item .chat-av{flex:none;width:38px;}
+  .chat-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 8px;background:none;border:0;border-radius:14px;color:var(--chalk);text-align:left;cursor:pointer;font-family:'Work Sans',sans-serif;}
+  .chat-item:hover, .chat-item:focus-visible{background:var(--court-navy-2);outline:none;}
+  .chat-item-txt{flex:1;min-width:0;line-height:1.3;}
+  .chat-item-txt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .chat-item-txt small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .chat-item-q{flex:none;font-size:11px;color:var(--muted);}
+  .chat-item-ponto{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent);}
+  .chat-secao{margin:12px 8px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+  .chat-nova{align-self:center;margin:16px 0 8px;padding:10px 16px;border-radius:999px;border:1px dashed var(--accent);background:none;color:var(--accent);font:600 14px 'Work Sans',sans-serif;cursor:pointer;}
+  .chat-nova-busca{margin:2px 0 8px;}
+  /* bolinha de mensagem nova no ícone do bate-papo (barra de baixo e cabeçalho) */
+  .chat-ponto{position:absolute;top:2px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--court-navy-2);}
+  #chat-btn{position:relative;}
+  #chat-btn .chat-ponto{top:4px;right:4px;}
+  .tab-btn{position:relative;}
+  /* fim das páginas: resumos da semana e planilhas (v29.0) */
+  .fim-acoes{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:22px 0 6px;padding-top:16px;border-top:1px dashed var(--line);}
   .st-menu{display:flex;flex-direction:column;gap:8px;}
   .aviso-foto-nome{font-size:12px;color:var(--muted);margin-left:8px;}
   /* prévia 2027, parte social (v22.7): moldura do nível da temporada, "tá por um", cartões "O grupo em números",
@@ -3261,6 +3313,7 @@
       <button type="button" id="push-notif-btn" class="admin-status admin-status-icone" title="Ativar notificações" aria-label="Ativar notificações" style="display:none;">🔕</button>
       <button type="button" id="theme-toggle-btn" class="admin-status admin-status-icone" title="Alternar modo claro/escuro (bom pra usar ao ar livre, sob sol)" aria-label="Alternar modo claro/escuro">☀️</button>
       <button type="button" id="som-toggle-btn" class="admin-status admin-status-icone" aria-pressed="true" title="Ligar/desligar os sons do app" aria-label="Ligar/desligar os sons do app">🔊</button>
+      <button type="button" id="chat-btn" class="admin-status admin-status-icone" data-chat-abrir title="Bate-papo do grupo" aria-label="Bate-papo do grupo">💬<span class="chat-ponto" data-chat-bolinha style="display:none;" aria-hidden="true"></span></button>
       <button type="button" id="config-btn" class="admin-status admin-status-icone" title="Configurações" aria-label="Configurações">⚙️</button>
       <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Abrir menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -3277,6 +3330,7 @@
     <button class="tab-btn active" data-view="dashboard"><span class="tab-icon"><i class="ti ti-home" aria-hidden="true"></i></span><span class="tab-label">Início</span></button>
     <button class="tab-btn" data-view="meuperfil" id="tab-meuperfil-btn" style="display:none;"><span class="tab-icon"><i class="ti ti-user-circle" aria-hidden="true"></i></span><span class="tab-label">Perfil</span></button>
     <button class="tab-btn" data-view="checkin"><span class="tab-icon"><i class="ti ti-circle-check" aria-hidden="true"></i></span><span class="tab-label">Check-in</span></button>
+    <button class="tab-btn" type="button" id="tab-chat-btn" data-chat-abrir aria-label="Bate-papo do grupo"><span class="tab-icon"><i class="ti ti-message-circle" aria-hidden="true"></i></span><span class="tab-label">Papo</span><span class="chat-ponto" data-chat-bolinha style="display:none;" aria-hidden="true"></span></button>
     <button class="tab-btn" data-view="sorteio"><span class="tab-icon"><i class="ti ti-dice-5" aria-hidden="true"></i></span><span class="tab-label">Sorteio</span></button>
     <button class="tab-btn" data-view="ranking"><span class="tab-icon"><i class="ti ti-trophy" aria-hidden="true"></i></span><span class="tab-label">Ranking</span></button>
     <button class="tab-btn" id="tab-mais-btn"><span class="tab-icon"><i class="ti ti-layout-grid" aria-hidden="true"></i></span><span class="tab-label">Mais</span></button>
@@ -3379,11 +3433,6 @@
       <div id="feed-campeoes-cab" class="feed-cab" style="display:none;"></div>
       <div id="dash-hero"></div>
       <div id="feed-campeoes-rodape" class="feed-rodape" style="display:none;"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <button class="btn secondary" id="share-weekly-whatsapp-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="#25D366" style="vertical-align:-2px;margin-right:2px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.29.173-1.414-.074-.124-.272-.198-.57-.347z"/><path d="M12.031 0C5.437 0 .062 5.373.062 11.984c0 2.107.55 4.09 1.51 5.813L0 24l6.35-1.664a11.925 11.925 0 005.681 1.447h.005c6.594 0 11.968-5.373 11.968-11.985C24.004 5.373 18.63.007 12.03.007zm0 21.746h-.004a9.75 9.75 0 01-4.978-1.363l-.357-.213-3.702.972.988-3.612-.233-.371a9.717 9.717 0 01-1.492-5.176c0-5.376 4.375-9.75 9.782-9.75 2.613 0 5.07 1.02 6.916 2.868a9.72 9.72 0 012.865 6.918c-.001 5.377-4.376 9.727-9.785 9.727z"/></svg>Resumo da semana</button>
-        <span id="share-weekly-extra-area"></span>
-        <button type="button" class="btn secondary" data-s27-resumo>🖼️ Resumo em imagem</button>
-      </div>
       <!-- 🏆 campeão e vice do ano (v22.1): fotos postadas na ⚙️ por organizador/admin; ver renderDestaqueAno -->
       <div id="destaque-ano-card" class="destaque-ano" style="display:none;"></div>
       <!-- 🚀 HUD do próximo jogo (v22.0): data, hora, vagas e quem já confirmou (renderHuds) -->
@@ -3469,6 +3518,12 @@
         <summary>🪦 Defuntos — mais de 100 dias sem jogar</summary>
         <div id="dash-defuntos"></div>
       </details>
+      <!-- resumos da semana: no fim da página desde a v29.0 (pedido do usuário) -->
+      <div class="fim-acoes">
+        <button class="btn secondary" id="share-weekly-whatsapp-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="#25D366" style="vertical-align:-2px;margin-right:2px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.29.173-1.414-.074-.124-.272-.198-.57-.347z"/><path d="M12.031 0C5.437 0 .062 5.373.062 11.984c0 2.107.55 4.09 1.51 5.813L0 24l6.35-1.664a11.925 11.925 0 005.681 1.447h.005c6.594 0 11.968-5.373 11.968-11.985C24.004 5.373 18.63.007 12.03.007zm0 21.746h-.004a9.75 9.75 0 01-4.978-1.363l-.357-.213-3.702.972.988-3.612-.233-.371a9.717 9.717 0 01-1.492-5.176c0-5.376 4.375-9.75 9.782-9.75 2.613 0 5.07 1.02 6.916 2.868a9.72 9.72 0 012.865 6.918c-.001 5.377-4.376 9.727-9.785 9.727z"/></svg>Resumo da semana</button>
+        <span id="share-weekly-extra-area"></span>
+        <button type="button" class="btn secondary" data-s27-resumo>🖼️ Resumo em imagem</button>
+      </div>
     </section>
 
     <section id="view-checkin">
@@ -3922,15 +3977,29 @@
       <div style="display:flex;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
         <h2 class="section-title" style="margin:0;">Ranking anual</h2>
         <select id="ranking-year" class="yearpick"></select>
-        <button class="btn secondary" id="export-csv-btn" style="margin-left:auto;">📥 Exportar temporada (CSV)</button>
+      </div>
+      <!-- 🔎 busca por nome (v29.0): a posição de cada um continua a do ranking inteiro -->
+      <div class="jog-busca" id="ranking-busca-wrap">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="search" id="ranking-search" placeholder="Procurar jogador pelo nome" autocomplete="off" aria-label="Procurar jogador no ranking pelo nome ou apelido">
+        <span id="ranking-search-conta" aria-live="polite"></span>
       </div>
       <div id="ranking-table"></div>
       <div id="ranking-destaques"></div>
+      <div class="fim-acoes">
+        <button class="btn secondary" id="export-csv-btn">📥 Exportar temporada (CSV)</button>
+      </div>
     </section>
 
     <section id="view-historico">
       <div id="history-drafts"></div>
       <h2 class="section-title">Histórico de rodadas</h2>
+      <!-- 🔎 busca por data e por nome (v29.0): "29/12", "12/2026", "ana", ou os dois juntos -->
+      <div class="jog-busca" id="history-busca-wrap">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="search" id="history-search" placeholder="Procurar por data (29/12) ou nome" autocomplete="off" aria-label="Procurar rodada pela data ou pelo nome de quem jogou">
+        <span id="history-search-conta" aria-live="polite"></span>
+      </div>
       <div id="history-list"></div>
       <div style="text-align:center;margin-top:14px;">
         <button class="btn secondary" id="history-load-more-btn" style="display:none;">Carregar rodadas mais antigas</button>
@@ -4033,6 +4102,16 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>30/12/2026 — v29.0: 💬 Bate-papo (grupo e particular) e lupas no Ranking e no Histórico</summary>
+          <div>
+            <p style="line-height:1.6;">Chegou o <strong>bate-papo</strong>: o ícone <strong>Papo</strong> na barra de baixo (💬 no topo) abre as conversas. Tem a <strong>sala do grupo</strong>, que todo mundo lê, e a <strong>conversa particular</strong>: toque em <strong>Nova conversa particular</strong>, escolha a pessoa e pronto — <strong>só vocês dois leem</strong> (nem organizador nem admin veem pelo app). Participa quem está com a <strong>conta vinculada a um jogador</strong>; uma bolinha vermelha no ícone avisa quando tem mensagem nova pra você.</p>
+            <p style="line-height:1.6;">Tocar numa mensagem sua mostra o <strong>Apagar</strong> (na sala do grupo, organizador e admin apagam qualquer uma). Cada conversa guarda as últimas mensagens (300 no grupo, 200 na particular).</p>
+            <p style="line-height:1.6;">O <strong>Ranking</strong> ganhou uma <strong>lupa por nome</strong> (cada um aparece na sua posição de verdade) e o <strong>Histórico</strong>, uma lupa por <strong>data</strong> (29/12, 12/2026) e por <strong>nome</strong> de quem jogou, juntos se quiser ("ana 12/2026").</p>
+            <p style="line-height:1.6;">Os botões de <strong>resumo da semana</strong> e de <strong>exportar a temporada</strong> foram para o <strong>fim</strong> das páginas.</p>
+            <p style="line-height:1.6;">Os <strong>Termos de Uso e Privacidade</strong> foram atualizados (versão 2) para explicar quem vê o que você publica no mural, nos comentários, nos avisos e no bate-papo, e como fica guardado o comprovante de pagamento. Por isso o app <strong>pede o aceite de novo</strong> a quem está com a conta conectada.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>30/12/2026 — v28.1: ◀️ Botão voltar fecha o que está aberto</summary>
           <div>
             <p style="line-height:1.6;">O <strong>voltar do celular</strong> agora funciona como nas redes sociais: com um <strong>story</strong>, os <strong>comentários</strong>, o perfil de um jogador, a busca, o menu <strong>Mais</strong> ou o placar deitado abertos, ele <strong>fecha só aquilo</strong> e você continua na mesma tela. Antes, ele trocava de tela ou saía do app. Com nada aberto, segue como sempre: volta pra tela anterior e, no Início, sai.</p>
@@ -4954,7 +5033,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 28.2">v28.2</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 29.0">v29.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -6210,6 +6289,7 @@ function aplicarDados(json){
   VOTACOES = Array.isArray(json.votacoes) ? json.votacoes : [];
   MURAL = (json.mural && typeof json.mural === 'object') ? json.mural : null; // 📣 mural compartilhado (v22.7); null = grupo sem as tabelas
   FEED = feedNormalizar(json.feed); // 💬 comentários e 📢 avisos do Início (v28.0); null = ninguém usou ainda
+  CHAT_V = (json.chat && Number(json.chat.v)) || 0; CHAT_DM = (json.chat && Number(json.chat.dm)) || 0; // 💬 bate-papo (v29.0): só os números da última mudança (grupo e particulares); as mensagens pedem login
   LANCES = (json.lances && typeof json.lances === 'object') ? json.lances : null; // 🏐 lances do jogo ao vivo (v23.0); null = grupo sem a tabela
   LANCES_AOVIVO = (LANCES && Array.isArray(LANCES.aoVivo)) ? LANCES.aoVivo : [];
   if(json.grupo) aplicarIdentidade(json.grupo);
@@ -6489,33 +6569,43 @@ async function loginComGoogle(idToken){
 // <termos-puro>
 /* Termos de uso e privacidade (v18.2). Para MUDAR o texto: edite TERMOS_HTML e suba TERMOS_VERSAO — todo mundo que
    já aceitou vê o popup de novo. A versão aceita fica gravada na conta, no servidor (ação aceitarTermos). */
-const TERMOS_VERSAO = '1';
+const TERMOS_VERSAO = '2'; // v2 (30/12/2026, app v29.0): bate-papo, conversa particular, comentários, avisos e comprovantes
 const TERMOS_HTML = `
   <h2>Termos de Uso e Privacidade</h2>
-  <p class="termos-versao">versão 1 · 14/10/2026</p>
+  <p class="termos-versao">versão 2 · 30/12/2026</p>
   <h3>1. O que é</h3>
-  <p>Este app é uma ferramenta gratuita para organizar jogos recreativos de vôlei (check-in, sorteio de times, ranking, amistosos). É mantido por Heleno Vilela.</p>
+  <p>Este app é uma ferramenta gratuita para organizar jogos recreativos de vôlei (check-in, sorteio de times, ranking, amistosos). Também tem mural, comentários, avisos e bate-papo entre os participantes. É mantido por Heleno Vilela.</p>
   <h3>2. Dados que guardamos</h3>
-  <p>Nome, e-mail e foto da sua conta Google. O jogador vinculado à sua conta e a foto que você enviar. Presenças, resultados, estatísticas e pagamentos registrados pelo organizador. O seu aparelho, se você ativar as notificações.</p>
+  <p>Nome, e-mail e foto da sua conta Google. O jogador vinculado à sua conta e a foto que você enviar. Presenças, resultados, estatísticas e pagamentos registrados pelo organizador (inclusive mensalidades). O seu aparelho, se você ativar as notificações.</p>
+  <p>Também guardamos o que você publica: fotos e reações no mural, votos, palpites, comentários, avisos, as mensagens do bate-papo (da sala do grupo e das conversas particulares) e o comprovante de pagamento que você anexar.</p>
   <h3>3. Para que usamos</h3>
   <p>Só para o app e o seu grupo funcionarem. Não vendemos seus dados nem os usamos para propaganda. Nome, foto e estatísticas dos jogadores ficam visíveis para quem acessa o app do grupo.</p>
-  <h3>4. Onde ficam</h3>
+  <h3>4. Quem vê o que você publica</h3>
+  <ul>
+    <li><strong>Mural, comentários e avisos:</strong> ficam visíveis para <strong>qualquer pessoa que abrir o app do grupo</strong>, mesmo sem entrar com uma conta.</li>
+    <li><strong>Sala do grupo no bate-papo:</strong> é lida por todos os participantes com conta vinculada a um jogador. Organizadores e administradores podem apagar mensagens.</li>
+    <li><strong>Conversa particular:</strong> dentro do app, só você e a outra pessoa leem. As mensagens <strong>não são criptografadas de ponta a ponta</strong>: ficam guardadas no servidor e o responsável técnico pelo app pode acessá-las para manutenção, segurança ou por ordem legal.</li>
+    <li><strong>Comprovante de pagamento:</strong> fica em área privada; só você e os administradores do grupo conseguem abrir. É apagado depois de 12 meses.</li>
+  </ul>
+  <p>Quem recebe uma mensagem pode copiar, tirar print ou repassar: apagar no app não desfaz isso. <strong>Não envie senhas, documentos, dados bancários ou outras informações sensíveis</strong> pelo bate-papo, pelos comentários ou pelo mural. Cada conversa guarda só as mensagens mais recentes; as mais antigas são descartadas.</p>
+  <h3>5. Onde ficam</h3>
   <p>Em serviços de nuvem (Supabase, Google, Vercel e GitHub), que podem guardar os dados fora do Brasil.</p>
-  <h3>5. Seus direitos (LGPD – Lei 13.709/2018)</h3>
-  <p>Você pode pedir para ver, corrigir ou apagar seus dados, ou retirar este consentimento, pelo e-mail abaixo.</p>
-  <h3>6. Responsabilidade</h3>
+  <h3>6. Seus direitos (LGPD – Lei 13.709/2018)</h3>
+  <p>Você pode pedir para ver, corrigir ou apagar seus dados (inclusive mensagens, comentários e comprovantes), ou retirar este consentimento, pelo e-mail abaixo. Você mesmo pode apagar as mensagens e os comentários que escreveu.</p>
+  <h3>7. Responsabilidade</h3>
   <p>O app é apenas uma ferramenta de organização. O criador do app não organiza os jogos e não tem vínculo com os jogadores. Por isso não se responsabiliza por:</p>
   <ul>
     <li>atos e condutas dos jogadores, dentro ou fora da quadra;</li>
     <li>lesões ou acidentes;</li>
     <li>acordos de pagamento entre os participantes;</li>
-    <li>conteúdo publicado pelos usuários;</li>
+    <li>conteúdo publicado ou enviado pelos usuários, inclusive mensagens do bate-papo, comentários, fotos e avisos;</li>
+    <li>o uso que outra pessoa fizer do que você enviou a ela;</li>
     <li>falhas, indisponibilidade ou perda de dados do app.</li>
   </ul>
   <p>Cada participante responde pelos próprios atos, e os organizadores respondem pelo seu grupo.</p>
-  <h3>7. Convivência</h3>
-  <p>Use com respeito. Contas usadas para abuso podem ser removidas.</p>
-  <h3>8. Mudanças</h3>
+  <h3>8. Convivência</h3>
+  <p>Use com respeito. Você responde pelo que escreve e publica. Não é permitido ofender, ameaçar, assediar, discriminar, expor dados de outras pessoas, enviar conteúdo ilegal ou fazer propaganda indesejada. Conteúdo assim pode ser apagado, e contas usadas para abuso podem ser removidas. Se receber algo abusivo, avise o organizador do grupo ou escreva para o e-mail abaixo.</p>
+  <h3>9. Mudanças</h3>
   <p>Se este termo mudar, avisaremos no app e pediremos um novo aceite.</p>
   <h3>Contato</h3>
   <p>Heleno Vilela — <a href="mailto:kingnabucodonosor@gmail.com" class="footer-link">kingnabucodonosor@gmail.com</a></p>
@@ -9796,6 +9886,7 @@ function souCampeao(round, idx){
 // contas que dependem do histórico completo, tipo emblemas RIP/Aposentado e o
 // gráfico "mais vezes na foto"), só limita quanto é DESENHADO na tela de uma vez
 let HISTORICO_LIMITE = 15;
+document.getElementById('history-search').addEventListener('input', ()=> renderHistory());
 document.getElementById('history-load-more-btn').addEventListener('click', ()=>{
   HISTORICO_LIMITE += 15;
   renderHistory();
@@ -10465,7 +10556,7 @@ window.addEventListener('popstate', ()=>{
 var CAMADAS_NO_HISTORICO = 0; // entradas de janela que este app pôs no histórico
 var CAMADAS_IGNORAR = 0;      // "voltar" disparado pelo próprio app (ao fechar pelo ✕), que não deve fechar mais nada
 function camadasAbertas(){
-  const lista = [...document.querySelectorAll('body > .profile-overlay:not(.termos-overlay), body > .st-ver, body > .feed-veu, body > .lc-veu, body > .da-zoom, body > .busca-fundo, body > .placar-board.deitado')];
+  const lista = [...document.querySelectorAll('body > .profile-overlay:not(.termos-overlay), body > .st-ver, body > .chat-ver, body > .feed-veu, body > .lc-veu, body > .da-zoom, body > .busca-fundo, body > .placar-board.deitado')];
   const mais = document.getElementById('mais-sheet-overlay');
   if(mais && mais.classList.contains('aberto')) lista.push(mais);
   return lista;
@@ -10479,6 +10570,7 @@ function camadaDeCima(lista){
 function camadaFechar(el){
   if(el.classList.contains('st-ver')) return fecharStories();
   if(el.classList.contains('feed-veu')) return feedFecharComentarios();
+  if(el.classList.contains('chat-ver')) return chatFechar();
   if(el.id === 'mais-sheet-overlay') return fecharMaisSheet();
   if(el.id === 'busca-fundo') return buscaFechar();
   if(el.classList.contains('placar-board')) return deitarPlacar(false);
@@ -15200,11 +15292,11 @@ function rankingPodioHtml(rows){
 /* Ranking em cartões (variante lista, ABERTOS). As métricas são as do ANO escolhido e o hexágono é a posição
    nele — por isso passam por "extras" e não vêm do ctx (que é do ano corrente). "rows" já vem ordenada por
    computeRanking, então o índice é a posição. O toque em Títulos abre as datas (data-ranking-titulos). */
-function rankingCartoesHtml(rows){
+function rankingCartoesHtml(rows, filtro){
   const ctx = contextoCards();
   return `<div class="rk-cartoes">${rows.map((r, i)=>{
     const p = getPlayer(r.id);
-    if(!p) return '';
+    if(!p || (filtro && !filtro(r))) return ''; // filtrado pela busca: some da lista, mas a posição dos outros não muda
     return cartaoDaTela('ranking', p, ctx,
       { posicao: i + 1, metricas: { partidas: r.jogos, titulos: r.titulos, pct: r.pct, indicePeriodo: r.ano, vitorias: r.vitoriasPartidas } },
       { aberto: true, tituloAtributos: `data-ranking-titulos="${r.id}"` });
@@ -15253,14 +15345,28 @@ function renderRanking(){
   document.getElementById('ranking-destaques').innerHTML = rankingDestaquesHtml(year);
   const rows = computeRanking(year);
   const container = document.getElementById('ranking-table');
+  const campo = document.getElementById('ranking-search'), conta = document.getElementById('ranking-search-conta');
+  document.getElementById('ranking-busca-wrap').style.display = rows.length ? '' : 'none';
+  conta.textContent = '';
   if(rows.length===0){
     container.innerHTML = '<div class="empty"><i class="ti ti-trophy"></i>Sem rodadas registradas para este ano.</div>';
     return;
   }
-  container.innerHTML = rankingPodioHtml(rows) + rankingCartoesHtml(rows);
+  // 🔎 busca por nome (v29.0): com texto no campo o pódio sai e ficam só os cartões de quem bate, cada um na sua posição
+  const q = buscaNormalizar(campo.value);
+  if(q){
+    const bate = (r)=> listaBateNome(q, [r.nome, r.apelido]);
+    const n = rows.filter(r=> getPlayer(r.id) && bate(r)).length;
+    conta.textContent = n + ' de ' + rows.length;
+    container.innerHTML = n ? rankingCartoesHtml(rows, bate)
+      : '<div class="empty"><i class="ti ti-search"></i>Ninguém com esse nome no ranking deste ano.</div>';
+  } else {
+    container.innerHTML = rankingPodioHtml(rows) + rankingCartoesHtml(rows);
+  }
   wireRankingTitulosClicks(rows, container);
 }
 document.getElementById('ranking-year').addEventListener('change', renderRanking);
+document.getElementById('ranking-search').addEventListener('input', renderRanking);
 
 document.getElementById('export-csv-btn').addEventListener('click', ()=>{
   const year = document.getElementById('ranking-year').value;
@@ -15308,6 +15414,46 @@ function timesMaisFortes(round, checkins, getPlayerFn){
   if(comNota.length === 0) return [];
   const maior = Math.max(...comNota.map(x=> x.total));
   return comNota.filter(x=> x.total === maior);
+}
+
+// <listas-puro>
+// 🔎 buscas dentro das listas (v29.0): Ranking por nome; Histórico por data e por nome. Teste: tests/busca-listas.test.js
+function listaNormalizar(s){
+  return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+// q já normalizado; nomes = [nome, apelido]. Todas as palavras digitadas precisam aparecer (em qualquer ordem).
+function listaBateNome(q, nomes){
+  const alvo = listaNormalizar((nomes || []).join(' '));
+  return q.split(' ').every(p=> alvo.includes(p));
+}
+// o texto pesquisável de uma rodada: a data por extenso (dd mm aaaa), os times e quem jogou (ou faltou)
+function historicoTextoDaRodada(r, dataFormatada, nomeDe){
+  const partes = [];
+  (r.times || []).forEach(t=>{
+    partes.push(t.nome);
+    (t.playerIds || []).concat(t.faltaram || []).forEach(id=> partes.push(nomeDe(id)));
+  });
+  return { data: listaNormalizar(dataFormatada), nomes: listaNormalizar(partes.join(' ')) };
+}
+// cada pedaço digitado precisa bater: pedaço com número é data ("29/12", "9/1", "12/2026", "2026"); sem número, nome.
+// "9/1" vale como "09/01": dia e mês ganham o zero à esquerda antes de comparar.
+function historicoBate(busca, alvo){
+  const pedacos = String(busca || '').trim().split(/\s+/).filter(Boolean);
+  return pedacos.every(p=>{
+    if(/\d/.test(p)){
+      const partes = p.split(/[\/.\-]/).filter(Boolean).map((x, i, todas)=> (x.length === 1 && /^\d$/.test(x) && (todas.length > 1)) ? '0' + x : x);
+      const d = listaNormalizar(partes.join(' '));
+      return !!d && (' ' + alvo.data + ' ').includes(partes.length > 1 ? ' ' + d + ' ' : d);
+    }
+    const n = listaNormalizar(p);
+    return !n || alvo.nomes.includes(n);
+  });
+}
+// </listas-puro>
+var HISTORICO_BUSCA_MAX = 60; // rodadas mostradas de uma vez numa busca
+function historicoNomeDe(id){
+  const p = getPlayer(id) || (DATA.removidos || []).find(x=> x.id === id);
+  return p ? (p.nome || '') + ' ' + (p.apelido || '') : '';
 }
 
 function renderHistory(){
@@ -15388,7 +15534,17 @@ function renderHistory(){
     document.getElementById('history-load-more-btn').style.display = 'none';
     return;
   }
-  const visiveis = sorted.slice(0, HISTORICO_LIMITE);
+  // 🔎 busca por data e por nome (v29.0): com texto no campo valem todas as rodadas que batem (não só as 15 primeiras)
+  const busca = document.getElementById('history-search').value, contaBusca = document.getElementById('history-search-conta');
+  const buscando = !!listaNormalizar(busca);
+  const achadas = buscando ? sorted.filter(r=> historicoBate(busca, historicoTextoDaRodada(r, formatDate(r.data), historicoNomeDe))) : sorted;
+  contaBusca.textContent = buscando ? (achadas.length === 1 ? '1 rodada' : achadas.length + ' rodadas') : '';
+  if(buscando && achadas.length === 0){
+    list.innerHTML = '<div class="empty"><i class="ti ti-search"></i>Nenhuma rodada com essa data ou esse nome.</div>';
+    document.getElementById('history-load-more-btn').style.display = 'none';
+    return;
+  }
+  const visiveis = buscando ? achadas.slice(0, HISTORICO_BUSCA_MAX) : sorted.slice(0, HISTORICO_LIMITE);
   // votação do dia (v19.1): resultado depois que fecha; "aberta" enquanto não fecha
   const linhaVotacao = (data)=>{
     const v = VOTACOES.find(x=> x.data === data);
@@ -15421,8 +15577,9 @@ function renderHistory(){
     </div>
   `).join('');
   const loadMoreBtn = document.getElementById('history-load-more-btn');
-  loadMoreBtn.style.display = sorted.length > visiveis.length ? 'inline-block' : 'none';
+  loadMoreBtn.style.display = (!buscando && sorted.length > visiveis.length) ? 'inline-block' : 'none';
   loadMoreBtn.textContent = `Carregar rodadas mais antigas (${sorted.length - visiveis.length} restantes)`;
+  if(buscando && achadas.length > visiveis.length) contaBusca.textContent = 'mostrando ' + visiveis.length + ' de ' + achadas.length;
   list.querySelectorAll('[data-edit-round]').forEach(btn=>{
     btn.addEventListener('click', ()=> abrirEdicaoDeRodada(btn.dataset.editRound));
   });
@@ -19697,6 +19854,7 @@ function feedFecharComentarios(){
 // depois de comentar ou apagar (ou de chegar dado novo): acerta o post dos campeões, a janela aberta e os contadores do story
 function feedAtualizar(){
   renderFeedCampeoes();
+  chatBolinha(); // 💬 a cada dado novo, confere se há mensagem nova no bate-papo
   const veu = document.querySelector('.feed-veu');
   if(veu){
     const lista = veu.querySelector('.feed-coments');
@@ -19723,6 +19881,281 @@ document.addEventListener('submit', async (e)=>{
   campo.value = '';
   FEED = feedNormalizar(r.feed);
   feedAtualizar();
+});
+
+/* ----- 💬 bate-papo (v29.0): sala do grupo e conversas particulares -----
+   Pra quem tem conta vinculada a um jogador. Nenhuma mensagem vem na leitura pública: lerChat/enviarChat/resumoChat pedem
+   login (backend/chat.js). Na leitura pública vêm só CHAT_V (última mudança da sala do grupo) e CHAT_DM (última mudança em
+   qualquer conversa particular): mudou o CHAT_DM, o app pede o resumo das conversas DA PESSOA e acende a bolinha se há
+   mensagem nova pra ela. Com a janela aberta o app relê a cada CHAT_MS; o que já foi visto fica só no aparelho.
+   Telas da janela: 'lista' (grupo + conversas), 'sala' (CHAT.com = '' é o grupo; senão o id do jogador) e 'nova' (escolher com quem falar). */
+var CHAT_V, CHAT_DM; // do GET (0 = ninguém conversou ainda)
+var CHAT = { tela: 'lista', com: '', salas: {}, resumo: [], dmLido: 0, sel: '', timer: null, buscando: false, enviando: false, resumindo: false };
+var CHAT_MS = 5000;
+function chatVistos(){
+  try{ const v = JSON.parse(localStorage.getItem(CHAVE_TOUR_VISTO + '-chat') || '{}') || {}; return { g: Number(v.g) || 0, d: (v.d && typeof v.d === 'object') ? v.d : {} }; }
+  catch(e){ return { g: 0, d: {} }; }
+}
+function chatMarcarVisto(com, v){
+  try{
+    const vistos = chatVistos();
+    if(com){ if(!(v > (Number(vistos.d[com]) || 0))) return; vistos.d[com] = v; }
+    else { if(!(v > vistos.g)) return; vistos.g = v; }
+    localStorage.setItem(CHAVE_TOUR_VISTO + '-chat', JSON.stringify(vistos));
+  }catch(e){ /* sem armazenamento: a bolinha só não apaga */ }
+}
+// o que a pessoa ainda não viu: { g: sala do grupo, d: [ids das conversas particulares] }. Mensagem que ela mesma mandou não conta.
+function chatNaoLidas(){
+  const vistos = chatVistos();
+  return { g: (CHAT_V || 0) > vistos.g,
+    d: CHAT.resumo.filter(c=> c.v > (Number(vistos.d[c.com]) || 0) && c.de !== AUTH.jogadorId).map(c=> c.com) };
+}
+function chatBolinha(){
+  const pode = muralPossoParticipar();
+  if(pode && (CHAT_DM || 0) !== CHAT.dmLido) chatResumo(); // há novidade em alguma conversa particular: confere se é comigo
+  const n = chatNaoLidas();
+  const novo = pode && (n.g || n.d.length > 0) && !document.querySelector('.chat-ver');
+  document.querySelectorAll('[data-chat-bolinha]').forEach(el=>{ el.style.display = novo ? '' : 'none'; });
+}
+async function chatResumo(){
+  if(CHAT.resumindo || !sheetReady || !muralPossoParticipar()) return;
+  CHAT.resumindo = true;
+  const alvo = CHAT_DM || 0;
+  try{
+    const r = await muralEnviar('resumoChat', {});
+    if(r && r.status === 'ok' && Array.isArray(r.conversas)){
+      CHAT.resumo = r.conversas; CHAT.dmLido = r.dm;
+      if(r.dm > (CHAT_DM || 0)) CHAT_DM = r.dm;
+      if(r.v > (CHAT_V || 0)) CHAT_V = r.v;
+    } else CHAT.dmLido = alvo; // falhou: não insiste em laço; a próxima mudança (ou a janela aberta) tenta de novo
+  } finally { CHAT.resumindo = false; }
+  chatBolinha();
+  if(CHAT.tela !== 'sala') chatDesenhar();
+}
+function chatMotivo(){ return muralMotivoDeNaoPoder().replace('participar do mural', 'entrar no bate-papo'); }
+function chatHora(iso){ const d = new Date(iso); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function chatRotuloDoDia(dia, hoje){
+  if(dia === hoje) return 'Hoje';
+  const ontem = new Date(hoje + 'T12:00:00'); ontem.setDate(ontem.getDate() - 1);
+  if(dia === stDiaLocal(ontem.toISOString())) return 'Ontem';
+  return formatDate(dia);
+}
+function chatSala(){ return CHAT.salas[CHAT.com] || (CHAT.salas[CHAT.com] = { v: null, msgs: [], carregou: false }); }
+function chatNomeDe(id){ const p = getPlayer(id); return p ? nomeNoCartao(p) : 'Alguém'; }
+// na sala do grupo, quem escreveu ou organizador/admin; na particular, só quem escreveu
+function chatPossoApagar(m){ return CHAT.com ? (!!AUTH.jogadorId && m.jogadorId === AUTH.jogadorId) : feedPossoApagar(m); }
+// com quem dá pra abrir conversa: jogadores do grupo com conta vinculada (menos a própria pessoa)
+function chatContatos(){
+  const ids = new Set(PERFIS_PUBLICOS.map(u=> u.jogadorId));
+  return DATA.players.filter(p=> ids.has(p.id) && p.id !== AUTH.jogadorId)
+    .sort((x, y)=> nomeNoCartao(x).localeCompare(nomeNoCartao(y), 'pt-BR'));
+}
+function chatMensagensHtml(){
+  const sala = chatSala();
+  if(!sala.carregou) return '<div class="chat-vazio">Carregando a conversa...</div>';
+  if(!sala.msgs.length) return CHAT.com
+    ? `<div class="chat-vazio"><i class="ti ti-lock" aria-hidden="true"></i>Conversa particular com <strong>${escapeHtml(chatNomeDe(CHAT.com))}</strong>.<br>Só vocês dois leem.</div>`
+    : '<div class="chat-vazio"><i class="ti ti-message-circle" aria-hidden="true"></i>Ninguém falou nada ainda.<br>Puxe o assunto!</div>';
+  const hoje = hojeLocalIso();
+  let diaAntes = '', autorAntes = '';
+  return sala.msgs.map(m=>{
+    const dia = stDiaLocal(m.em), minha = !!AUTH.jogadorId && m.jogadorId === AUTH.jogadorId;
+    const mudouDia = dia !== diaAntes, novoAutor = mudouDia || m.jogadorId !== autorAntes;
+    diaAntes = dia; autorAntes = m.jogadorId;
+    const sel = CHAT.sel === m.id && chatPossoApagar(m);
+    const comFoto = !minha && !CHAT.com; // na particular já se sabe quem é: sem foto nem nome em cada balão
+    return (mudouDia ? `<div class="chat-dia">${chatRotuloDoDia(dia, hoje)}</div>` : '')
+      + `<div class="chat-msg${minha ? ' minha' : ''}${novoAutor ? ' novo-autor' : ''}">${comFoto ? `<span class="chat-av">${novoAutor ? avatarHtml(getPlayer(m.jogadorId), 'sm') : ''}</span>` : ''}`
+      + `<div class="chat-balao" data-chat-msg="${escapeHtml(m.id)}">${comFoto && novoAutor ? `<b>${escapeHtml(chatNomeDe(m.jogadorId))}</b>` : ''}${escapeHtml(m.texto)}<small>${chatHora(m.em)}</small>`
+      + `${sel ? `<button type="button" class="chat-apagar" data-chat-apagar="${escapeHtml(m.id)}">🗑️ Apagar</button>` : ''}</div></div>`;
+  }).join('');
+}
+function chatListaHtml(){
+  const n = chatNaoLidas(), ponto = '<span class="chat-item-ponto" aria-label="mensagem nova"></span>';
+  const grupo = CHAT.salas[''] && CHAT.salas[''].msgs.length ? CHAT.salas[''].msgs[CHAT.salas[''].msgs.length - 1] : null;
+  const marca = document.querySelector('.brand h1');
+  return `<button type="button" class="chat-item" data-chat-sala=""><span class="chat-topo-ic" aria-hidden="true"><i class="ti ti-users"></i></span>
+      <span class="chat-item-txt"><b>${escapeHtml(marca ? marca.textContent.trim() : 'Grupo')}</b><small>${grupo ? escapeHtml(chatNomeDe(grupo.jogadorId) + ': ' + grupo.texto.slice(0, 60)) : 'Sala do grupo: todo mundo lê'}</small></span>${n.g ? ponto : ''}</button>`
+    + (CHAT.resumo.length ? '<div class="chat-secao">Conversas particulares</div>' : '')
+    + CHAT.resumo.map(c=> `<button type="button" class="chat-item" data-chat-sala="${escapeHtml(c.com)}"><span class="chat-av">${avatarHtml(getPlayer(c.com), 'sm')}</span>
+      <span class="chat-item-txt"><b>${escapeHtml(chatNomeDe(c.com))}</b><small>${c.de === AUTH.jogadorId ? 'Você: ' : ''}${escapeHtml(c.texto)}</small></span>
+      <span class="chat-item-q">${feedQuando(c.em)}</span>${n.d.includes(c.com) ? ponto : ''}</button>`).join('')
+    + `<button type="button" class="chat-nova" data-chat-nova><i class="ti ti-edit" aria-hidden="true"></i> Nova conversa particular</button>`;
+}
+function chatNovaResultadosHtml(){
+  const campo = document.getElementById('chat-nova-busca'), q = listaNormalizar(campo ? campo.value : '');
+  const lista = chatContatos().filter(p=> !q || listaBateNome(q, [p.nome, p.apelido]));
+  if(!lista.length) return `<div class="chat-vazio" style="margin-top:30px;">${q ? 'Ninguém com esse nome tem conta vinculada no app.' : 'Ainda não há outras pessoas com conta vinculada no app.'}</div>`;
+  return lista.map(p=> `<button type="button" class="chat-item" data-chat-sala="${escapeHtml(p.id)}"><span class="chat-av">${avatarHtml(p, 'sm')}</span><span class="chat-item-txt"><b>${escapeHtml(nomeNoCartao(p))}</b></span></button>`).join('');
+}
+// cabeçalho da janela conforme a tela
+function chatTopo(){
+  const topo = document.getElementById('chat-topo');
+  if(!topo) return;
+  const fechar = '<button type="button" data-chat-fechar aria-label="Fechar o bate-papo">✕</button>';
+  const voltar = '<button type="button" class="chat-voltar" data-chat-lista aria-label="Voltar para as conversas"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>';
+  if(CHAT.tela === 'sala'){
+    const marca = document.querySelector('.brand h1');
+    topo.innerHTML = voltar + (CHAT.com ? `<span class="chat-av">${avatarHtml(getPlayer(CHAT.com), 'sm')}</span><div><b>${escapeHtml(chatNomeDe(CHAT.com))}</b><small>🔒 Conversa particular: só vocês dois leem</small></div>`
+      : `<span class="chat-topo-ic" aria-hidden="true"><i class="ti ti-users"></i></span><div><b>${escapeHtml(marca ? marca.textContent.trim() : 'Grupo')}</b><small>Sala do grupo: todo mundo lê</small></div>`) + fechar;
+  } else if(CHAT.tela === 'nova'){
+    topo.innerHTML = voltar + '<div><b>Nova conversa</b><small>Escolha com quem falar em particular</small></div>' + fechar;
+  } else {
+    topo.innerHTML = '<span class="chat-topo-ic" aria-hidden="true"><i class="ti ti-message-circle"></i></span><div><b>Bate-papo</b><small>Com o grupo todo ou em particular</small></div>' + fechar;
+  }
+  const form = document.getElementById('chat-form');
+  if(form) form.style.display = CHAT.tela === 'sala' ? '' : 'none';
+}
+// redesenha o miolo; na sala, fica colado no fim quando a pessoa já estava lá (ou quando pedido)
+function chatDesenhar(irProFim){
+  const lista = document.getElementById('chat-lista');
+  if(!lista) return;
+  const motivo = chatMotivo();
+  const form = document.getElementById('chat-form');
+  if(form){ form.querySelector('textarea').disabled = !!motivo; form.querySelector('button').disabled = !!motivo || CHAT.enviando; }
+  if(motivo){ lista.innerHTML = `<div class="chat-vazio"><i class="ti ti-lock" aria-hidden="true"></i>${escapeHtml(motivo)}</div>`; return; }
+  if(CHAT.tela === 'sala'){
+    const noFim = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 80;
+    lista.innerHTML = chatMensagensHtml();
+    if(irProFim || noFim) lista.scrollTop = lista.scrollHeight;
+  } else if(CHAT.tela === 'nova'){
+    // o campo de busca só é criado uma vez: redesenhar não pode apagar o que a pessoa digita
+    if(!document.getElementById('chat-nova-busca')){
+      lista.innerHTML = '<div class="jog-busca chat-nova-busca"><i class="ti ti-search" aria-hidden="true"></i><input type="search" id="chat-nova-busca" placeholder="Procurar pelo nome" autocomplete="off" aria-label="Procurar pessoa pelo nome"></div><div id="chat-nova-lista"></div>';
+      document.getElementById('chat-nova-busca').addEventListener('input', ()=>{ document.getElementById('chat-nova-lista').innerHTML = chatNovaResultadosHtml(); });
+    }
+    document.getElementById('chat-nova-lista').innerHTML = chatNovaResultadosHtml();
+  } else {
+    lista.innerHTML = chatListaHtml();
+  }
+}
+function chatIrPara(tela, com){
+  CHAT.tela = tela; CHAT.com = tela === 'sala' ? (com || '') : ''; CHAT.sel = '';
+  const lista = document.getElementById('chat-lista');
+  if(lista) lista.innerHTML = '';
+  chatTopo();
+  chatDesenhar(true);
+  if(tela === 'sala' && chatSala().carregou){ chatMarcarVisto(CHAT.com, chatSala().v || 0); }
+  chatLer(true);
+}
+function chatReceber(r, irProFim){
+  if(!r || r.error || r.status !== 'ok' || r.igual || !Array.isArray(r.msgs)) return false;
+  const com = r.com || '', sala = CHAT.salas[com] || (CHAT.salas[com] = { v: null, msgs: [], carregou: false });
+  const mudou = r.v !== sala.v || !sala.carregou;
+  sala.v = r.v; sala.msgs = r.msgs; sala.carregou = true;
+  if(!com && r.v > (CHAT_V || 0)) CHAT_V = r.v;
+  if(com){ // mantém o resumo em dia sem esperar a próxima leitura
+    const ultima = r.msgs[r.msgs.length - 1];
+    CHAT.resumo = CHAT.resumo.filter(c=> c.com !== com);
+    if(ultima) CHAT.resumo.unshift({ com, v: r.v, texto: ultima.texto.slice(0, 80), em: ultima.em, de: ultima.jogadorId });
+    CHAT.resumo.sort((x, y)=> y.em.localeCompare(x.em));
+  }
+  if(document.querySelector('.chat-ver') && CHAT.tela === 'sala' && CHAT.com === com){ chatMarcarVisto(com, r.v); if(mudou || irProFim) chatDesenhar(irProFim); }
+  return true;
+}
+// releitura: na sala, as mensagens dela; na lista, o resumo das conversas (e o número da sala do grupo)
+async function chatLer(primeira){
+  if(CHAT.buscando || chatMotivo() || !document.querySelector('.chat-ver') || document.visibilityState !== 'visible') return;
+  CHAT.buscando = true;
+  try{
+    if(CHAT.tela !== 'sala'){
+      const r = await muralEnviar('resumoChat', primeira ? {} : { dm: CHAT.dmLido });
+      if(r && r.status === 'ok'){
+        const vAntes = CHAT_V || 0;
+        if(r.v > vAntes) CHAT_V = r.v;
+        if(Array.isArray(r.conversas)){ CHAT.resumo = r.conversas; CHAT.dmLido = r.dm; if(r.dm > (CHAT_DM || 0)) CHAT_DM = r.dm; }
+        if(CHAT.tela !== 'sala' && (Array.isArray(r.conversas) || r.v > vAntes)) chatDesenhar();
+      }
+      return;
+    }
+    const com = CHAT.com, sala = chatSala();
+    const r = await muralEnviar('lerChat', Object.assign({ com }, sala.carregou ? { v: sala.v } : {}));
+    if(CHAT.tela !== 'sala' || CHAT.com !== com) return; // a pessoa trocou de conversa enquanto a resposta viajava
+    if(r && r.error && !sala.carregou){
+      const lista = document.getElementById('chat-lista');
+      if(lista) lista.innerHTML = `<div class="chat-vazio"><i class="ti ti-wifi-off" aria-hidden="true"></i>${escapeHtml(r.error)}</div>`;
+    } else chatReceber(r, primeira);
+  } finally { CHAT.buscando = false; }
+}
+function chatAltura(){
+  const caixa = document.querySelector('.chat-caixa');
+  if(caixa && window.visualViewport && window.innerWidth <= 640) caixa.style.setProperty('--chat-h', Math.round(window.visualViewport.height) + 'px'); // com o teclado aberto, a janela encolhe junto
+}
+// com = id de um jogador abre direto a conversa particular com ele; sem nada, a lista
+function chatAbrir(com){
+  if(document.querySelector('.chat-ver')) return;
+  fecharMaisSheet();
+  const el = document.createElement('div');
+  el.className = 'chat-ver';
+  el.innerHTML = `<div class="chat-caixa" role="dialog" aria-modal="true" aria-label="Bate-papo">
+      <div class="chat-topo" id="chat-topo"></div>
+      <div class="chat-lista" id="chat-lista"></div>
+      <form class="chat-escrever" id="chat-form"><textarea rows="1" maxlength="500" autocomplete="off" aria-label="Escrever mensagem" placeholder="Mensagem"></textarea><button type="submit" aria-label="Enviar mensagem" title="Enviar"><i class="ti ti-send" aria-hidden="true"></i></button></form>
+    </div>`;
+  document.body.appendChild(el);
+  chatAltura();
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', chatAltura);
+  chatBolinha();
+  chatIrPara(com ? 'sala' : 'lista', com || '');
+  CHAT.timer = setInterval(chatLer, CHAT_MS);
+  const campo = el.querySelector('textarea');
+  campo.addEventListener('input', ()=>{ campo.style.height = 'auto'; campo.style.height = Math.min(campo.scrollHeight + 2, 120) + 'px'; });
+  // no computador, Enter envia e Shift+Enter quebra a linha; no celular, Enter quebra a linha (envia pelo botão)
+  campo.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' && !e.shiftKey && !e.isComposing && !window.matchMedia('(pointer: coarse)').matches){ e.preventDefault(); el.querySelector('form').requestSubmit(); }
+  });
+  el.addEventListener('click', (e)=>{ if(e.target === el) chatFechar(); }); // clique fora da coluna (computador)
+}
+function chatFechar(){
+  const el = document.querySelector('.chat-ver');
+  if(el) el.remove();
+  clearInterval(CHAT.timer); CHAT.timer = null;
+  if(window.visualViewport) window.visualViewport.removeEventListener('resize', chatAltura);
+  chatBolinha();
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') chatLer(); });
+document.addEventListener('submit', async (e)=>{
+  if(e.target.id !== 'chat-form') return;
+  e.preventDefault();
+  const motivo = chatMotivo();
+  if(motivo){ mostrarToast(motivo, 'info'); return; }
+  const campo = e.target.querySelector('textarea'), texto = campo.value.trim(), com = CHAT.com;
+  if(!texto || CHAT.enviando || CHAT.tela !== 'sala') return;
+  CHAT.enviando = true; chatDesenhar();
+  const r = await muralEnviar('enviarChat', { com, texto });
+  CHAT.enviando = false;
+  if(!chatReceber(r, true)){ chatDesenhar(); mostrarToast((r && r.error) || 'Não deu pra enviar agora. Tente de novo.', 'erro'); return; }
+  chatMarcarVisto(com, r.v);
+  campo.value = ''; campo.style.height = 'auto';
+  chatDesenhar(true);
+  campo.focus();
+});
+document.addEventListener('click', async (e)=>{
+  const abrir = e.target.closest('[data-chat-abrir]');
+  if(abrir){ chatAbrir(abrir.dataset.chatAbrir || ''); return; }
+  if(e.target.closest('[data-chat-fechar]')){ chatFechar(); return; }
+  if(!e.target.closest('.chat-ver')) return;
+  if(e.target.closest('[data-chat-lista]')){ chatIrPara('lista'); return; }
+  if(e.target.closest('[data-chat-nova]')){ chatIrPara('nova'); return; }
+  const sala = e.target.closest('[data-chat-sala]');
+  if(sala){ chatIrPara('sala', sala.dataset.chatSala); return; }
+  const apagar = e.target.closest('[data-chat-apagar]');
+  if(apagar){
+    if(!confirm(CHAT.com ? 'Apagar esta mensagem para vocês dois?' : 'Apagar esta mensagem para todo mundo?')) return;
+    const r = await muralEnviar('removerChat', { com: CHAT.com, id: apagar.dataset.chatApagar });
+    if(r && r.error){ mostrarToast(r.error, 'erro'); return; }
+    CHAT.sel = '';
+    if(!chatReceber(r)) chatLer();
+    else chatDesenhar();
+    return;
+  }
+  const balao = e.target.closest('[data-chat-msg]');
+  if(balao){
+    const m = chatSala().msgs.find(x=> x.id === balao.dataset.chatMsg);
+    if(!m || !chatPossoApagar(m)) return;
+    CHAT.sel = CHAT.sel === m.id ? '' : m.id; // tocar na mensagem mostra (ou esconde) o "Apagar"
+    chatDesenhar();
+  }
 });
 
 /* ----- stories ----- */
