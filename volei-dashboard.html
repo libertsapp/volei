@@ -3884,6 +3884,12 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>30/12/2026 — v27.12: 🎆 Cartão de 2027 com todos os empatados</summary>
+          <div>
+            <p style="line-height:1.6;">No <strong>cartão de Feliz 2027</strong>, quando há empate em “Mais títulos” ou “Mais presente”, agora aparece a <strong>foto de todo mundo que empatou</strong> (antes só a da primeira pessoa). O cartão também ficou mais moderno: fundo com luzes coloridas, quadros com borda em degradê e cada destaque numa faixa larga, com as fotos de um lado e os nomes do outro.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>30/12/2026 — v27.10: 📱 Mensalistas no celular e histórico a partir do mês de início</summary>
           <div>
             <p style="line-height:1.6;">No celular, a lista dos <strong>Mensalistas</strong> não corta mais o nome nem o texto: cada linha mostra o nome, os selos e o detalhe em cima e os botões embaixo. Com isso o selo <strong>📎 ver comprovante</strong> aparece também no celular (toque nele para abrir).</p>
@@ -4772,7 +4778,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.11">v27.11</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.12">v27.12</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -7849,8 +7855,10 @@ async function prepararAnoNovo(ano){
     { titulo: 'MAIS TÍTULOS', dado: n.campeao, unidade: ['título', 'títulos'] },
     { titulo: 'MAIS PRESENTE', dado: n.presente, unidade: ['jogo', 'jogos'] },
   ];
-  // a foto de cada destaque é a do 1º empatado; os nomes de todos vão no texto
-  const fotos = await Promise.all(destaques.map(d=> retroCarregarImagem(d.dado && (getPlayer(d.dado.ids[0]) || {}).foto)));
+  // v27.12: em empate, a foto de TODOS os empatados (antes só a do 1º). Até 5 por destaque; passando disso, 4 fotos e um "+N"
+  const MAX_FOTOS = 5;
+  const mostrados = (d)=> !d.dado ? [] : (d.dado.ids.length > MAX_FOTOS ? d.dado.ids.slice(0, MAX_FOTOS - 1) : d.dado.ids);
+  const fotos = await Promise.all(destaques.map(d=> Promise.all(mostrados(d).map(id=> retroCarregarImagem((getPlayer(id) || {}).foto)))));
 
   // fundo: noite com fogos (sequência fixa: a imagem sai igual toda vez) e confete
   const fundo = ctx.createLinearGradient(0, 0, 0, H);
@@ -7862,8 +7870,12 @@ async function prepararAnoNovo(ano){
   ctx.fillStyle = '#ffffff';
   for(let i = 0; i < 70; i++){ ctx.globalAlpha = 0.15 + aleatorio() * 0.45; ctx.fillRect(aleatorio() * W, aleatorio() * H, 2.5, 2.5); }
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = 'rgba(244,241,230,0.06)'; ctx.lineWidth = 6;
-  ctx.strokeRect(50, 50, W-100, H-100);
+  // v27.12: clarões coloridos no fundo (roxo no alto, ciano no meio, rosa embaixo) no lugar da moldura fina
+  [[200, 320, 640, 'rgba(124,58,237,0.32)'], [930, 1260, 720, 'rgba(79,216,255,0.15)'], [140, 1760, 540, 'rgba(255,95,162,0.14)']].forEach(([x, y, r, cor])=>{
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, cor); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  });
 
   // daqui pra baixo: a camada do conteúdo (transparente onde não tem nada)
   ctx = conteudo.getContext('2d');
@@ -7873,57 +7885,98 @@ async function prepararAnoNovo(ano){
   retroTexto(ctx, 'FELIZ', W/2, 380, 940, 130, "{t} Anton, sans-serif");
   ctx.fillStyle = GIZ2;
   retroTexto(ctx, nomeDoApp(), W/2, 720, 940, 46, "600 {t} 'Work Sans', sans-serif");
+  const arredondado = (x, y, w, h, raio)=>{ ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y, w, h, raio); else ctx.rect(x, y, w, h); };
+  // etiqueta em pílula com o ano dos números
+  const etiqueta = ano + ' EM NÚMEROS';
+  ctx.font = "44px Anton, sans-serif";
+  const largEtiqueta = Math.min(900, ctx.measureText(etiqueta).width + 90);
+  arredondado(W/2 - largEtiqueta/2, 782, largEtiqueta, 76, 38);
+  ctx.fillStyle = 'rgba(79,216,255,0.14)'; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(79,216,255,0.65)'; ctx.stroke();
   ctx.fillStyle = CIANO;
-  retroTexto(ctx, ano + ' EM NÚMEROS', W/2, 840, 940, 50, "{t} Anton, sans-serif");
+  retroTexto(ctx, etiqueta, W/2, 836, largEtiqueta - 60, 44, "{t} Anton, sans-serif");
 
-  const caixa = (x, y, w, h)=>{
-    ctx.fillStyle = 'rgba(14,24,52,0.92)'; ctx.strokeStyle = 'rgba(255,215,0,0.35)'; ctx.lineWidth = 3;
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(x, y, w, h, 28); else ctx.rect(x, y, w, h);
-    ctx.fill(); ctx.stroke();
+  // cartão de vidro: fundo em degradê, borda que vai da cor ao branco e um brilho no topo
+  const caixa = (x, y, w, h, cor)=>{
+    const fundoCaixa = ctx.createLinearGradient(x, y, x, y + h);
+    fundoCaixa.addColorStop(0, 'rgba(36,48,98,0.94)'); fundoCaixa.addColorStop(1, 'rgba(11,17,42,0.94)');
+    arredondado(x, y, w, h, 40); ctx.fillStyle = fundoCaixa; ctx.fill();
+    ctx.save(); arredondado(x, y, w, h, 40); ctx.clip();
+    const brilho = ctx.createLinearGradient(x, y, x, y + 100);
+    brilho.addColorStop(0, 'rgba(255,255,255,0.10)'); brilho.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = brilho; ctx.fillRect(x, y, w, 100);
+    ctx.restore();
+    const borda = ctx.createLinearGradient(x, y, x + w, y + h);
+    borda.addColorStop(0, cor); borda.addColorStop(0.5, 'rgba(255,255,255,0.12)'); borda.addColorStop(1, cor);
+    arredondado(x, y, w, h, 40); ctx.lineWidth = 3; ctx.strokeStyle = borda; ctx.stroke();
   };
   // linha 1: dias de jogo e jogadores
   [[n.dias, n.dias === 1 ? 'DIA DE VÔLEI' : 'DIAS DE VÔLEI'], [n.jogadores, n.jogadores === 1 ? 'JOGADOR' : 'JOGADORES']].forEach(([num, rotulo], i)=>{
     const x = 110 + i * 450;
-    caixa(x, 880, 410, 210);
+    caixa(x, 885, 410, 190, 'rgba(255,215,0,0.55)');
     ctx.fillStyle = OURO;
-    retroTexto(ctx, String(num), x + 205, 1010, 360, 110, "{t} Anton, sans-serif");
+    retroTexto(ctx, String(num), x + 205, 1005, 360, 104, "{t} Anton, sans-serif");
     ctx.fillStyle = GIZ2;
-    retroTexto(ctx, rotulo, x + 205, 1060, 360, 34, "600 {t} 'Work Sans', sans-serif");
+    retroTexto(ctx, rotulo, x + 205, 1050, 360, 32, "600 {t} 'Work Sans', sans-serif");
   });
-  // linha 2: os destaques, com foto
+  // linha 2: os destaques, um por faixa (largura toda): as fotos de todos os empatados à esquerda, o texto à direita
+  const ALTURA = 222;
   destaques.forEach((d, i)=>{
-    const x = 110 + i * 450, cx = x + 205, cy = 1265, raio = 88;
-    caixa(x, 1120, 410, 420);
-    ctx.fillStyle = CIANO;
-    retroTexto(ctx, d.titulo, cx, 1165, 360, 34, "{t} Anton, sans-serif");
+    const x = 110, y = 1097 + i * (ALTURA + 16), w = 860, cy = y + ALTURA / 2;
+    caixa(x, y, w, ALTURA, i === 0 ? 'rgba(255,215,0,0.6)' : 'rgba(79,216,255,0.6)');
     if(!d.dado){
+      ctx.fillStyle = CIANO;
+      retroTexto(ctx, d.titulo, W/2, y + 70, 700, 36, "{t} Anton, sans-serif");
       ctx.fillStyle = APAGADO;
-      retroTexto(ctx, '—', cx, cy + 20, 360, 80, "{t} Anton, sans-serif");
+      retroTexto(ctx, '—', W/2, y + 160, 360, 80, "{t} Anton, sans-serif");
       return;
     }
-    const p = getPlayer(d.dado.ids[0]) || { nome: '?' };
-    ctx.save();
-    ctx.beginPath(); ctx.arc(cx, cy, raio, 0, Math.PI*2); ctx.closePath();
-    ctx.fillStyle = '#101b33'; ctx.fill();
-    if(fotos[i]){
-      ctx.clip();
-      const lado = Math.min(fotos[i].width, fotos[i].height);
-      ctx.drawImage(fotos[i], (fotos[i].width-lado)/2, (fotos[i].height-lado)/2, lado, lado, cx-raio, cy-raio, raio*2, raio*2);
-    } else {
-      ctx.fillStyle = OURO; ctx.textBaseline = 'middle';
-      ctx.font = Math.round(raio * 1.1) + "px Anton, sans-serif";
-      textoCentrado(ctx, nomeNoCartao(p).charAt(0).toUpperCase(), cx, cy + 4);
+    const ids = mostrados(d), resto = d.dado.ids.length - ids.length; // resto > 0 = bolinha "+N" no fim
+    const lugares = ids.length + (resto ? 1 : 0);
+    const raio = [0, 78, 68, 58, 52, 46][lugares], passo = raio * 1.5; // quanto mais gente, menores e mais juntas
+    const x0 = x + 36 + raio;
+    const bolinha = (cx, desenhar)=>{
+      ctx.beginPath(); ctx.arc(cx, cy, raio + 9, 0, Math.PI*2); ctx.fillStyle = '#0b112a'; ctx.fill(); // separa da foto de trás
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, raio, 0, Math.PI*2); ctx.closePath();
+      ctx.fillStyle = '#16224a'; ctx.fill();
+      desenhar(cx);
+      ctx.restore();
+      ctx.lineWidth = 5; ctx.strokeStyle = OURO;
+      ctx.beginPath(); ctx.arc(cx, cy, raio + 3, 0, Math.PI*2); ctx.stroke();
+    };
+    const letra = (texto, cx, tamanho)=>{
+      ctx.fillStyle = OURO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = Math.round(tamanho) + "px Anton, sans-serif";
+      textoCentrado(ctx, texto, cx, cy + 4);
       ctx.textBaseline = 'alphabetic';
-    }
-    ctx.restore();
-    ctx.lineWidth = 7; ctx.strokeStyle = OURO;
-    ctx.beginPath(); ctx.arc(cx, cy, raio + 4, 0, Math.PI*2); ctx.stroke();
-    const nomes = d.dado.ids.map(id=> nomeNoCartao(getPlayer(id))).slice(0, 3);
+    };
+    ids.forEach((id, k)=> bolinha(x0 + k * passo, (cx)=>{
+      const img = fotos[i][k];
+      if(img){
+        ctx.clip();
+        const lado = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width-lado)/2, (img.height-lado)/2, lado, lado, cx-raio, cy-raio, raio*2, raio*2);
+      } else letra(nomeNoCartao(getPlayer(id)).charAt(0).toUpperCase(), cx, raio * 1.1);
+    }));
+    if(resto) bolinha(x0 + ids.length * passo, (cx)=> letra('+' + resto, cx, raio * 0.8));
+    // texto à direita das fotos
+    const tx = x0 + (lugares - 1) * passo + raio + 34, tw = x + w - 36 - tx;
+    const nomes = d.dado.ids.slice(0, 4).map(id=> nomeNoCartao(getPlayer(id)).toUpperCase());
+    if(d.dado.ids.length > 4) nomes[3] = '+' + (d.dado.ids.length - 3);
+    const juntar = (lista)=> lista.join(', ');
+    const linhas = nomes.length <= 2 ? [nomes.join(' E ')] : [juntar(nomes.slice(0, 2)) + ',', juntar(nomes.slice(2))];
+    ctx.textAlign = 'left';
+    ctx.fillStyle = i === 0 ? OURO : CIANO;
+    retroTexto(ctx, d.titulo + (d.dado.ids.length > 1 ? ' · EMPATE' : ''), tx, y + (linhas.length > 1 ? 52 : 62), tw, 32, "{t} Anton, sans-serif");
     ctx.fillStyle = GIZ;
-    retroTexto(ctx, (nomes.join(', ') + (d.dado.ids.length > 3 ? '...' : '')).toUpperCase(), cx, 1428, 370, 46, "{t} Anton, sans-serif");
+    if(linhas.length > 1){
+      retroTexto(ctx, linhas[0], tx, y + 104, tw, 44, "{t} Anton, sans-serif");
+      retroTexto(ctx, linhas[1], tx, y + 152, tw, 44, "{t} Anton, sans-serif");
+    } else retroTexto(ctx, linhas[0], tx, y + 128, tw, 58, "{t} Anton, sans-serif");
     ctx.fillStyle = GIZ2;
-    retroTexto(ctx, d.dado.total + ' ' + d.unidade[d.dado.total === 1 ? 0 : 1], cx, 1490, 360, 36, "600 {t} 'Work Sans', sans-serif");
+    retroTexto(ctx, d.dado.total + ' ' + d.unidade[d.dado.total === 1 ? 0 : 1] + (d.dado.ids.length > 1 ? ' cada' : ''), tx, y + (linhas.length > 1 ? 196 : 180), tw, 34, "600 {t} 'Work Sans', sans-serif");
+    ctx.textAlign = 'center';
   });
 
   ctx.fillStyle = GIZ;
