@@ -231,6 +231,11 @@ organizador/admin. Aviso (`postarAviso`/`removerAviso`) = organizador e admin; t
 O cartão "O grupo em números" saiu (decisão do usuário: ficou confuso); `renderMural` agora só desenha palpite e enquete. Contas puras no bloco
 `<stories-puro>` (`tests/stories-front.test.js`); servidor em `tests/backend/feed.test.mjs`. `?praia=0` desliga tudo e volta o cartão de aniversário.
 
+v28.1: o voltar do celular fecha o que está aberto por cima (pedido do usuário, "igual ao insta"): story, comentários, qualquer `.profile-overlay`
+(menos os Termos), busca, menu Mais e placar deitado. Um observador (`camadasAcertar`) põe uma entrada no histórico por janela aberta e devolve
+quando ela fecha pelo ✕; `camadasVoltar()` roda primeiro no `popstate`. Janela nova pendurada direto no `<body>` com uma dessas classes já entra
+sozinha; classe nova de janela = acrescentar em `camadasAbertas()`.
+
 ## Erros já vividos neste projeto (não repetir)
 
 - **Cache de GET no Apps Script**: nunca confiar em `fetch()` simples pra
