@@ -38,7 +38,8 @@ import { comTrava } from './trava.js';
 import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
 import { lerBlocoLances, lerLancesAoVivo, marcarLance, desfazerLance, encerrarJogo } from './lances.js';
 import { blocoFeed, comentar, removerComentario, postarAviso, removerAviso } from './feed.js';
-import { blocoChat, lerChat, resumoChat, enviarChat, removerChat } from './chat.js';
+import { blocoFotosCampeoes, postarFotoCampeoes, removerFotoCampeoes } from './fotos-campeoes.js';
+import { blocoChat, lerChat, resumoChat, enviarChat, removerChat, reagirChat } from './chat.js';
 import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
 import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, trazerMensalistas, removerReajusteMensalidade, enviarComprovanteMensalidade, verComprovanteMensalidade, removerComprovanteMensalidade } from './mensalistas.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
@@ -83,6 +84,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         const mensalistas = blocoMensalistas(t); // 🗓️ v25.0: null enquanto o grupo não usa (a resposta fica idêntica à de antes)
         const campeonatos = blocoCampeonatos(t); // 🏆 v26.0: null enquanto o grupo nunca criou campeonato
         const feed = blocoFeed(t, relogio()); // 💬 v28.0: comentários e avisos do Início; null enquanto ninguém usou
+        const fotosCampeoes = blocoFotosCampeoes(t); // 📸 v30.0: foto oficial dos campeões de cada rodada; null enquanto ninguém postou
         const chat = blocoChat(t); // 💬 v29.0: bate-papo; aqui só os números da última mudança (a conversa pede login)
         return {
           players: mapearJogadores(t.jogadores),
@@ -99,6 +101,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           lances, // 🏐 lances do jogo ao vivo (v23.0): linhas das rodadas ao vivo + totais por jogador (cartão) e por dia (mural)
           ...(mensalistas ? { mensalistas } : {}), // 🗓️ quem é mensalista, valor, dia do pagamento e meses pagos
           ...(feed ? { feed } : {}), // 💬 comentários dos posts do Início e 📢 avisos de quem organiza (v28.0)
+          ...(fotosCampeoes ? { fotosCampeoes } : {}), // 📸 fotos oficiais dos campeões (v30.0): galeria por ano e mês
           ...(chat ? { chat } : {}), // 💬 bate-papo (v29.0): só { v, dm }; as mensagens saem por lerChat, com login
           ...(campeonatos ? { campeonatos } : {}) // 🏆 campeonatos internos: times, chave/tabela, jogo ao vivo e estatísticas
         };
@@ -169,6 +172,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         if (acao === 'resumoChat') return await resumoChat(deps, b); // as conversas particulares de quem pede
         if (acao === 'enviarChat') return await travar(() => enviarChat(deps, b));
         if (acao === 'removerChat') return await travar(() => removerChat(deps, b));
+        if (acao === 'reagirChat') return await travar(() => reagirChat(deps, b)); // 👍 reação numa mensagem (v29.2)
         // apagar post: o autor apaga o próprio; organizador/admin apagam qualquer um (a regra está dentro da ação)
         if (acao === 'removerPostMural') return await travar(() => removerPostMural(deps, b));
 
@@ -262,6 +266,8 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           case 'enviarNotificacao': return await enviarNotificacao(deps, b.mensagem, auth);
           case 'postarAviso': return await travar(() => postarAviso(deps, b, auth)); // 📢 aviso de quem organiza no Início (v28.0)
           case 'removerAviso': return await travar(() => removerAviso(deps, b));
+          case 'postarFotoCampeoes': return await travar(() => postarFotoCampeoes(deps, b, auth)); // 📸 foto oficial dos campeões (v30.0)
+          case 'removerFotoCampeoes': return await travar(() => removerFotoCampeoes(deps, b));
           case 'criarEnquete': return await travar(() => criarEnquete(deps, b, auth)); // 📊 enquete rápida no mural (v22.7)
           // Ao Vivo (etapa 5): o .gs segurava a trava nas três
           case 'iniciarTransmissaoAoVivo': return await travar(() => iniciarTransmissaoAoVivo(deps, b.roundId, b.duracaoMinutos));

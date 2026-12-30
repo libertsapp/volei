@@ -27,6 +27,7 @@ function ambiente(respostas) {
     const finNormalizar = f => f || {}; const reconstituirConvidadosDosCheckins = () => {};
     let MENSALISTAS; const mensNormalizar = m => m || {}; // mensalistas (v25.0): aplicarDados guarda o bloco
     let MENS_PENDENTES; const mensPendentesDe = () => []; // v27.8: quem ficou fora do check-in por ser do 2º horário
+    let FOTOS_CAMPEOES; const fcNormalizar = l => l || []; // 📸 Galeria dos Campeões (v30.0)
     let FEED; const feedNormalizar = f => f || null; // comentários e avisos do Início (v28.0): aplicarDados guarda o bloco "feed"
     const amiNormalizar = l => l || {}; // amistosos (v17.0): aplicarDados guarda o bloco "liga
     const jogosDoDia = () => [{ numero: 1 }];

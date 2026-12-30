@@ -21,6 +21,8 @@ export const MAX_CHAT_POR_5MIN = 20;  // por pessoa em cada conversa (não vira 
 // Pra não virar enxurrada, cada conversa avisa no máximo uma vez a cada intervalo ("avisadoEm" fica guardado junto da conversa).
 export const CHAT_PUSH_GRUPO_MIN = 10;
 export const CHAT_PUSH_DM_MIN = 1;
+// 👍 reações nas mensagens (v29.2): em cada mensagem, r = { '<emoji>': [ids de quem reagiu] }
+export const REACOES_CHAT = ['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '👏'];
 const ID_JOGADOR = /^[A-Za-z0-9._-]{1,60}$/;
 
 const agoraDe = (deps) => (deps.relogio ? deps.relogio() : new Date());
@@ -44,8 +46,18 @@ export function blocoChat(t) {
   const c = lerChatBruto(t.config);
   return (c.v || c.dm) ? { v: c.v, dm: c.dm } : null;
 }
+function reacoesDe(m) {
+  const r = {};
+  for (const [e, ids] of Object.entries((m && m.r && typeof m.r === 'object') ? m.r : {})) {
+    if (REACOES_CHAT.includes(e) && Array.isArray(ids) && ids.length) r[e] = ids.map(texto);
+  }
+  return r;
+}
 const paraOApp = (sala, com) => ({ status: 'ok', com: com || '', v: sala.v,
-  msgs: sala.msgs.map((m) => ({ id: texto(m.id), jogadorId: texto(m.jogadorId), texto: texto(m.texto), em: texto(m.em) })) });
+  msgs: sala.msgs.map((m) => {
+    const r = reacoesDe(m);
+    return { id: texto(m.id), jogadorId: texto(m.jogadorId), texto: texto(m.texto), em: texto(m.em), ...(Object.keys(r).length ? { r } : {}) };
+  }) });
 
 // quem está agindo: conta logada -> jogador do vínculo APROVADO (a mesma regra do mural e dos comentários)
 async function participante(deps, b) {
@@ -129,10 +141,10 @@ export async function enviarChat(deps, b) {
       const eu = (await deps.repo.lerTudo()).jogadores.find((j) => String(j.id) === e.jogadorId);
       const nome = texto(eu && (eu.apelido || eu.nome)).slice(0, 30) || 'Alguém';
       const corpo = msg.replace(/\n+/g, ' ').slice(0, 140);
-      if (s.com) await enviarParaJogadores(deps, [s.com], { titulo: '💬 ' + nome + ' (particular)', corpo });
+      if (s.com) await enviarParaJogadores(deps, [s.com], { titulo: '💬 ' + nome + ' (particular)', corpo, chat: e.jogadorId }); // o toque abre a conversa com quem escreveu
       else {
         const outros = e.usuarios.map((u) => String(u.jogadorId || '')).filter((id) => id && id !== e.jogadorId);
-        await enviarParaJogadores(deps, outros, { titulo: '💬 Bate-papo do grupo', corpo: nome + ': ' + corpo });
+        await enviarParaJogadores(deps, outros, { titulo: '💬 Bate-papo do grupo', corpo: nome + ': ' + corpo, chat: 'g' });
       }
     } catch { /* nada */ }
   }
@@ -144,6 +156,28 @@ async function gravarSala(deps, config, s, sala) {
   const g = lerChatBruto(config);
   g.dm += 1;
   await deps.repo.gravarConfig([{ chave: s.chave, valor: JSON.stringify({ v: sala.v, avisadoEm: sala.avisadoEm, msgs: sala.msgs }) }, linhaDoGrupo(g)]);
+}
+
+// b: { com (opcional), id, e } — põe ou tira a reação de quem pede naquela mensagem (tocar de novo desfaz). Não avisa no celular.
+export async function reagirChat(deps, b) {
+  const p = await participante(deps, b);
+  if (p.error) return p;
+  const s = salaPedida(p, b);
+  if (s.error) return s;
+  const emoji = texto(b.e);
+  if (!REACOES_CHAT.includes(emoji)) return { error: 'Reação inválida.' };
+  const config = await deps.repo.lerConfig();
+  const sala = lerSala(config, s.chave);
+  const m = sala.msgs.find((x) => texto(x.id) === texto(b.id));
+  if (!m) return { error: 'Essa mensagem não existe mais.' };
+  const r = reacoesDe(m);
+  const quem = r[emoji] || [];
+  r[emoji] = quem.includes(p.jogadorId) ? quem.filter((id) => id !== p.jogadorId) : quem.concat([p.jogadorId]);
+  if (!r[emoji].length) delete r[emoji];
+  if (Object.keys(r).length) m.r = r; else delete m.r;
+  sala.v += 1;
+  await gravarSala(deps, config, s, sala);
+  return paraOApp(sala, s.com);
 }
 
 // b: { com (opcional), id } — quem escreveu apaga a própria; na sala do grupo, organizador e admin apagam qualquer uma

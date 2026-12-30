@@ -253,6 +253,17 @@ contas no bloco `<listas-puro>` (`tests/busca-listas.test.js`). Os botões de re
 (`.fim-acoes`). Termos de uso **versão 2** (`TERMOS_VERSAO = '2'`, pedido do usuário): explicam quem vê mural, comentários, avisos, bate-papo
 (particular não é criptografada de ponta a ponta) e comprovante; todo mundo aceita de novo.
 
+v29.2 (pedidos do usuário): tocar no aviso de mensagem abre a conversa (o push leva `chat` = id do jogador ou `g`; o `sw.js` manda `{ abrirChat }` pra aba aberta ou abre `./?chat=<conversa>`; no app `chatPedirAbrir`/`chatAbrirPendente`). O `sw.js` do Saint Louiz é outro arquivo: mudança nele é feita à mão lá. Reações nas mensagens (`reagirChat`, `REACOES_CHAT` no servidor = `CHAT_REACOES` no app; `r: { emoji: [jogadorId] }` na mensagem; não avisa por push) e painel de emojis no campo (`CHAT_EMOJIS`).
+
+## Galeria dos Campeões (v30.0 no Terça, 2026-12-30)
+
+Pedido do usuário: lugar para a foto oficial dos vencedores, que pode sair nos stories e fica toda guardada por mês e ano; o nome "Galeria dos Campeões" é dele. Sem SQL novo
+(`backend/fotos-campeoes.js`): chave `fotosCampeoes` da `config` = `{ fotos: [{ roundId, data, fotoUrl, fotoArquivo, por, em }] }`, UMA foto por rodada (postar de novo troca e
+apaga o arquivo antigo); o GET manda `fotosCampeoes: [{ roundId, data, fotoUrl }]`. `postarFotoCampeoes`/`removerFotoCampeoes` = organizador e admin; JPEG até 300 KB (o app
+reduz antes), push opcional. No app: foto no post dos campeões (`.feed-oficial-area`), círculo "Campeões" nos stories (fotos dos últimos 60 dias, no máximo 5; `fcRecentes`),
+e a galeria (`fcAbrir`, botão no fim do Início e 📸 no post) com ano, mês e ampliar (`fcVer`). Contas puras no bloco `<fotos-campeoes-puro>` (`tests/fotos-campeoes-front.test.js`);
+servidor em `tests/backend/fotos-campeoes.test.mjs`.
+
 ## Erros já vividos neste projeto (não repetir)
 
 - **Cache de GET no Apps Script**: nunca confiar em `fetch()` simples pra

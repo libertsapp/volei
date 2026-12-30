@@ -176,12 +176,12 @@ await ta('push particular: só a outra pessoa recebe, com o nome de quem escreve
   const { d, como, enviados, avancar } = ambiente();
   for (const e of ['ana@x.com', 'bia@x.com', 'caio@x.com', 'adm@x.com']) await aparelho(d, e);
   await como('ana@x.com', 'enviarChat', { com: 'bia', texto: 'oi\nbia' });
-  assert.deepEqual(enviados, [{ para: 'bia@x.com', titulo: '💬 ana (particular)', corpo: 'oi bia' }]);
+  assert.deepEqual(enviados, [{ para: 'bia@x.com', titulo: '💬 ana (particular)', corpo: 'oi bia', chat: 'ana' }]); // chat = a conversa que o toque abre
   await como('ana@x.com', 'enviarChat', { com: 'bia', texto: 'de novo' });
   assert.equal(enviados.length, 1); // dentro do mesmo minuto: não avisa outra vez
   avancar(CHAT_PUSH_DM_MIN + 1);
   await como('bia@x.com', 'enviarChat', { com: 'ana', texto: 'oi ana' });
-  assert.deepEqual(enviados[1], { para: 'ana@x.com', titulo: '💬 bia (particular)', corpo: 'oi ana' });
+  assert.deepEqual(enviados[1], { para: 'ana@x.com', titulo: '💬 bia (particular)', corpo: 'oi ana', chat: 'bia' });
   assert.equal(enviados.length, 2);
 });
 
@@ -190,7 +190,7 @@ await ta('push do grupo: vai pra quem tem conta vinculada, menos quem escreveu e
   for (const e of ['ana@x.com', 'bia@x.com', 'caio@x.com', 'semvinculo@x.com', 'org@x.com']) await aparelho(d, e);
   await como('ana@x.com', 'enviarChat', { texto: 'bora terça?' });
   assert.deepEqual(enviados.map((x) => x.para).sort(), ['bia@x.com', 'caio@x.com']);
-  assert.deepEqual([enviados[0].titulo, enviados[0].corpo], ['💬 Bate-papo do grupo', 'ana: bora terça?']);
+  assert.deepEqual([enviados[0].titulo, enviados[0].corpo, enviados[0].chat], ['💬 Bate-papo do grupo', 'ana: bora terça?', 'g']);
   avancar(2);
   await como('bia@x.com', 'enviarChat', { texto: 'bora' });
   assert.equal(enviados.length, 2); // conversa quente: sem aviso novo
@@ -206,6 +206,39 @@ await ta('push que falha não derruba o envio da mensagem', async () => {
   const r = await como('ana@x.com', 'enviarChat', { com: 'bia', texto: 'chega mesmo assim' });
   assert.equal(r.status, 'ok');
   assert.equal(r.msgs.length, 1);
+});
+
+// ---------- reações (v29.2) ----------
+await ta('reação no grupo: põe, soma de várias pessoas, tira ao tocar de novo; emoji fora da lista é recusado', async () => {
+  const { como } = ambiente();
+  const id = (await como('ana@x.com', 'enviarChat', { texto: 'ganhamos!' })).msgs[0].id;
+  let r = await como('bia@x.com', 'reagirChat', { id, e: '🔥' });
+  assert.deepEqual(r.msgs[0].r, { '🔥': ['bia'] });
+  r = await como('caio@x.com', 'reagirChat', { id, e: '🔥' });
+  r = await como('caio@x.com', 'reagirChat', { id, e: '👍' });
+  assert.deepEqual(r.msgs[0].r, { '🔥': ['bia', 'caio'], '👍': ['caio'] });
+  r = await como('bia@x.com', 'reagirChat', { id, e: '🔥' });
+  assert.deepEqual(r.msgs[0].r, { '🔥': ['caio'], '👍': ['caio'] });
+  await como('caio@x.com', 'reagirChat', { id, e: '🔥' });
+  r = await como('caio@x.com', 'reagirChat', { id, e: '👍' });
+  assert.equal('r' in r.msgs[0], false); // sem reação nenhuma, o campo some
+  assert.match((await como('ana@x.com', 'reagirChat', { id, e: '💩' })).error, /inválida/);
+  assert.match((await como('ana@x.com', 'reagirChat', { id: 'nao-existe', e: '👍' })).error, /não existe/);
+  assert.match((await como('semvinculo@x.com', 'reagirChat', { id, e: '👍' })).error, /Vincule/);
+  assert.ok((await ambiente().h.post({ action: 'reagirChat', id, e: '👍' })).error);
+});
+
+await ta('reação na particular: só os dois alcançam a mensagem; não manda notificação', async () => {
+  const { d, como, enviados } = ambiente();
+  await aparelho(d, 'ana@x.com'); await aparelho(d, 'bia@x.com');
+  const id = (await como('ana@x.com', 'enviarChat', { com: 'bia', texto: 'segredo' })).msgs[0].id;
+  const antes = enviados.length;
+  const r = await como('bia@x.com', 'reagirChat', { com: 'ana', id, e: '❤️' });
+  assert.deepEqual(r.msgs[0].r, { '❤️': ['bia'] });
+  assert.equal(enviados.length, antes);
+  assert.match((await como('caio@x.com', 'reagirChat', { com: 'ana', id, e: '👍' })).error, /não existe/); // cai na conversa dele com a Ana
+  assert.match((await como('caio@x.com', 'reagirChat', { id, e: '👍' })).error, /não existe/);             // e no grupo ela não está
+  assert.deepEqual((await como('ana@x.com', 'lerChat', { com: 'bia' })).msgs[0].r, { '❤️': ['bia'] });
 });
 
 fim();

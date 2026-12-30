@@ -312,6 +312,21 @@
   .chat-msg.minha .chat-balao{border-radius:16px 16px 5px 16px;background:color-mix(in srgb, var(--accent) 24%, var(--court-navy-2));border-color:color-mix(in srgb, var(--accent) 40%, transparent);}
   .chat-balao b{display:block;font-size:12px;color:var(--accent);margin-bottom:1px;white-space:normal;}
   .chat-balao small{display:block;text-align:right;font-size:10px;color:var(--muted);margin-top:1px;white-space:normal;}
+  /* 👍 reações (v29.2): pastilhas embaixo do texto; a barra de escolher aparece ao tocar na mensagem */
+  .chat-reacoes{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;white-space:normal;}
+  .chat-reacoes button{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:var(--court-navy);color:var(--chalk);font:600 12px 'Work Sans',sans-serif;cursor:pointer;}
+  .chat-reacoes button.minha{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 22%, var(--court-navy));}
+  .chat-barra{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:6px -4px 2px;padding-top:5px;border-top:1px solid var(--line);white-space:normal;}
+  .chat-barra button{background:none;border:0;font-size:21px;line-height:1;padding:5px 5px;border-radius:10px;cursor:pointer;}
+  .chat-barra button:hover, .chat-barra button.minha{background:color-mix(in srgb, var(--accent) 22%, transparent);}
+  .chat-barra .chat-apagar{font-size:12px;margin:0 0 0 auto;padding:4px 10px;border-radius:999px;}
+  /* 😊 emojis (v29.2): painel entre a conversa e o campo de escrever */
+  .chat-emojis{display:grid;grid-template-columns:repeat(auto-fill, minmax(40px, 1fr));gap:2px;max-height:190px;overflow-y:auto;padding:8px 10px;background:var(--court-navy-2);border-top:1px solid var(--line);}
+  .chat-emojis[hidden]{display:none;}
+  .chat-emojis button{background:none;border:0;font-size:24px;line-height:1;padding:7px 0;border-radius:10px;cursor:pointer;}
+  .chat-emojis button:hover{background:color-mix(in srgb, var(--accent) 18%, transparent);}
+  .chat-escrever .chat-emoji-btn{width:40px;background:none;color:var(--chalk);font-size:24px;}
+  .chat-escrever .chat-emoji-btn[aria-expanded="true"]{background:color-mix(in srgb, var(--accent) 22%, transparent);}
   .chat-apagar{display:block;margin:5px 0 2px auto;background:none;border:1px solid var(--danger);color:var(--danger);border-radius:999px;font:600 12px 'Work Sans',sans-serif;padding:4px 10px;cursor:pointer;}
   .chat-escrever{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--court-navy-2);border-top:1px solid var(--line);}
   .chat-escrever textarea{flex:1;min-width:0;resize:none;max-height:120px;background:var(--court-navy);color:var(--chalk);border:1px solid var(--line);border-radius:20px;
@@ -354,6 +369,22 @@
   .tab-btn{position:relative;}
   /* fim das páginas: resumos da semana e planilhas (v29.0) */
   .fim-acoes{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:22px 0 6px;padding-top:16px;border-top:1px dashed var(--line);}
+  /* 📸 foto oficial dos campeões (v30.0): no post do Início, num círculo dos stories e na galeria por ano e mês */
+  .feed-oficial{position:relative;display:block;width:100%;margin:0 0 6px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;cursor:zoom-in;}
+  .feed-oficial img{display:block;width:100%;max-height:520px;object-fit:contain;}
+  .feed-oficial span{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font:700 11px 'Work Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase;}
+  .fc-card{width:min(940px, 96vw);max-width:none;}
+  .fc-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 12px;}
+  .fc-meses{display:flex;flex-wrap:wrap;gap:6px;}
+  .fc-meses button{border:1px solid var(--line);background:none;color:var(--chalk);border-radius:999px;padding:6px 12px;font:600 13px 'Work Sans',sans-serif;cursor:pointer;}
+  .fc-meses button.ativo{background:var(--accent);border-color:var(--accent);color:var(--court-navy);}
+  .fc-grade{display:grid;grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));gap:10px;}
+  .fc-item{position:relative;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in;aspect-ratio:4/3;}
+  .fc-item img{width:100%;height:100%;object-fit:cover;display:block;}
+  .fc-item span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent, rgba(0,0,0,.8));color:#fff;font:700 12px 'Work Sans',sans-serif;text-align:left;}
+  .fc-zoom{cursor:default;}
+  .fc-zoom img{cursor:zoom-out;}
+  .fc-zoom .acoes-linha{justify-content:center;}
   .st-menu{display:flex;flex-direction:column;gap:8px;}
   .aviso-foto-nome{font-size:12px;color:var(--muted);margin-left:8px;}
   /* prévia 2027, parte social (v22.7): moldura do nível da temporada, "tá por um", cartões "O grupo em números",
@@ -3541,6 +3572,7 @@
         <button class="btn secondary" id="share-weekly-whatsapp-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="#25D366" style="vertical-align:-2px;margin-right:2px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.29.173-1.414-.074-.124-.272-.198-.57-.347z"/><path d="M12.031 0C5.437 0 .062 5.373.062 11.984c0 2.107.55 4.09 1.51 5.813L0 24l6.35-1.664a11.925 11.925 0 005.681 1.447h.005c6.594 0 11.968-5.373 11.968-11.985C24.004 5.373 18.63.007 12.03.007zm0 21.746h-.004a9.75 9.75 0 01-4.978-1.363l-.357-.213-3.702.972.988-3.612-.233-.371a9.717 9.717 0 01-1.492-5.176c0-5.376 4.375-9.75 9.782-9.75 2.613 0 5.07 1.02 6.916 2.868a9.72 9.72 0 012.865 6.918c-.001 5.377-4.376 9.727-9.785 9.727z"/></svg>Resumo da semana</button>
         <span id="share-weekly-extra-area"></span>
         <button type="button" class="btn secondary" data-s27-resumo>🖼️ Resumo em imagem</button>
+        <button type="button" class="btn secondary" data-fc-abrir>📸 Galeria dos Campeões</button>
       </div>
     </section>
 
@@ -4120,6 +4152,21 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>30/12/2026 — v30.0: 📸 Galeria dos Campeões: a foto oficial de cada rodada, por mês e ano</summary>
+          <div>
+            <p style="line-height:1.6;">Quem organiza agora posta a <strong>foto oficial dos campeões</strong> de cada rodada (uma por rodada; postar de novo troca). Ela aparece no <strong>post dos campeões</strong> do Início e no círculo <strong>Campeões</strong> dos stories.</p>
+            <p style="line-height:1.6;">Todas ficam guardadas na <strong>Galeria dos Campeões</strong>: toque em 📸 no post dos campeões (ou em <strong>Galeria dos Campeões</strong> no fim do Início) e escolha o <strong>ano</strong> e o <strong>mês</strong>. Tocar numa foto amplia e mostra a data e quem foi campeão.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
+          <summary>30/12/2026 — v29.2: 👍 Reações e 😊 emojis no bate-papo; a notificação abre a conversa</summary>
+          <div>
+            <p style="line-height:1.6;"><strong>Tocar na notificação</strong> de mensagem nova agora <strong>abre direto a conversa</strong> (a particular com quem escreveu, ou a sala do grupo).</p>
+            <p style="line-height:1.6;"><strong>Reações:</strong> toque numa mensagem e escolha 👍 ❤️ 😂 😮 😢 🙏 🔥 👏. A contagem aparece embaixo dela; tocar de novo na sua reação desfaz.</p>
+            <p style="line-height:1.6;"><strong>Emojis:</strong> o botão 😊 ao lado do campo de mensagem abre um painel de emojis pra colocar no texto.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>30/12/2026 — v29.1: 🔔 Aviso de mensagem nova e botão do bate-papo no computador</summary>
           <div>
             <p style="line-height:1.6;">Mensagem nova no <strong>bate-papo</strong> agora <strong>avisa no aparelho</strong>, mesmo com o app fechado: a conversa <strong>particular</strong> avisa a outra pessoa, e a <strong>sala do grupo</strong> avisa quem tem conta vinculada (no máximo um aviso a cada 10 minutos, pra não virar enxurrada). Precisa estar com as <strong>notificações ativadas</strong> e a conta conectada: quem ainda não ativou encontra o botão <strong>Ativar</strong> na lista de conversas.</p>
@@ -5058,7 +5105,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 29.1">v29.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.0">v30.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -5166,6 +5213,8 @@ const PERMISSOES_UI = {
   criarEnquete:        ['organizador','admin'], // 📊 enquete no mural (v22.7)
   postarAviso:         ['organizador','admin'], // 📢 aviso no Início (v28.0)
   removerAviso:        ['organizador','admin'],
+  postarFotoCampeoes:  ['organizador','admin'], // 📸 foto oficial dos campeões (v30.0)
+  removerFotoCampeoes: ['organizador','admin'],
   marcarLance:         ['organizador','admin'], // 🏐 lances do jogo ao vivo (v23.0)
   desfazerLance:       ['organizador','admin'],
   encerrarJogoAoVivo:  ['organizador','admin'],
@@ -6314,6 +6363,7 @@ function aplicarDados(json){
   VOTACOES = Array.isArray(json.votacoes) ? json.votacoes : [];
   MURAL = (json.mural && typeof json.mural === 'object') ? json.mural : null; // 📣 mural compartilhado (v22.7); null = grupo sem as tabelas
   FEED = feedNormalizar(json.feed); // 💬 comentários e 📢 avisos do Início (v28.0); null = ninguém usou ainda
+  FOTOS_CAMPEOES = fcNormalizar(json.fotosCampeoes); // 📸 fotos oficiais dos campeões (v30.0)
   CHAT_V = (json.chat && Number(json.chat.v)) || 0; CHAT_DM = (json.chat && Number(json.chat.dm)) || 0; // 💬 bate-papo (v29.0): só os números da última mudança (grupo e particulares); as mensagens pedem login
   LANCES = (json.lances && typeof json.lances === 'object') ? json.lances : null; // 🏐 lances do jogo ao vivo (v23.0); null = grupo sem a tabela
   LANCES_AOVIVO = (LANCES && Array.isArray(LANCES.aoVivo)) ? LANCES.aoVivo : [];
@@ -19843,15 +19893,23 @@ function renderFeedCampeoes(){
   cab.innerHTML = `<span class="feed-cab-bola" aria-hidden="true">🏆</span><div><b>${escapeHtml(marca ? marca.textContent.trim() : 'Vôlei')}</b><small>${muralHaQuanto(info.data, hoje)} · ${formatDate(info.data)}</small></div>`;
   cab.style.display = '';
   const acoes = feedCurtirHtml(postId) + feedComentarBtnHtml(postId)
+    + ((FOTOS_CAMPEOES.length || temPermissao('postarFotoCampeoes')) ? `<button type="button" class="feed-btn" data-fc-abrir aria-label="Galeria dos Campeões" title="Galeria dos Campeões"><span>📸</span>${FOTOS_CAMPEOES.length ? '<span>' + FOTOS_CAMPEOES.length + '</span>' : ''}</button>` : '')
     + (info.roundId ? `<button type="button" class="feed-btn feed-enviar" data-cartao-campeao="${escapeHtml(info.roundId)}" aria-label="Imagem dos campeões para compartilhar" title="Imagem dos campeões para compartilhar"><span>📤</span></button>` : '');
+  // 📸 foto oficial desta rodada (v30.0): fica entre o quadro e as curtidas; sem foto, quem organiza ganha o convite pra postar
+  const oficial = fcDaRodada(info.roundId);
+  const oficialHtml = oficial ? `<button type="button" class="feed-oficial" data-fc-ver="${escapeHtml(oficial.roundId)}" aria-label="Ampliar a foto oficial dos campeões"><img src="${escapeHtml(oficial.fotoUrl)}" alt="Foto oficial dos campeões de ${formatDate(info.data)}" loading="lazy"><span>📸 Foto oficial</span></button>`
+    : (info.roundId && temPermissao('postarFotoCampeoes') ? `<button type="button" class="btn secondary" data-fc-postar="${escapeHtml(info.roundId)}" style="margin:0 0 8px;">📸 Postar a foto oficial dos campeões</button>` : '');
   if(rod.dataset.post === postId && rod.querySelector('.feed-escrever')){
+    const ofi = rod.querySelector('.feed-oficial-area');
+    if(ofi && ofi.dataset.sinal !== oficialHtml){ ofi.dataset.sinal = oficialHtml; ofi.innerHTML = oficialHtml; }
     rod.querySelector('.feed-acoes').innerHTML = acoes;
     rod.querySelector('.feed-coments').innerHTML = feedListaHtml(postId, 2);
     const campo = rod.querySelector('.feed-escrever input');
     if(campo && !campo.value) campo.placeholder = muralPossoParticipar() ? 'Adicione um comentário...' : 'Entre com sua conta pra comentar';
   } else {
     rod.dataset.post = postId;
-    rod.innerHTML = `<div class="feed-acoes">${acoes}</div><div class="feed-coments">${feedListaHtml(postId, 2)}</div>${feedEscreverHtml(postId)}`;
+    rod.innerHTML = `<div class="feed-oficial-area">${oficialHtml}</div><div class="feed-acoes">${acoes}</div><div class="feed-coments">${feedListaHtml(postId, 2)}</div>${feedEscreverHtml(postId)}`;
+    rod.querySelector('.feed-oficial-area').dataset.sinal = oficialHtml;
   }
   rod.style.display = '';
 }
@@ -19917,6 +19975,37 @@ document.addEventListener('submit', async (e)=>{
 var CHAT_V, CHAT_DM; // do GET (0 = ninguém conversou ainda)
 var CHAT = { tela: 'lista', com: '', salas: {}, resumo: [], dmLido: 0, sel: '', timer: null, buscando: false, enviando: false, resumindo: false };
 var CHAT_MS = 5000;
+var CHAT_REACOES = ['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '👏']; // as mesmas de REACOES_CHAT no servidor
+var CHAT_EMOJIS = ['😀','😂','🤣','😅','😊','😍','😘','😎','🤩','🥳','😜','🤪','🤔','🙄','😬','😴','😭','😢','😡','🤬','😱','🥵','🥶','🤒','🤕','🤝','👍','👎','👏','🙌','🙏','💪','👊','✌️','🤞','👌','👀','❤️','💔','🔥','✨','⭐','🎉','🎂','🍻','🍺','🍕','🍔','🥤','☕','🏐','🏆','🥇','🥈','🥉','🏅','🎯','📸','📣','⏰','📅','📍','🚗','☀️','🌧️','💸','💰','✅','❌','⚠️','❓','❗','🤙','🫶','🫡','😇','🤡','💩','👻','🐐'];
+// 🔔 (v29.2) conversa pedida pelo toque numa notificação: abre assim que a conta estiver pronta (o login pode chegar depois da tela)
+var CHAT_PENDENTE = null;
+function chatPedirAbrir(c){
+  c = String(c || '');
+  if(!/^[A-Za-z0-9._-]{1,60}$/.test(c)) return;
+  CHAT_PENDENTE = { com: c === 'g' ? '' : c };
+  chatAbrirPendente();
+}
+function chatAbrirPendente(){
+  if(!CHAT_PENDENTE || !muralPossoParticipar() || document.getElementById('app').style.display === 'none') return;
+  const com = CHAT_PENDENTE.com;
+  CHAT_PENDENTE = null;
+  if(document.querySelector('.chat-ver')) chatIrPara('sala', com);
+  else chatAbrir(com, true);
+}
+// app aberto pela notificação (sw.js abre "?chat=<conversa>"): guarda o pedido e limpa o endereço
+(function(){
+  try{
+    const q = new URLSearchParams(location.search), c = q.get('chat');
+    if(c){
+      q.delete('chat');
+      const resto = q.toString();
+      history.replaceState(history.state, '', location.pathname + (resto ? '?' + resto : '') + location.hash);
+      CHAT_PENDENTE = /^[A-Za-z0-9._-]{1,60}$/.test(c) ? { com: c === 'g' ? '' : c } : null;
+    }
+    // app já aberto: o sw.js manda a conversa por mensagem em vez de abrir outra janela
+    if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e)=>{ if(e.data && e.data.abrirChat) chatPedirAbrir(e.data.abrirChat); });
+  }catch(e){ /* sem suporte: a notificação só abre o app, como antes */ }
+})();
 function chatVistos(){
   try{ const v = JSON.parse(localStorage.getItem(CHAVE_TOUR_VISTO + '-chat') || '{}') || {}; return { g: Number(v.g) || 0, d: (v.d && typeof v.d === 'object') ? v.d : {} }; }
   catch(e){ return { g: 0, d: {} }; }
@@ -19937,6 +20026,7 @@ function chatNaoLidas(){
 }
 function chatBolinha(){
   const pode = muralPossoParticipar();
+  if(CHAT_PENDENTE) chatAbrirPendente();
   if(pode && (CHAT_DM || 0) !== CHAT.dmLido) chatResumo(); // há novidade em alguma conversa particular: confere se é comigo
   const n = chatNaoLidas();
   const novo = pode && (n.g || n.d.length > 0) && !document.querySelector('.chat-ver');
@@ -19987,12 +20077,18 @@ function chatMensagensHtml(){
     const dia = stDiaLocal(m.em), minha = !!AUTH.jogadorId && m.jogadorId === AUTH.jogadorId;
     const mudouDia = dia !== diaAntes, novoAutor = mudouDia || m.jogadorId !== autorAntes;
     diaAntes = dia; autorAntes = m.jogadorId;
-    const sel = CHAT.sel === m.id && chatPossoApagar(m);
+    const sel = CHAT.sel === m.id;
+    const reac = (m.r && typeof m.r === 'object') ? m.r : {};
+    const minhaReacao = (e)=> !!AUTH.jogadorId && (reac[e] || []).includes(AUTH.jogadorId);
+    const quemReagiu = (e)=> (reac[e] || []).map(id=> chatNomeDe(id)).join(', ');
+    const pastilhas = CHAT_REACOES.filter(e=> (reac[e] || []).length).map(e=> `<button type="button" class="${minhaReacao(e) ? 'minha' : ''}" data-chat-reagir="${escapeHtml(m.id)}" data-e="${e}" title="${escapeHtml(quemReagiu(e))}" aria-pressed="${minhaReacao(e) ? 'true' : 'false'}"><span>${e}</span><span>${reac[e].length}</span></button>`).join('');
+    const barra = sel ? `<div class="chat-barra" role="group" aria-label="Reagir">${CHAT_REACOES.map(e=> `<button type="button" class="${minhaReacao(e) ? 'minha' : ''}" data-chat-reagir="${escapeHtml(m.id)}" data-e="${e}" aria-label="Reagir com ${e}">${e}</button>`).join('')}${
+      chatPossoApagar(m) ? `<button type="button" class="chat-apagar" data-chat-apagar="${escapeHtml(m.id)}">🗑️ Apagar</button>` : ''}</div>` : '';
     const comFoto = !minha && !CHAT.com; // na particular já se sabe quem é: sem foto nem nome em cada balão
     return (mudouDia ? `<div class="chat-dia">${chatRotuloDoDia(dia, hoje)}</div>` : '')
       + `<div class="chat-msg${minha ? ' minha' : ''}${novoAutor ? ' novo-autor' : ''}">${comFoto ? `<span class="chat-av">${novoAutor ? avatarHtml(getPlayer(m.jogadorId), 'sm') : ''}</span>` : ''}`
       + `<div class="chat-balao" data-chat-msg="${escapeHtml(m.id)}">${comFoto && novoAutor ? `<b>${escapeHtml(chatNomeDe(m.jogadorId))}</b>` : ''}${escapeHtml(m.texto)}<small>${chatHora(m.em)}</small>`
-      + `${sel ? `<button type="button" class="chat-apagar" data-chat-apagar="${escapeHtml(m.id)}">🗑️ Apagar</button>` : ''}</div></div>`;
+      + `${pastilhas ? `<div class="chat-reacoes">${pastilhas}</div>` : ''}${barra}</div></div>`;
   }).join('');
 }
 function chatListaHtml(){
@@ -20039,6 +20135,16 @@ function chatTopo(){
   }
   const form = document.getElementById('chat-form');
   if(form) form.style.display = CHAT.tela === 'sala' ? '' : 'none';
+  if(CHAT.tela !== 'sala') chatEmojis(false);
+}
+// abre/fecha o painel de emojis
+function chatEmojis(abrir){
+  const painel = document.getElementById('chat-emojis'), botao = document.querySelector('[data-chat-emojis]');
+  if(!painel || !botao) return;
+  const vai = abrir === undefined ? painel.hidden : !!abrir;
+  painel.hidden = !vai;
+  botao.setAttribute('aria-expanded', vai ? 'true' : 'false');
+  if(vai){ const lista = document.getElementById('chat-lista'); lista.scrollTop = lista.scrollHeight; }
 }
 // redesenha o miolo; na sala, fica colado no fim quando a pessoa já estava lá (ou quando pedido)
 function chatDesenhar(irProFim){
@@ -20046,7 +20152,7 @@ function chatDesenhar(irProFim){
   if(!lista) return;
   const motivo = chatMotivo();
   const form = document.getElementById('chat-form');
-  if(form){ form.querySelector('textarea').disabled = !!motivo; form.querySelector('button').disabled = !!motivo || CHAT.enviando; }
+  if(form){ form.querySelector('textarea').disabled = !!motivo; form.querySelector('button[type="submit"]').disabled = !!motivo || CHAT.enviando; }
   if(motivo){ lista.innerHTML = `<div class="chat-vazio"><i class="ti ti-lock" aria-hidden="true"></i>${escapeHtml(motivo)}</div>`; return; }
   if(CHAT.tela === 'sala'){
     const noFim = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 80;
@@ -20115,8 +20221,8 @@ function chatAltura(){
   const caixa = document.querySelector('.chat-caixa');
   if(caixa && window.visualViewport && window.innerWidth <= 640) caixa.style.setProperty('--chat-h', Math.round(window.visualViewport.height) + 'px'); // com o teclado aberto, a janela encolhe junto
 }
-// com = id de um jogador abre direto a conversa particular com ele; sem nada, a lista
-function chatAbrir(com){
+// sem nada: a lista de conversas. Com naSala = true: direto na conversa (com = '' é a sala do grupo; senão o id do jogador)
+function chatAbrir(com, naSala){
   if(document.querySelector('.chat-ver')) return;
   fecharMaisSheet();
   const el = document.createElement('div');
@@ -20124,13 +20230,14 @@ function chatAbrir(com){
   el.innerHTML = `<div class="chat-caixa" role="dialog" aria-modal="true" aria-label="Bate-papo">
       <div class="chat-topo" id="chat-topo"></div>
       <div class="chat-lista" id="chat-lista"></div>
-      <form class="chat-escrever" id="chat-form"><textarea rows="1" maxlength="500" autocomplete="off" aria-label="Escrever mensagem" placeholder="Mensagem"></textarea><button type="submit" aria-label="Enviar mensagem" title="Enviar"><i class="ti ti-send" aria-hidden="true"></i></button></form>
+      <div class="chat-emojis" id="chat-emojis" hidden role="group" aria-label="Emojis">${CHAT_EMOJIS.map(e=> `<button type="button" data-chat-emoji="${e}">${e}</button>`).join('')}</div>
+      <form class="chat-escrever" id="chat-form"><button type="button" class="chat-emoji-btn" data-chat-emojis aria-expanded="false" aria-label="Emojis" title="Emojis">😊</button><textarea rows="1" maxlength="500" autocomplete="off" aria-label="Escrever mensagem" placeholder="Mensagem"></textarea><button type="submit" aria-label="Enviar mensagem" title="Enviar"><i class="ti ti-send" aria-hidden="true"></i></button></form>
     </div>`;
   document.body.appendChild(el);
   chatAltura();
   if(window.visualViewport) window.visualViewport.addEventListener('resize', chatAltura);
   chatBolinha();
-  chatIrPara(com ? 'sala' : 'lista', com || '');
+  chatIrPara(naSala ? 'sala' : 'lista', com || '');
   CHAT.timer = setInterval(chatLer, CHAT_MS);
   const campo = el.querySelector('textarea');
   campo.addEventListener('input', ()=>{ campo.style.height = 'auto'; campo.style.height = Math.min(campo.scrollHeight + 2, 120) + 'px'; });
@@ -20161,15 +20268,39 @@ document.addEventListener('submit', async (e)=>{
   if(!chatReceber(r, true)){ chatDesenhar(); mostrarToast((r && r.error) || 'Não deu pra enviar agora. Tente de novo.', 'erro'); return; }
   chatMarcarVisto(com, r.v);
   campo.value = ''; campo.style.height = 'auto';
+  chatEmojis(false);
   chatDesenhar(true);
-  campo.focus();
+  if(!window.matchMedia('(pointer: coarse)').matches) campo.focus();
 });
 document.addEventListener('click', async (e)=>{
   const abrir = e.target.closest('[data-chat-abrir]');
-  if(abrir){ chatAbrir(abrir.dataset.chatAbrir || ''); return; }
+  if(abrir){ chatAbrir(abrir.dataset.chatAbrir || '', !!abrir.dataset.chatAbrir); return; }
   if(e.target.closest('[data-chat-fechar]')){ chatFechar(); return; }
   if(!e.target.closest('.chat-ver')) return;
   if(e.target.closest('[data-chat-lista]')){ chatIrPara('lista'); return; }
+  if(e.target.closest('[data-chat-emojis]')){ chatEmojis(); return; }
+  const emoji = e.target.closest('[data-chat-emoji]');
+  if(emoji){
+    const campo = document.querySelector('#chat-form textarea');
+    if(campo.disabled) return;
+    const ini = campo.selectionStart == null ? campo.value.length : campo.selectionStart, fim = campo.selectionEnd == null ? campo.value.length : campo.selectionEnd;
+    if(campo.value.length + emoji.dataset.chatEmoji.length > 500) return;
+    campo.setRangeText(emoji.dataset.chatEmoji, ini, fim, 'end');
+    campo.dispatchEvent(new Event('input'));
+    if(!window.matchMedia('(pointer: coarse)').matches) campo.focus(); // no celular não chama o teclado: dá pra escolher vários emojis seguidos
+    return;
+  }
+  const reagir = e.target.closest('[data-chat-reagir]');
+  if(reagir){
+    if(CHAT.reagindo) return;
+    CHAT.reagindo = true;
+    const r = await muralEnviar('reagirChat', { com: CHAT.com, id: reagir.dataset.chatReagir, e: reagir.dataset.e });
+    CHAT.reagindo = false;
+    if(r && r.error){ mostrarToast(r.error, 'erro'); return; }
+    CHAT.sel = '';
+    if(chatReceber(r)){ chatMarcarVisto(r.com || '', r.v); chatDesenhar(); } else chatLer();
+    return;
+  }
   if(e.target.closest('[data-chat-nova]')){ chatIrPara('nova'); return; }
   if(e.target.closest('[data-chat-avisos]')){
     document.getElementById('push-notif-btn').click(); // pede a permissão e inscreve o aparelho (com a conta, se logado)
@@ -20191,10 +20322,165 @@ document.addEventListener('click', async (e)=>{
   const balao = e.target.closest('[data-chat-msg]');
   if(balao){
     const m = chatSala().msgs.find(x=> x.id === balao.dataset.chatMsg);
-    if(!m || !chatPossoApagar(m)) return;
-    CHAT.sel = CHAT.sel === m.id ? '' : m.id; // tocar na mensagem mostra (ou esconde) o "Apagar"
+    if(!m) return;
+    CHAT.sel = CHAT.sel === m.id ? '' : m.id; // tocar na mensagem mostra (ou esconde) as reações e, se for o caso, o "Apagar"
     chatDesenhar();
   }
+});
+
+/* ----- 📸 foto oficial dos campeões (v30.0) -----
+   Organizador/admin posta UMA foto por rodada lançada (backend/fotos-campeoes.js; vem no GET em "fotosCampeoes":
+   [{ roundId, data, fotoUrl }]). Aparece no post dos campeões, no círculo "Campeões" dos stories (as mais recentes) e na
+   Galeria dos Campeões (fcAbrir), que mostra todas por ano e mês. Teste das contas: tests/fotos-campeoes-front.test.js */
+// <fotos-campeoes-puro>
+// anos que têm foto, do mais novo pro mais antigo
+function fcAnos(fotos){ return [...new Set(fotos.map(f=> String(f.data).slice(0, 4)))].filter(a=> /^\d{4}$/.test(a)).sort().reverse(); }
+// meses ('01'..'12') com foto naquele ano, em ordem
+function fcMeses(fotos, ano){ return [...new Set(fotos.filter(f=> String(f.data).slice(0, 4) === String(ano)).map(f=> String(f.data).slice(5, 7)))].sort(); }
+// fotos do ano (e do mês, se dado), da mais nova pra mais antiga
+function fcFiltrar(fotos, ano, mes){
+  return fotos.filter(f=> String(f.data).slice(0, 4) === String(ano) && (!mes || String(f.data).slice(5, 7) === mes))
+    .sort((a, b)=> String(b.data).localeCompare(String(a.data)));
+}
+// as dos últimos "dias" (até "max"), da mais nova pra mais antiga; foto com data no futuro não entra
+function fcRecentes(fotos, hojeIso, dias, max){
+  const limite = new Date(hojeIso + 'T12:00:00'); limite.setDate(limite.getDate() - dias);
+  const desde = limite.getFullYear() + '-' + String(limite.getMonth() + 1).padStart(2, '0') + '-' + String(limite.getDate()).padStart(2, '0');
+  return fotos.filter(f=> String(f.data) >= desde && String(f.data) <= hojeIso).sort((a, b)=> String(b.data).localeCompare(String(a.data))).slice(0, max);
+}
+// </fotos-campeoes-puro>
+var FOTOS_CAMPEOES = [];
+var FC = { ano: '', mes: '' };
+var FC_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+function fcNormalizar(lista){ return Array.isArray(lista) ? lista.filter(f=> f && f.roundId && f.data && logoValido(f.fotoUrl)) : []; }
+function fcDaRodada(roundId){ return roundId ? FOTOS_CAMPEOES.find(f=> f.roundId === roundId) || null : null; }
+// nomes de quem foi campeão naquela rodada ('' se a rodada não está mais no app)
+function fcNomes(roundId){
+  const r = DATA.rounds.find(x=> x.id === roundId);
+  if(!r) return '';
+  const ids = (r.vencedores || []).flatMap(i=> ((r.times || [])[i] || {}).playerIds || []);
+  return ids.map(id=> getPlayer(id) || (DATA.removidos || []).find(x=> x.id === id)).filter(Boolean).map(p=> nomeNoCartao(p)).join(', ');
+}
+// depois de postar, trocar ou apagar: o servidor devolve a lista nova
+function fcAplicar(lista){
+  FOTOS_CAMPEOES = fcNormalizar(lista);
+  renderFeedCampeoes(); renderStories();
+  const g = document.querySelector('.fc-galeria');
+  if(g) fcPintar(g);
+}
+function fcPintar(overlay){
+  const anos = fcAnos(FOTOS_CAMPEOES);
+  if(!anos.includes(FC.ano)){ FC.ano = anos[0] || ''; FC.mes = ''; }
+  const meses = fcMeses(FOTOS_CAMPEOES, FC.ano);
+  if(FC.mes && !meses.includes(FC.mes)) FC.mes = '';
+  const fotos = FC.ano ? fcFiltrar(FOTOS_CAMPEOES, FC.ano, FC.mes) : [];
+  const pode = temPermissao('postarFotoCampeoes');
+  overlay.querySelector('.fc-corpo').innerHTML = `
+    ${pode ? '<div style="margin:8px 0 4px;"><button type="button" class="btn" data-fc-postar="">📸 Postar foto oficial</button></div>' : ''}
+    ${anos.length ? `<div class="fc-filtros"><select class="yearpick" data-fc-ano aria-label="Ano">${anos.map(a=> `<option value="${a}" ${a === FC.ano ? 'selected' : ''}>${a}</option>`).join('')}</select>
+      <div class="fc-meses" role="group" aria-label="Mês"><button type="button" class="${FC.mes ? '' : 'ativo'}" data-fc-mes="">Ano todo</button>${meses.map(m=> `<button type="button" class="${FC.mes === m ? 'ativo' : ''}" data-fc-mes="${m}">${FC_MESES[Number(m) - 1] || m}</button>`).join('')}</div></div>
+      <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">${fotos.length === 1 ? '1 foto' : fotos.length + ' fotos'}${FC.mes ? ' em ' + (FC_MESES[Number(FC.mes) - 1] || FC.mes) + '/' + FC.ano : ' em ' + FC.ano}</p>
+      <div class="fc-grade">${fotos.map(f=> `<button type="button" class="fc-item" data-fc-ver="${escapeHtml(f.roundId)}" aria-label="Ampliar a foto dos campeões de ${formatDate(f.data)}"><img src="${escapeHtml(f.fotoUrl)}" alt="" loading="lazy"><span>${formatDate(f.data)}</span></button>`).join('')}</div>`
+    : `<div class="empty"><i class="ti ti-camera"></i>Nenhuma foto oficial ainda.${pode ? ' Poste a primeira!' : ' Quando quem organiza postar, ela aparece aqui.'}</div>`}`;
+}
+function fcAbrir(){
+  if(document.querySelector('.fc-galeria')) return;
+  if(STORY) fecharStories();
+  const overlay = document.createElement('div');
+  overlay.className = 'profile-overlay fc-galeria';
+  overlay.innerHTML = `<div class="profile-card fc-card" role="dialog" aria-modal="true" aria-label="Galeria dos Campeões">
+      <button class="profile-close" data-acao="fechar" aria-label="Fechar">✕</button>
+      <p class="profile-name" style="margin-bottom:2px;">📸 Galeria dos Campeões</p>
+      <div class="fc-corpo"></div></div>`;
+  document.body.appendChild(overlay);
+  fcPintar(overlay);
+  overlay.addEventListener('click', (e)=>{
+    if(e.target === overlay || e.target.closest('[data-acao="fechar"]')){ overlay.remove(); return; }
+    const mes = e.target.closest('[data-fc-mes]');
+    if(mes){ FC.mes = mes.dataset.fcMes; fcPintar(overlay); }
+  });
+  overlay.addEventListener('change', (e)=>{ if(e.target.matches('[data-fc-ano]')){ FC.ano = e.target.value; FC.mes = ''; fcPintar(overlay); } });
+}
+// foto ampliada, com a data e os nomes; quem organiza pode trocar ou apagar
+function fcVer(roundId){
+  const f = fcDaRodada(roundId);
+  if(!f) return;
+  document.querySelectorAll('.fc-zoom').forEach(x=> x.remove());
+  if(STORY) STORY.pausas.add('fc');
+  const nomes = fcNomes(roundId), rot = '🏆 Campeões de ' + formatDate(f.data);
+  const ov = document.createElement('div');
+  ov.className = 'da-zoom fc-zoom';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', rot);
+  ov.tabIndex = -1;
+  ov.innerHTML = `<img src="${escapeHtml(f.fotoUrl)}" alt="${escapeHtml(rot + (nomes ? ': ' + nomes : ''))}"><p>${escapeHtml(rot)}${nomes ? '<br><small style="font-weight:500;">' + escapeHtml(nomes) + '</small>' : ''}</p>
+    <div class="acoes-linha">${temPermissao('postarFotoCampeoes') ? `<button type="button" class="btn secondary" data-fc-postar="${escapeHtml(roundId)}">🔁 Trocar</button>` : ''}${
+      temPermissao('removerFotoCampeoes') ? `<button type="button" class="btn secondary" data-fc-apagar="${escapeHtml(roundId)}">🗑️ Apagar</button>` : ''}<button type="button" class="btn secondary" data-acao="fechar">Fechar</button></div>`;
+  const fechar = ()=>{ ov.remove(); document.removeEventListener('keydown', tecla); if(STORY) STORY.pausas.delete('fc'); };
+  const tecla = (ev)=>{ if(ev.key === 'Escape') fechar(); };
+  ov.addEventListener('click', (e)=>{ if(e.target === ov || e.target.tagName === 'IMG' || e.target.closest('[data-acao="fechar"]')) fechar(); });
+  document.addEventListener('keydown', tecla);
+  document.body.appendChild(ov);
+  ov.focus();
+}
+// janela de postar (ou trocar) a foto de uma rodada
+function fcAbrirPostar(roundId){
+  const rodadas = roundsOficiais().filter(r=> (r.vencedores || []).length).sort((a, b)=> toTimestamp(b.data) - toTimestamp(a.data)).slice(0, 80);
+  if(!rodadas.length){ mostrarToast('Ainda não há rodada com campeão lançado.', 'info'); return; }
+  document.querySelectorAll('.fc-zoom').forEach(x=> x.remove());
+  const overlay = document.createElement('div');
+  overlay.className = 'profile-overlay';
+  overlay.innerHTML = `
+    <div class="profile-card">
+      <button class="profile-close" data-acao="fechar" aria-label="Fechar">✕</button>
+      <p class="profile-name" style="margin-bottom:10px;">📸 Foto oficial dos campeões</p>
+      <div class="field-group"><label for="fc-rodada">Rodada</label>
+        <select id="fc-rodada" style="width:100%;">${rodadas.map(r=> `<option value="${escapeHtml(r.id)}" ${r.id === roundId ? 'selected' : ''}>${dataComHorario(r)}${fcDaRodada(r.id) ? ' · já tem foto (vai trocar)' : ''}</option>`).join('')}</select></div>
+      <p id="fc-quem" style="margin:-4px 0 12px;font-size:13px;color:var(--muted);"></p>
+      <div class="field-group"><button type="button" class="btn secondary" data-acao="foto">📷 Escolher a foto</button><span class="aviso-foto-nome" id="fc-foto-nome"></span>
+        <input type="file" id="fc-foto" accept="image/*" style="display:none;"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin:4px 0 14px;font-size:14px;"><input type="checkbox" id="fc-push"> Avisar no celular de todo mundo</label>
+      <div class="acoes-linha"><button class="btn" data-acao="salvar">Publicar foto</button><button class="btn secondary" data-acao="fechar">Cancelar</button></div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const arquivo = overlay.querySelector('#fc-foto'), sel = overlay.querySelector('#fc-rodada');
+  const quem = ()=>{ const n = fcNomes(sel.value); overlay.querySelector('#fc-quem').textContent = n ? 'Campeões: ' + n : ''; };
+  quem();
+  sel.addEventListener('change', quem);
+  arquivo.addEventListener('change', ()=>{ overlay.querySelector('#fc-foto-nome').textContent = arquivo.files && arquivo.files[0] ? '✓ foto escolhida' : ''; });
+  overlay.addEventListener('click', async (e)=>{
+    if(e.target === overlay || e.target.closest('[data-acao="fechar"]')){ overlay.remove(); return; }
+    if(e.target.closest('[data-acao="foto"]')){ arquivo.click(); return; }
+    const salvar = e.target.closest('[data-acao="salvar"]');
+    if(!salvar || salvar.disabled) return;
+    if(!(arquivo.files && arquivo.files[0])){ mostrarToast('Escolha a foto.', 'erro'); return; }
+    salvar.disabled = true; salvar.textContent = 'Enviando...';
+    let base64 = '';
+    try{ base64 = await muralFotoReduzida(arquivo.files[0]); }catch(err){ /* cai no aviso abaixo */ }
+    const r = base64 ? await muralEnviar('postarFotoCampeoes', { roundId: sel.value, base64, avisar: overlay.querySelector('#fc-push').checked })
+      : { error: 'Não consegui preparar essa foto. Tente outra.' };
+    if(!r || r.error || r.status !== 'ok'){ salvar.disabled = false; salvar.textContent = 'Publicar foto'; mostrarToast((r && r.error) || 'Não deu pra enviar agora. Tente de novo.', 'erro'); return; }
+    overlay.remove();
+    mostrarToast(r.trocou ? 'Foto trocada! 📸' : 'Foto oficial publicada! 📸', 'sucesso');
+    fcAplicar(r.fotosCampeoes);
+  });
+}
+document.addEventListener('click', async (e)=>{
+  if(e.target.closest('[data-fc-abrir]')){ fcAbrir(); return; }
+  const postar = e.target.closest('[data-fc-postar]');
+  if(postar){ fcAbrirPostar(postar.dataset.fcPostar); return; }
+  const apagar = e.target.closest('[data-fc-apagar]');
+  if(apagar){
+    if(!confirm('Apagar esta foto oficial?')) return;
+    const r = await muralEnviar('removerFotoCampeoes', { roundId: apagar.dataset.fcApagar });
+    if(!r || r.error || r.status !== 'ok'){ mostrarToast((r && r.error) || 'Não deu pra apagar agora.', 'erro'); return; }
+    document.querySelectorAll('.fc-zoom').forEach(x=> x.remove());
+    if(STORY) STORY.pausas.delete('fc');
+    mostrarToast('Foto apagada.', 'sucesso');
+    fcAplicar(r.fotosCampeoes);
+    return;
+  }
+  const ver = e.target.closest('[data-fc-ver]');
+  if(ver) fcVer(ver.dataset.fcVer);
 });
 
 /* ----- stories ----- */
@@ -20235,6 +20521,15 @@ function storiesDoInicio(){
       ? `<img class="st-fundo" src="${escapeHtml(a.fotoUrl)}" alt="Foto do aviso"><div class="st-legenda">${corpo}</div>`
       : `<div class="st-emoji" aria-hidden="true">📢</div><p class="st-rotulo">Aviso</p>${corpo}` };
   }), (avisos.find(a=> logoValido(a.fotoUrl)) || {}).fotoUrl);
+
+  // 📸 fotos oficiais dos campeões (v30.0): as mais recentes; o resto fica na galeria
+  const fotosRecentes = fcRecentes(FOTOS_CAMPEOES, hoje, 60, 5);
+  novo('campeoes', 'Campeões', '📸', '#ffd700', fotosRecentes.map(f=>{
+    const pid = 'campeao:' + f.data, nomes = fcNomes(f.roundId);
+    return { id: 'fc:' + f.roundId + ':' + f.fotoUrl.slice(-24), ms: 8000, classe: 'com-foto', html: `<img class="st-fundo" src="${escapeHtml(f.fotoUrl)}" alt="Foto oficial dos campeões de ${formatDate(f.data)}">
+      <div class="st-legenda"><p class="st-texto"><strong>🏆 Campeões de ${formatDate(f.data)}</strong>${nomes ? '<br>' + escapeHtml(nomes) : ''}</p>
+      <div class="st-acoes">${feedCurtirHtml(pid)}${feedComentarBtnHtml(pid)}<button type="button" class="feed-btn" data-fc-abrir aria-label="Abrir a Galeria dos Campeões" title="Galeria dos Campeões"><span>🖼️</span><span>Galeria</span></button></div></div>` };
+  }), (fotosRecentes[0] || {}).fotoUrl);
 
   // 🎂 aniversários: um slide pra cada aniversariante de hoje e um com os outros da semana e dos próximos 7 dias
   const doDia = aniversariantesDoDia(DATA.players, hoje), semana = aniversariosDaSemana(DATA.players, hoje);

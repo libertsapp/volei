@@ -50,7 +50,9 @@ async function enviarParaInscricoes(deps, inscricoes, payload) {
 function montarPayload(msg) {
   const titulo = String((msg && msg.titulo) || '').trim().slice(0, 80);
   const corpo = String((msg && msg.corpo) || '').trim().slice(0, 200);
-  return titulo ? { titulo, payload: JSON.stringify({ titulo, corpo }) } : null;
+  // "chat" (v29.2): a conversa que o toque na notificação abre ('g' = sala do grupo; senão o id do jogador da particular)
+  const chat = /^[A-Za-z0-9._-]{1,60}$/.test(String((msg && msg.chat) || '')) ? String(msg.chat) : '';
+  return titulo ? { titulo, payload: JSON.stringify({ titulo, corpo, ...(chat ? { chat } : {}) }) } : null;
 }
 
 // envia pra todos os aparelhos inscritos
