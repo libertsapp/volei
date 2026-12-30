@@ -3884,6 +3884,12 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>30/12/2026 — v27.13: 🎆 Cartão de 2027 com três telas</summary>
+          <div>
+            <p style="line-height:1.6;">O <strong>cartão animado de Feliz 2027</strong> agora passa por <strong>três telas</strong>. Depois dos números do ano vêm os <strong>recordes e resenhas</strong> (⚔️ rivalidades com o placar, 🔥 presença seguida, 👑 títulos seguidos, 🧲 a dupla mais grudenta, 🍳 os 3 paneleiros e 🎒 os 3 carregadores de mochila) e, por fim, o <strong>top 10 do ano</strong>, com uma barra de títulos para cada um. A “Versão foto” passa a entregar as três telas, uma imagem de cada.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>30/12/2026 — v27.12: 🎆 Cartão de 2027 com todos os empatados</summary>
           <div>
             <p style="line-height:1.6;">No <strong>cartão de Feliz 2027</strong>, quando há empate em “Mais títulos” ou “Mais presente”, agora aparece a <strong>foto de todo mundo que empatou</strong> (antes só a da primeira pessoa). O cartão também ficou mais moderno: fundo com luzes coloridas, quadros com borda em degradê e cada destaque numa faixa larga, com as fotos de um lado e os nomes do outro.</p>
@@ -4778,7 +4784,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.12">v27.12</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.13">v27.13</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -7541,6 +7547,7 @@ var TEMA_FESTAS = (function(){
    luzinhas no contorno da árvore "correndo"; e a neve caindo. Tudo é periódico em t (0 a 1): o GIF emenda o fim no começo.
    A versão foto (PNG, sem movimento) é um quadro só, com o trenó passando na frente da lua. */
 var ARVORE_GIF_W = 480, ARVORE_GIF_H = 854, ARVORE_GIF_QUADROS = 44, ARVORE_GIF_ATRASO = 10; // 44 × 100 ms = 4,4 s
+var ANO_NOVO_GIF_QUADROS = 108, ANO_NOVO_GIF_ATRASO = 12; // v27.13: 3 telas × 36 quadros × 120 ms = 4,3 s em cada tela
 async function prepararArvoreNatal(ano){
   const W = 1080, H = 1920;
   const OURO = GRUPO_ATUAL && /^#[0-9a-f]{6}$/i.test(GRUPO_ATUAL.cor || '') ? GRUPO_ATUAL.cor : '#ffd700';
@@ -7984,6 +7991,155 @@ async function prepararAnoNovo(ano){
   ctx.fillStyle = APAGADO;
   retroTexto(ctx, linkDoApp(CTX_GRUPO).replace('https://', ''), W/2, 1850, 900, 30, "{t} 'Space Mono', monospace");
 
+  // v27.13: mais duas telas que se revezam no cartão animado, sem foto: recordes e resenhas do ano, e o top 10.
+  // Cada tela é uma camada pronta (como "conteudo"); o quadro só escolhe qual desenhar.
+  const ROXO = '#a78bfa', LARANJA = '#ff9f43', VERDE = '#5ee08a';
+  const ANTON = "{t} Anton, sans-serif", WORK = "600 {t} 'Work Sans', sans-serif";
+  const X = 70, LARG = 940; // as telas novas usam a largura quase toda
+  const sAno = String(ano);
+  const doAno = roundsOficiais().filter(r=> String(r.data || '').startsWith(ano + '-'));
+  const nomeDe = (id)=> nomeNoCartao(getPlayer(id)).toUpperCase();
+  const nomesDe = (ids, max)=>{
+    const v = ids.filter(id=> getPlayer(id)), lista = v.slice(0, max).map(nomeDe);
+    if(v.length > max) lista[max - 1] = '+' + (v.length - max + 1);
+    return lista.join(', ');
+  };
+  // bolinhas de "qual tela é esta", acima do endereço
+  const pontos = (atual)=> [0, 1, 2].forEach(i=>{
+    ctx.beginPath(); ctx.arc(W/2 + (i - 1) * 46, 1778, i === atual ? 11 : 7, 0, Math.PI * 2);
+    ctx.fillStyle = i === atual ? OURO : 'rgba(255,255,255,0.28)'; ctx.fill();
+  });
+  pontos(0);
+  // começa uma tela nova: "FELIZ 2027" numa linha só, a etiqueta do assunto, o mesmo endereço da 1ª tela e as bolinhas
+  const novaTela = (indice, etiquetaDaTela)=>{
+    const camada = camadaAnoNovo(W, H);
+    camada.getContext('2d').drawImage(conteudo, 0, 1800, W, 120, 0, 1800, W, 120); // o endereço, copiado da 1ª tela
+    ctx = camada.getContext('2d');
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.font = "120px Anton, sans-serif";
+    const l1 = ctx.measureText('FELIZ ').width, l2 = ctx.measureText(String(ano + 1)).width, x0 = W/2 - (l1 + l2) / 2;
+    ctx.fillStyle = GIZ; ctx.fillText('FELIZ ', x0, 200);
+    ctx.save(); ctx.shadowColor = 'rgba(255,215,0,0.6)'; ctx.shadowBlur = 40; ctx.fillStyle = OURO;
+    ctx.fillText(String(ano + 1), x0 + l1, 200); ctx.restore();
+    ctx.font = "44px Anton, sans-serif";
+    const larg = Math.min(940, ctx.measureText(etiquetaDaTela).width + 90);
+    arredondado(W/2 - larg/2, 240, larg, 76, 38);
+    ctx.fillStyle = 'rgba(79,216,255,0.14)'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(79,216,255,0.65)'; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillStyle = CIANO;
+    retroTexto(ctx, etiquetaDaTela, W/2, 294, larg - 60, 44, ANTON);
+    pontos(indice);
+    return camada;
+  };
+  // título de um quadro: emoji + texto na cor do quadro
+  const tituloQuadro = (emoji, texto, x, y, cor, larg)=>{
+    ctx.textAlign = 'left';
+    ctx.font = "38px sans-serif"; ctx.fillStyle = '#ffffff'; ctx.fillText(emoji, x, y);
+    ctx.fillStyle = cor; retroTexto(ctx, texto, x + 58, y, larg - 58, 36, ANTON);
+  };
+  const semDado = (cx, y)=>{ ctx.textAlign = 'center'; ctx.fillStyle = APAGADO; retroTexto(ctx, '—', cx, y, 300, 80, ANTON); };
+  // bolinha com um texto dentro (posição, inicial do nome)
+  const selo = (cx, cy, raio, fundoSelo, corTexto, texto, borda)=>{
+    ctx.beginPath(); ctx.arc(cx, cy, raio, 0, Math.PI * 2); ctx.fillStyle = fundoSelo; ctx.fill();
+    if(borda){ ctx.lineWidth = 4; ctx.strokeStyle = borda; ctx.stroke(); }
+    ctx.fillStyle = corTexto; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = Math.round(raio * 1.1) + "px Anton, sans-serif";
+    textoCentrado(ctx, texto, cx, cy + 3);
+    ctx.textBaseline = 'alphabetic';
+  };
+
+  // ---- tela 2: recordes e resenhas ----
+  const telaResenhas = novaTela(1, ano + ' · RECORDES E RESENHAS');
+  // ⚔️ rivalidades: os dois nomes, o placar no meio e uma barra dividida na proporção das vitórias
+  caixa(X, 350, LARG, 400, 'rgba(255,95,162,0.6)');
+  tituloQuadro('⚔️', 'RIVALIDADES', X + 36, 412, ROSA, LARG - 72);
+  const rivais = rivalidades(doAno, 5, 3).filter(r=> getPlayer(r.a) && getPlayer(r.b));
+  if(!rivais.length){
+    ctx.textAlign = 'center'; ctx.fillStyle = APAGADO;
+    retroTexto(ctx, 'Nenhuma rivalidade pegou fogo em ' + ano, W/2, 590, LARG - 120, 40, WORK);
+  }
+  rivais.forEach((r, i)=>{
+    const y = 506 + i * 96;
+    ctx.textAlign = 'right'; ctx.fillStyle = CIANO; retroTexto(ctx, nomeDe(r.a), W/2 - 122, y, 300, 46, ANTON);
+    ctx.textAlign = 'left'; ctx.fillStyle = ROSA; retroTexto(ctx, nomeDe(r.b), W/2 + 122, y, 300, 46, ANTON);
+    arredondado(W/2 - 100, y - 50, 200, 66, 33); ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill();
+    ctx.textAlign = 'center'; ctx.fillStyle = GIZ; retroTexto(ctx, r.va + ' x ' + r.vb, W/2, y, 180, 50, ANTON);
+    const bx = X + 36, bw = LARG - 72, total = r.va + r.vb, la = Math.max(14, Math.min(bw - 20, Math.round((bw - 6) * r.va / total)));
+    arredondado(bx, y + 24, la, 10, 5); ctx.fillStyle = CIANO; ctx.fill();
+    arredondado(bx + la + 6, y + 24, bw - la - 6, 10, 5); ctx.fillStyle = ROSA; ctx.fill();
+  });
+  // 🔥 presença seguida e 👑 títulos seguidos: o número grande e de quem é
+  const rec = recordesDoGrupo(doAno);
+  [['🔥', 'PRESENÇA SEGUIDA', rec.presenca, 'dias sem faltar', CIANO, 'rgba(79,216,255,0.6)'],
+   ['👑', 'TÍTULOS SEGUIDOS', rec.titulosSeguidos, 'dias no topo', OURO, 'rgba(255,215,0,0.6)']].forEach(([emoji, texto, r, unidade, cor, borda], i)=>{
+    const x = X + i * 480, y = 770;
+    caixa(x, y, 460, 230, borda);
+    tituloQuadro(emoji, texto, x + 30, y + 60, cor, 400);
+    const donos = nomesDe(r.ids, 3);
+    if(r.valor < 2 || !donos) return semDado(x + 230, y + 180);
+    ctx.textAlign = 'left'; ctx.fillStyle = cor;
+    retroTexto(ctx, String(r.valor), x + 30, y + 194, 150, 124, ANTON);
+    const tx = x + 30 + ctx.measureText(String(r.valor)).width + 22, tw = x + 430 - tx;
+    ctx.fillStyle = GIZ; retroTexto(ctx, donos, tx, y + 142, tw, 42, ANTON);
+    ctx.fillStyle = GIZ2; retroTexto(ctx, unidade, tx, y + 186, tw, 28, WORK);
+  });
+  // 🧲 dupla mais grudenta: duas bolinhas com as iniciais, encostadas
+  caixa(X, 1020, LARG, 190, 'rgba(167,139,250,0.6)');
+  const dupla = computeTopDuos(sAno).find(d=> getPlayer(d.id1) && getPlayer(d.id2));
+  tituloQuadro('🧲', 'DUPLA MAIS GRUDENTA DO ANO', dupla ? X + 250 : X + 36, 1082, ROXO, dupla ? LARG - 286 : LARG - 72);
+  if(!dupla) semDado(W/2, 1180);
+  else {
+    selo(X + 36 + 56, 1115, 56, '#16224a', ROXO, nomeDe(dupla.id1).charAt(0), ROXO);
+    selo(X + 36 + 56 + 86, 1115, 56, '#16224a', ROXO, nomeDe(dupla.id2).charAt(0), ROXO);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = GIZ; retroTexto(ctx, nomeDe(dupla.id1) + ' + ' + nomeDe(dupla.id2), X + 250, 1146, LARG - 286, 54, ANTON);
+    ctx.fillStyle = GIZ2; retroTexto(ctx, dupla.count + ' vezes no mesmo time', X + 250, 1188, LARG - 286, 30, WORK);
+  }
+  // 🍳 paneleiros e 🎒 carregadores de mochila: os 3 de cada, com quantas vezes
+  const pm = paneleirosEMochilasDoAno(sAno);
+  [['🍳', 'PANELEIROS', [...pm.paneleiro], pm.vezesPanela, LARANJA, 'rgba(255,159,67,0.6)'],
+   ['🎒', 'CARREGADORES DE MOCHILA', [...pm.mochila], pm.vezesMochila, VERDE, 'rgba(94,224,138,0.6)']].forEach(([emoji, texto, ids, vezes, cor, borda], i)=>{
+    const x = X + i * 480, y = 1230;
+    caixa(x, y, 460, 440, borda);
+    tituloQuadro(emoji, texto, x + 30, y + 64, cor, 400);
+    const lista = ids.filter(id=> getPlayer(id));
+    if(!lista.length) return semDado(x + 230, y + 270);
+    lista.forEach((id, k)=>{
+      const cy = y + 158 + k * 104;
+      selo(x + 62, cy, 32, k === 0 ? cor : 'rgba(255,255,255,0.10)', k === 0 ? '#0b112a' : GIZ2, String(k + 1));
+      ctx.textAlign = 'right'; ctx.fillStyle = cor; retroTexto(ctx, vezes[id] + 'x', x + 430, cy + 16, 90, 42, ANTON);
+      ctx.textAlign = 'left'; ctx.fillStyle = GIZ; retroTexto(ctx, nomeDe(id), x + 112, cy + 17, 222, 46, ANTON);
+    });
+  });
+
+  // ---- tela 3: top 10 do ano (a mesma ordem do Ranking): posição, nome, barra de títulos ----
+  const telaTop = novaTela(2, ano + ' · TOP 10 DO ANO');
+  const top = computeRanking(sAno).slice(0, 10), maisTitulos = Math.max(1, ...top.map(s=> s.titulos));
+  if(!top.length){
+    ctx.textAlign = 'center'; ctx.fillStyle = APAGADO;
+    retroTexto(ctx, 'Ninguém jogou em ' + ano, W/2, 900, LARG - 120, 48, WORK);
+  }
+  const MEDALHAS = [OURO, '#cfd6e4', '#d08a4e'];
+  top.forEach((s, i)=>{
+    const y = 350 + i * 134, medalha = MEDALHAS[i];
+    caixa(X, y, LARG, 124, medalha ? medalha + '99' : 'rgba(255,255,255,0.16)');
+    selo(X + 72, y + 62, 40, medalha || 'rgba(255,255,255,0.09)', medalha ? '#0b112a' : GIZ2, String(i + 1));
+    ctx.textAlign = 'left'; ctx.fillStyle = medalha || GIZ;
+    retroTexto(ctx, nomeNoCartao(s).toUpperCase(), X + 136, y + 60, 470, 48, ANTON);
+    // barra: quanto dos títulos do 1º colocado
+    arredondado(X + 136, y + 80, 470, 16, 8); ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill();
+    const lb = Math.max(16, Math.round(470 * s.titulos / maisTitulos));
+    const cheio = ctx.createLinearGradient(X + 136, 0, X + 136 + lb, 0);
+    cheio.addColorStop(0, OURO); cheio.addColorStop(1, ROSA);
+    if(s.titulos){ arredondado(X + 136, y + 80, lb, 16, 8); ctx.fillStyle = cheio; ctx.fill(); }
+    ctx.textAlign = 'right'; ctx.fillStyle = OURO;
+    retroTexto(ctx, String(s.titulos), X + LARG - 40, y + 68, 150, 62, ANTON);
+    ctx.fillStyle = GIZ2;
+    retroTexto(ctx, (s.titulos === 1 ? 'título' : 'títulos') + ' em ' + s.jogos + (s.jogos === 1 ? ' jogo' : ' jogos'), X + LARG - 40, y + 102, 260, 24, WORK);
+  });
+  ctx.textAlign = 'center';
+  const telas = [conteudo, telaResenhas, telaTop];
+
   // fogos: no alto e embaixo (longe das caixas). "vel" = quantas vezes estoura por volta do GIF; "fase" espalha no tempo
   const fogos = [
     { x: 210, y: 250, cor: OURO, cor2: '#fff4b0', R: 170, vel: 1, fase: 0.05 },
@@ -8002,7 +8158,7 @@ async function prepararAnoNovo(ano){
   });
   // brilhos que piscam em volta do ano
   const brilhos = [[170, 470], [920, 520], [300, 650], [800, 690], [120, 600], [960, 400]].map(([x, y], i)=> ({ x, y, fase: i / 6 }));
-  return { W, H, ano, ceu, conteudo, fogos, confete, brilhos, OURO, GIZ };
+  return { W, H, ano, ceu, conteudo, telas, fogos, confete, brilhos, OURO, GIZ };
 }
 // um fogo no instante u (0 a 1 da vida dele): sobe o rojão, estoura em duas coroas de faíscas que caem e somem
 function desenharFogoAnoNovo(ctx, f, u){
@@ -8041,8 +8197,13 @@ function desenharFogoAnoNovo(ctx, f, u){
   ctx.globalAlpha = 1;
 }
 // um quadro do cartão no instante t (0 a 1 = uma volta do GIF, que emenda); "foto" = todos os fogos abertos ao mesmo tempo
-function desenharQuadroAnoNovo(ctx, cena, t, foto){
-  const { W, H } = cena, volta = Math.PI * 2;
+// v27.13: as telas se revezam ao longo da volta; fogos, confete e brilhos dão uma volta inteira em CADA tela (assim
+// tudo continua emendando) e nos últimos 10% de uma tela a seguinte vai aparecendo por cima. Na foto, "telaFixa" escolhe a tela.
+function desenharQuadroAnoNovo(ctx, cena, tGeral, foto, telaFixa){
+  const { W, H } = cena, volta = Math.PI * 2, nTelas = cena.telas.length;
+  const pos = foto ? 0 : tGeral * nTelas, tela = foto ? (telaFixa || 0) : Math.floor(pos) % nTelas;
+  const t = foto ? tGeral : pos - Math.floor(pos);
+  const troca = foto ? 0 : Math.max(0, (t - 0.9) / 0.1);
   ctx.drawImage(cena.ceu, 0, 0);
   cena.fogos.forEach((f, i)=> desenharFogoAnoNovo(ctx, f, foto ? 0.36 + (i % 3) * 0.05 : ((t * f.vel + f.fase) % 1 + 1) % 1));
   cena.confete.forEach(c=>{
@@ -8052,33 +8213,44 @@ function desenharQuadroAnoNovo(ctx, cena, t, foto){
     ctx.scale(1, Math.cos(volta * (t * c.voltas + c.fase))); // vira no ar
     ctx.fillRect(-6, -11, 12, 22); ctx.restore();
   });
-  ctx.drawImage(cena.conteudo, 0, 0);
-  // o ano: pulsa devagar e o brilho dourado respira
-  const pulso = 0.5 + 0.5 * Math.sin(volta * t * 2);
-  ctx.save();
-  ctx.translate(W/2, 540); ctx.scale(1 + 0.035 * pulso, 1 + 0.035 * pulso);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.shadowColor = 'rgba(255,215,0,' + (0.4 + 0.4 * pulso) + ')'; ctx.shadowBlur = 30 + 35 * pulso; ctx.fillStyle = cena.OURO;
-  retroTexto(ctx, String(cena.ano + 1), 0, 100, 940, 290, "{t} Anton, sans-serif");
-  ctx.restore();
-  // brilhos de 4 pontas que acendem e apagam
-  cena.brilhos.forEach(b=>{
-    const v = Math.max(0, Math.sin(volta * (t * 2 + b.fase)));
-    if(v < 0.05) return;
-    const r = 26 * v;
-    ctx.save(); ctx.globalAlpha = v; ctx.fillStyle = '#fffbe0'; ctx.translate(b.x, b.y);
-    ctx.beginPath();
-    ctx.moveTo(0, -r); ctx.quadraticCurveTo(0, 0, r, 0); ctx.quadraticCurveTo(0, 0, 0, r);
-    ctx.quadraticCurveTo(0, 0, -r, 0); ctx.quadraticCurveTo(0, 0, 0, -r);
-    ctx.fill(); ctx.restore();
-  });
+  const desenharTela = (k, alfa)=>{
+    if(alfa <= 0) return;
+    ctx.globalAlpha = alfa;
+    ctx.drawImage(cena.telas[k], 0, 0);
+    ctx.globalAlpha = 1;
+    if(k !== 0) return;
+    // só na 1ª tela — o ano: pulsa devagar e o brilho dourado respira
+    const pulso = 0.5 + 0.5 * Math.sin(volta * t * 2);
+    ctx.save();
+    ctx.globalAlpha = alfa;
+    ctx.translate(W/2, 540); ctx.scale(1 + 0.035 * pulso, 1 + 0.035 * pulso);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = 'rgba(255,215,0,' + (0.4 + 0.4 * pulso) + ')'; ctx.shadowBlur = 30 + 35 * pulso; ctx.fillStyle = cena.OURO;
+    retroTexto(ctx, String(cena.ano + 1), 0, 100, 940, 290, "{t} Anton, sans-serif");
+    ctx.restore();
+    // brilhos de 4 pontas que acendem e apagam
+    cena.brilhos.forEach(b=>{
+      const v = Math.max(0, Math.sin(volta * (t * 2 + b.fase)));
+      if(v < 0.05) return;
+      const r = 26 * v;
+      ctx.save(); ctx.globalAlpha = v * alfa; ctx.fillStyle = '#fffbe0'; ctx.translate(b.x, b.y);
+      ctx.beginPath();
+      ctx.moveTo(0, -r); ctx.quadraticCurveTo(0, 0, r, 0); ctx.quadraticCurveTo(0, 0, 0, r);
+      ctx.quadraticCurveTo(0, 0, -r, 0); ctx.quadraticCurveTo(0, 0, 0, -r);
+      ctx.fill(); ctx.restore();
+    });
+  };
+  desenharTela(tela, 1 - troca);
+  desenharTela((tela + 1) % nTelas, troca);
 }
-// versão foto (PNG 1080×1920): todos os fogos abertos
+// versão foto (PNG 1080×1920): todos os fogos abertos. v27.13: uma imagem por tela (devolve a lista)
 async function desenharCartaoAnoNovo(ano){
   const cena = await prepararAnoNovo(ano);
-  const canvas = camadaAnoNovo(cena.W, cena.H);
-  desenharQuadroAnoNovo(canvas.getContext('2d'), cena, 0.25, true);
-  return canvas;
+  return cena.telas.map((_, k)=>{
+    const canvas = camadaAnoNovo(cena.W, cena.H);
+    desenharQuadroAnoNovo(canvas.getContext('2d'), cena, 0.25, true, k);
+    return canvas;
+  });
 }
 // versão animada (GIF 480×854)
 async function gerarGifAnoNovo(ano, aoProgresso){
@@ -8088,7 +8260,7 @@ async function gerarGifAnoNovo(ano, aoProgresso){
     ctx.setTransform(ex, 0, 0, ey, 0, 0);
     desenharQuadroAnoNovo(ctx, cena, t);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-  }, ARVORE_GIF_W, ARVORE_GIF_H, ARVORE_GIF_QUADROS, ARVORE_GIF_ATRASO, aoProgresso);
+  }, ARVORE_GIF_W, ARVORE_GIF_H, ANO_NOVO_GIF_QUADROS, ANO_NOVO_GIF_ATRASO, aoProgresso);
 }
 document.addEventListener('click', (e)=>{
   const b = e.target.closest('[data-arvore-natal]');
@@ -8118,19 +8290,26 @@ async function imagemDeFestas(montar, aviso){
   try{
     const feito = await montar((k, n)=>{ texto.textContent = aviso + ' ' + Math.round(k / n * 100) + '%'; });
     if(feito instanceof Blob) return feito;
+    // v27.13: uma lista de canvas (as telas do cartão de Ano Novo) vira uma lista de imagens
+    if(Array.isArray(feito)) return await Promise.all(feito.map(c=> new Promise((res)=> c.toBlob(res, 'image/png'))));
     return await new Promise((res)=> feito.toBlob(res, 'image/png'));
   }
   catch(e){ console.error('Falha ao montar a imagem de fim de ano', e); return null; }
   finally{ esconderCarregando(); }
 }
-function entregarArquivo(arquivo, url, textoCompartilhar){
-  if(navigator.canShare && navigator.canShare({ files: [arquivo] })){
-    navigator.share({ files: [arquivo], text: textoCompartilhar }).catch(()=>{}); // cancelado: ignora
+// compartilha os arquivos de uma vez (celular) ou baixa um por um, com um respiro entre eles (o navegador barra downloads colados)
+function entregarArquivos(arquivos, textoCompartilhar){
+  if(navigator.canShare && navigator.canShare({ files: arquivos })){
+    navigator.share({ files: arquivos, text: textoCompartilhar }).catch(()=>{}); // cancelado: ignora
     return;
   }
-  const a = document.createElement('a');
-  a.href = url; a.download = arquivo.name;
-  document.body.appendChild(a); a.click(); a.remove();
+  arquivos.forEach((arquivo, i)=> setTimeout(()=>{
+    const url = URL.createObjectURL(arquivo);
+    const a = document.createElement('a');
+    a.href = url; a.download = arquivo.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=> URL.revokeObjectURL(url), 60000);
+  }, i * 500));
 }
 async function abrirImagemFestas(montar, aviso, nomeArquivo, alt, textoCompartilhar, extra){
   const blob = await imagemDeFestas(montar, aviso);
@@ -8158,11 +8337,11 @@ async function abrirImagemFestas(montar, aviso, nomeArquivo, alt, textoCompartil
       navigator.share({ files: [arquivo], text: textoCompartilhar }).catch(()=>{}); // cancelado: ignora
     }
     if(extra && e.target.closest('[data-acao="extra"]')){
-      const outro = await imagemDeFestas(extra.montar, extra.aviso);
-      if(!outro){ mostrarToast('Não foi possível montar a imagem.', 'erro'); return; }
-      const urlOutro = URL.createObjectURL(outro);
-      entregarArquivo(new File([outro], extra.nomeArquivo, { type: outro.type || 'image/png' }), urlOutro, textoCompartilhar);
-      setTimeout(()=> URL.revokeObjectURL(urlOutro), 60000);
+      const outros = [].concat(await imagemDeFestas(extra.montar, extra.aviso) || []).filter(Boolean);
+      if(!outros.length){ mostrarToast('Não foi possível montar a imagem.', 'erro'); return; }
+      // v27.13: mais de uma imagem = nome com -1, -2, -3
+      entregarArquivos(outros.map((b, i)=> new File([b], outros.length > 1 ? extra.nomeArquivo.replace(/(\.\w+)$/, '-' + (i + 1) + '$1') : extra.nomeArquivo,
+        { type: b.type || 'image/png' })), textoCompartilhar);
     }
     if(e.target.closest('[data-acao="baixar"]')){
       const a = document.createElement('a');
@@ -14080,6 +14259,24 @@ function escolherPaneleiroEMochila(contagensPanela, contagensMochila, quantos){
   }
 }
 
+// PANELEIRO — os 3 jogadores que mais vezes estiveram num time "panela" no ano.
+// CARREGADOR DE MOCHILA — o inverso: os 3 jogadores com nota ACIMA de 3 (não faz sentido "prejudicar" quem já não é tão
+// bem avaliado) que mais vezes caíram no time desfavorecido de uma rodada. Ninguém fica com os dois (ver
+// escolherPaneleiroEMochila). Devolve também as contagens (o cartão de Ano Novo mostra quantas vezes).
+function paneleirosEMochilasDoAno(ano){
+  const vezesPanela = {}, vezesMochila = {};
+  computeAllPanelaEntries(ano).forEach(p=>{
+    if(p.diff > 0) p.playerIds.forEach(pid=> vezesPanela[pid] = (vezesPanela[pid]||0) + 1);
+    else if(p.diff < 0) p.playerIds.forEach(pid=>{
+      const jogador = getPlayer(pid);
+      if(!jogador || (jogador.estrelas||0) <= 3) return; // só nota acima de 3
+      vezesMochila[pid] = (vezesMochila[pid]||0) + 1;
+    });
+  });
+  const { paneleiro, mochila } = escolherPaneleiroEMochila(vezesPanela, vezesMochila, 3);
+  return { paneleiro, mochila, vezesPanela, vezesMochila };
+}
+
 function computeBadges(){
   const anoAtual = new Date().getFullYear().toString();
 
@@ -14088,28 +14285,8 @@ function computeBadges(){
   const maxFoto = photoCounts.length ? photoCounts[0].vezes : 0;
   const top1 = new Set(maxFoto > 0 ? photoCounts.filter(d=>d.vezes===maxFoto).map(d=>d.id) : []);
 
-  // PANELEIRO — os 3 jogadores que mais vezes estiveram num time "panela" NO ANO CORRENTE
-  const paneleiroCounts = {};
-  computeAllPanelaEntries(anoAtual).filter(p=>p.diff>0).forEach(p=>{
-    p.playerIds.forEach(pid=> paneleiroCounts[pid] = (paneleiroCounts[pid]||0) + 1);
-  });
-
-  // CARREGADOR DE MOCHILA — o inverso do Paneleiro: os 3 jogadores com nota ACIMA de 3
-  // (não faz sentido "prejudicar" quem já não é tão bem avaliado) que mais vezes caíram
-  // no time desfavorecido de uma rodada, olhando só o ANO CORRENTE
-  function computeMochilaCounts(){
-    const counts = {};
-    computeAllPanelaEntries(anoAtual).filter(p=> p.diff < 0).forEach(p=>{
-      p.playerIds.forEach(pid=>{
-        const jogador = getPlayer(pid);
-        if(!jogador || (jogador.estrelas||0) <= 3) return; // só nota acima de 3
-        counts[pid] = (counts[pid]||0) + 1;
-      });
-    });
-    return counts;
-  }
-  // os 3 de cada, sem ninguém com os dois (ver escolherPaneleiroEMochila)
-  const { paneleiro, mochila } = escolherPaneleiroEMochila(paneleiroCounts, computeMochilaCounts(), 3);
+  // PANELEIRO e CARREGADOR DE MOCHILA do ANO CORRENTE (ver paneleirosEMochilasDoAno)
+  const { paneleiro, mochila } = paneleirosEMochilasDoAno(anoAtual);
 
 
   // GRUDENTO — os dois jogadores da dupla #1 do ranking "Duplas mais sorteadas juntas" NO ANO CORRENTE
