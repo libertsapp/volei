@@ -2903,6 +2903,9 @@
   .jog-busca input{flex:1;min-width:0;padding-left:36px;}
   .jog-busca span{flex:none;font-size:12px;color:var(--muted);white-space:nowrap;}
   /* ---------- v25.0: 🗓️ mensalistas (seção da tela Jogadores) ---------- */
+  /* v27.11: o bloco dos Mensalistas se destaca na cor de atenção do app (pedido do usuário): borda, fundo e título no tom do --accent */
+  #mensalistas-sec{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 12%, var(--court-navy-2));}
+  #mensalistas-sec > summary .linha-titulo, #mensalistas-sec > summary::after{color:var(--accent);}
   .mens-corpo{padding:4px 14px 14px;}
   .mens-config{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin:0 0 6px;}
   .mens-config input, .mens-config select{width:100%;min-height:44px;}
@@ -4769,7 +4772,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.10">v27.10</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.11">v27.11</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
