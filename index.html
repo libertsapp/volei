@@ -373,7 +373,32 @@
   .feed-oficial{position:relative;display:block;width:100%;margin:0 0 6px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;cursor:zoom-in;}
   .feed-oficial img{display:block;width:100%;max-height:520px;object-fit:contain;}
   .feed-oficial span{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font:700 11px 'Work Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase;}
-  .fc-card{width:min(940px, 96vw);max-width:none;}
+  /* 📸 página da Galeria dos Campeões (v30.1): topo de perfil + fotos com data e nomes */
+  .gal-topo{display:flex;align-items:center;gap:18px;margin:4px 0 12px;}
+  .gal-avatar{flex:0 0 auto;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;background:var(--court-navy);
+    border:3px solid transparent;background-image:linear-gradient(var(--court-navy), var(--court-navy)), linear-gradient(135deg, #ffd700, #ff8a00, #ff3d77);background-origin:border-box;background-clip:padding-box, border-box;}
+  .gal-info{flex:1;min-width:0;}
+  .gal-nome{margin:0 0 8px;font:800 20px 'Work Sans',sans-serif;color:var(--chalk);}
+  .gal-numeros{display:flex;gap:22px;}
+  .gal-numeros div{display:flex;flex-direction:column;align-items:flex-start;font-size:12px;color:var(--muted);}
+  .gal-numeros strong{font:800 19px 'Work Sans',sans-serif;color:var(--chalk);}
+  .gal-bio{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--muted);}
+  .gal-modos{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .gal-modos button{border:0;background:none;color:var(--muted);padding:7px 12px;font-size:18px;line-height:1;cursor:pointer;}
+  .gal-modos button.ativo{background:var(--accent);color:var(--court-navy);}
+  .gal-posts{display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:14px;}
+  .gal-post{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel, rgba(255,255,255,.03));}
+  .gal-post-foto{display:block;width:100%;padding:0;border:0;background:#000;cursor:zoom-in;aspect-ratio:4/3;}
+  .gal-post-foto img{width:100%;height:100%;object-fit:cover;display:block;}
+  .gal-post-txt{padding:10px 12px 12px;}
+  .gal-post-data{margin:0 0 4px;font:800 15px 'Work Sans',sans-serif;color:var(--chalk);}
+  .gal-post-nomes{margin:0;font-size:14px;line-height:1.45;color:var(--chalk);}
+  .gal-post-nomes span{color:var(--muted);}
+  #view-galeria .fc-filtros .yearpick{margin:0;}
+  .gal-grade{display:grid;grid-template-columns:repeat(3, 1fr);gap:3px;}
+  .gal-grade .fc-item{border-radius:0;border:0;aspect-ratio:1/1;}
+  @media (min-width:900px){ .gal-grade{grid-template-columns:repeat(5, 1fr);gap:6px;} }
+  @media (max-width:420px){ .gal-topo{gap:12px;} .gal-avatar{width:68px;height:68px;font-size:30px;} .gal-numeros{gap:16px;} }
   .fc-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 12px;}
   .fc-meses{display:flex;flex-wrap:wrap;gap:6px;}
   .fc-meses button{border:1px solid var(--line);background:none;color:var(--chalk);border-radius:999px;padding:6px 12px;font:600 13px 'Work Sans',sans-serif;cursor:pointer;}
@@ -3329,6 +3354,7 @@
         <button data-view="historico"><i class="ti ti-history nav-ic" aria-hidden="true"></i><span class="nav-rot">Histórico</span></button>
         <button data-view="hall"><i class="ti ti-crown nav-ic" aria-hidden="true"></i><span class="nav-rot">Hall da Fama</span></button>
         <button data-view="campeonatos"><i class="ti ti-tournament nav-ic" aria-hidden="true"></i><span class="nav-rot">Campeonatos</span></button>
+        <button data-view="galeria"><i class="ti ti-photo nav-ic" aria-hidden="true"></i><span class="nav-rot">Galeria</span></button>
         <button data-view="replays" id="nav-replays-btn" style="display:none;"><i class="ti ti-video nav-ic" aria-hidden="true"></i><span class="nav-rot">Replays</span></button>
       </div>
       <div class="nav-grupo">
@@ -3403,6 +3429,7 @@
           <button class="mais-item" data-view="historico"><span class="mais-item-icon"><i class="ti ti-history" aria-hidden="true"></i></span>Histórico</button>
           <button class="mais-item" data-view="hall"><span class="mais-item-icon"><i class="ti ti-crown" aria-hidden="true"></i></span>Hall da Fama</button>
           <button class="mais-item" data-view="campeonatos"><span class="mais-item-icon"><i class="ti ti-tournament" aria-hidden="true"></i></span>Campeonatos</button>
+          <button class="mais-item" data-view="galeria"><span class="mais-item-icon"><i class="ti ti-photo" aria-hidden="true"></i></span>Galeria</button>
           <button class="mais-item" data-view="replays" id="mais-replays-btn" style="display:none;"><span class="mais-item-icon"><i class="ti ti-video" aria-hidden="true"></i></span>Replays</button>
         </div>
       </div>
@@ -4060,6 +4087,11 @@
       <div id="camp-conteudo"></div>
     </section>
 
+    <!-- 📸 Galeria dos Campeões (v30.1): página própria, em formato de perfil de rede social -->
+    <section id="view-galeria">
+      <div id="galeria-conteudo"></div>
+    </section>
+
     <section id="view-amistosos">
       <h2 class="section-title">🤝 Amistosos</h2>
       <p id="ami-indisponivel" class="ami-vazio" style="display:none;">Amistosos ainda não estão disponíveis neste servidor.</p>
@@ -4152,6 +4184,12 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>30/12/2026 — v30.1: 📸 Galeria dos Campeões no menu, em formato de perfil</summary>
+          <div>
+            <p style="line-height:1.6;">A <strong>Galeria</strong> ganhou lugar no menu (no celular, em <strong>Mais</strong>) e virou uma página própria, no estilo de perfil de rede social: no topo, quantas fotos, quantos campeões e quantos anos; embaixo, cada foto com a <strong>data</strong> e os <strong>nomes dos vencedores</strong>. Dá para filtrar por ano e mês e trocar entre ver com data e nomes ou só as fotos em grade.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>30/12/2026 — v30.0: 📸 Galeria dos Campeões: a foto oficial de cada rodada, por mês e ano</summary>
           <div>
             <p style="line-height:1.6;">Quem organiza agora posta a <strong>foto oficial dos campeões</strong> de cada rodada (uma por rodada; postar de novo troca). Ela aparece no <strong>post dos campeões</strong> do Início e no círculo <strong>Campeões</strong> dos stories.</p>
@@ -5105,7 +5143,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.0">v30.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.1">v30.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -6501,6 +6539,7 @@ function renderDepoisDeSincronizar(){
   else if(tela === 'view-meuperfil') renderMeuPerfil();
   else if(tela === 'view-sorteio') renderSorteioList();
   else if(tela === 'view-campeonatos') renderCampeonatos();
+  else if(tela === 'view-galeria') renderGaleria();
 }
 document.addEventListener('input', ()=>{ SINC.digitouEm = Date.now(); }, true);
 // 🏆 quem está olhando um campeonato com jogo ao vivo recebe o placar bem mais rápido (campSincMs)
@@ -10021,6 +10060,7 @@ document.getElementById('nav').addEventListener('click', (e)=>{
   if(btn.dataset.view==='sorteio') carregarSorteiosSalvos(); // 🎲 últimos sorteios (v23.4)
   if(btn.dataset.view==='amistosos') renderAmistosos();
   if(btn.dataset.view==='campeonatos') renderCampeonatos();
+  if(btn.dataset.view==='galeria') renderGaleria();
   if(btn.dataset.view==='hall') renderHallDaFama(document.querySelector('.hall-tab.active')?.dataset.hallView || 'mensal');
   if(btn.dataset.view==='dashboard') renderDashboard();
   if(btn.dataset.view==='sorteio'){ renderSorteioList(); atualizarBotoesImportarCheckin(); }
@@ -10193,7 +10233,8 @@ const BUSCA_TELAS = {
   rodada: { chaves: ['lancar resultado', 'salvar rodada', 'vencedores', 'resultado'], sub: 'Lançar os times e o resultado do dia' },
   ranking: { chaves: ['classificacao', 'colocacao', 'posicao', 'pontos', 'melhores'], sub: 'Quem mais ganhou no ano' },
   historico: { chaves: ['rodadas', 'jogos passados', 'resultados', 'quem ganhou', 'times sorteados'], sub: 'Todas as rodadas, com times e jogos' },
-  hall: { chaves: ['campeoes', 'mes', 'recordes', 'galeria'], sub: 'Campeões por mês e por ano' },
+  hall: { chaves: ['campeoes', 'mes', 'recordes'], sub: 'Campeões por mês e por ano' },
+  galeria: { chaves: ['fotos', 'foto oficial', 'campeoes', 'vencedores', 'album', 'galeria dos campeoes'], sub: 'Fotos oficiais dos vencedores, por mês e ano' },
   replays: { chaves: ['video', 'videos', 'gravacao', 'lance gravado'], sub: 'Vídeos dos jogos na arena' },
   jogadores: { chaves: ['elenco', 'cadastro', 'pessoas', 'estrelas', 'sumidos', 'faltas'], sub: 'Todos os jogadores do grupo' },
   meuperfil: { chaves: ['minhas estatisticas', 'meus numeros', 'minha foto', 'retrospectiva'], sub: 'Seus números, foto e retrospectiva' },
@@ -20350,7 +20391,7 @@ function fcRecentes(fotos, hojeIso, dias, max){
 }
 // </fotos-campeoes-puro>
 var FOTOS_CAMPEOES = [];
-var FC = { ano: '', mes: '' };
+var FC = { ano: '', mes: '', modo: 'posts' };
 var FC_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 function fcNormalizar(lista){ return Array.isArray(lista) ? lista.filter(f=> f && f.roundId && f.data && logoValido(f.fotoUrl)) : []; }
 function fcDaRodada(roundId){ return roundId ? FOTOS_CAMPEOES.find(f=> f.roundId === roundId) || null : null; }
@@ -20365,42 +20406,61 @@ function fcNomes(roundId){
 function fcAplicar(lista){
   FOTOS_CAMPEOES = fcNormalizar(lista);
   renderFeedCampeoes(); renderStories();
-  const g = document.querySelector('.fc-galeria');
-  if(g) fcPintar(g);
+  renderGaleria();
 }
-function fcPintar(overlay){
+// 📸 página da Galeria (v30.1, pedido do usuário): "tipo um perfil de rede social" — topo com os números e, embaixo, as
+// fotos com a data e os nomes dos vencedores. Dois jeitos de ver: posts (foto + data + nomes) ou grade (só as fotos).
+function fcIdsCampeoes(roundId){
+  const r = DATA.rounds.find(x=> x.id === roundId);
+  return r ? (r.vencedores || []).flatMap(i=> ((r.times || [])[i] || {}).playerIds || []) : [];
+}
+function renderGaleria(){
+  const el = document.getElementById('galeria-conteudo');
+  if(!el) return;
   const anos = fcAnos(FOTOS_CAMPEOES);
   if(!anos.includes(FC.ano)){ FC.ano = anos[0] || ''; FC.mes = ''; }
   const meses = fcMeses(FOTOS_CAMPEOES, FC.ano);
   if(FC.mes && !meses.includes(FC.mes)) FC.mes = '';
   const fotos = FC.ano ? fcFiltrar(FOTOS_CAMPEOES, FC.ano, FC.mes) : [];
   const pode = temPermissao('postarFotoCampeoes');
-  overlay.querySelector('.fc-corpo').innerHTML = `
-    ${pode ? '<div style="margin:8px 0 4px;"><button type="button" class="btn" data-fc-postar="">📸 Postar foto oficial</button></div>' : ''}
+  const pessoas = new Set(FOTOS_CAMPEOES.flatMap(f=> fcIdsCampeoes(f.roundId))).size;
+  const item = (f)=>{
+    const nomes = fcNomes(f.roundId), rot = 'Ampliar a foto dos campeões de ' + formatDate(f.data);
+    return FC.modo === 'grade'
+      ? `<button type="button" class="fc-item" data-fc-ver="${escapeHtml(f.roundId)}" aria-label="${rot}"><img src="${escapeHtml(f.fotoUrl)}" alt="" loading="lazy"><span>${formatDate(f.data)}</span></button>`
+      : `<article class="gal-post"><button type="button" class="gal-post-foto" data-fc-ver="${escapeHtml(f.roundId)}" aria-label="${rot}"><img src="${escapeHtml(f.fotoUrl)}" alt="" loading="lazy"></button>
+          <div class="gal-post-txt"><p class="gal-post-data">🏆 ${formatDate(f.data)}</p><p class="gal-post-nomes">${nomes ? escapeHtml(nomes) : '<span>Campeões desta rodada</span>'}</p></div></article>`;
+  };
+  el.innerHTML = `
+    <div class="gal-topo">
+      <div class="gal-avatar" aria-hidden="true">📸</div>
+      <div class="gal-info">
+        <h2 class="gal-nome">Galeria dos Campeões</h2>
+        <div class="gal-numeros"><div><strong>${FOTOS_CAMPEOES.length}</strong>${FOTOS_CAMPEOES.length === 1 ? 'foto' : 'fotos'}</div><div><strong>${pessoas}</strong>${pessoas === 1 ? 'campeão' : 'campeões'}</div><div><strong>${anos.length}</strong>${anos.length === 1 ? 'ano' : 'anos'}</div></div>
+      </div>
+    </div>
+    <p class="gal-bio">A foto oficial dos vencedores de cada rodada, com a data e o nome de quem ganhou. Toque numa foto para ampliar.</p>
+    ${pode ? '<div style="margin:0 0 12px;"><button type="button" class="btn" data-fc-postar="">📸 Postar foto oficial</button></div>' : ''}
     ${anos.length ? `<div class="fc-filtros"><select class="yearpick" data-fc-ano aria-label="Ano">${anos.map(a=> `<option value="${a}" ${a === FC.ano ? 'selected' : ''}>${a}</option>`).join('')}</select>
-      <div class="fc-meses" role="group" aria-label="Mês"><button type="button" class="${FC.mes ? '' : 'ativo'}" data-fc-mes="">Ano todo</button>${meses.map(m=> `<button type="button" class="${FC.mes === m ? 'ativo' : ''}" data-fc-mes="${m}">${FC_MESES[Number(m) - 1] || m}</button>`).join('')}</div></div>
+      <div class="fc-meses" role="group" aria-label="Mês"><button type="button" class="${FC.mes ? '' : 'ativo'}" data-fc-mes="">Ano todo</button>${meses.map(m=> `<button type="button" class="${FC.mes === m ? 'ativo' : ''}" data-fc-mes="${m}">${FC_MESES[Number(m) - 1] || m}</button>`).join('')}</div>
+      <div class="gal-modos" role="group" aria-label="Jeito de ver"><button type="button" class="${FC.modo === 'grade' ? '' : 'ativo'}" data-fc-modo="posts" aria-label="Ver com data e nomes" title="Com data e nomes"><i class="ti ti-layout-list" aria-hidden="true"></i></button><button type="button" class="${FC.modo === 'grade' ? 'ativo' : ''}" data-fc-modo="grade" aria-label="Ver só as fotos, em grade" title="Só as fotos"><i class="ti ti-layout-grid" aria-hidden="true"></i></button></div></div>
       <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">${fotos.length === 1 ? '1 foto' : fotos.length + ' fotos'}${FC.mes ? ' em ' + (FC_MESES[Number(FC.mes) - 1] || FC.mes) + '/' + FC.ano : ' em ' + FC.ano}</p>
-      <div class="fc-grade">${fotos.map(f=> `<button type="button" class="fc-item" data-fc-ver="${escapeHtml(f.roundId)}" aria-label="Ampliar a foto dos campeões de ${formatDate(f.data)}"><img src="${escapeHtml(f.fotoUrl)}" alt="" loading="lazy"><span>${formatDate(f.data)}</span></button>`).join('')}</div>`
+      <div class="${FC.modo === 'grade' ? 'gal-grade' : 'gal-posts'}">${fotos.map(item).join('')}</div>`
     : `<div class="empty"><i class="ti ti-camera"></i>Nenhuma foto oficial ainda.${pode ? ' Poste a primeira!' : ' Quando quem organiza postar, ela aparece aqui.'}</div>`}`;
 }
+// abre a página da Galeria (do post dos campeões, do story, do fim do Início)
 function fcAbrir(){
-  if(document.querySelector('.fc-galeria')) return;
   if(STORY) fecharStories();
-  const overlay = document.createElement('div');
-  overlay.className = 'profile-overlay fc-galeria';
-  overlay.innerHTML = `<div class="profile-card fc-card" role="dialog" aria-modal="true" aria-label="Galeria dos Campeões">
-      <button class="profile-close" data-acao="fechar" aria-label="Fechar">✕</button>
-      <p class="profile-name" style="margin-bottom:2px;">📸 Galeria dos Campeões</p>
-      <div class="fc-corpo"></div></div>`;
-  document.body.appendChild(overlay);
-  fcPintar(overlay);
-  overlay.addEventListener('click', (e)=>{
-    if(e.target === overlay || e.target.closest('[data-acao="fechar"]')){ overlay.remove(); return; }
-    const mes = e.target.closest('[data-fc-mes]');
-    if(mes){ FC.mes = mes.dataset.fcMes; fcPintar(overlay); }
-  });
-  overlay.addEventListener('change', (e)=>{ if(e.target.matches('[data-fc-ano]')){ FC.ano = e.target.value; FC.mes = ''; fcPintar(overlay); } });
+  document.querySelectorAll('.fc-zoom').forEach(x=> x.remove());
+  abrirTelaVia('galeria');
+  window.scrollTo(0, 0);
 }
+document.getElementById('view-galeria').addEventListener('click', (e)=>{
+  const mes = e.target.closest('[data-fc-mes]'), modo = e.target.closest('[data-fc-modo]');
+  if(mes){ FC.mes = mes.dataset.fcMes; renderGaleria(); }
+  else if(modo){ FC.modo = modo.dataset.fcModo; renderGaleria(); }
+});
+document.getElementById('view-galeria').addEventListener('change', (e)=>{ if(e.target.matches('[data-fc-ano]')){ FC.ano = e.target.value; FC.mes = ''; renderGaleria(); } });
 // foto ampliada, com a data e os nomes; quem organiza pode trocar ou apagar
 function fcVer(roundId){
   const f = fcDaRodada(roundId);
