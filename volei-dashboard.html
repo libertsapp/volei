@@ -1386,6 +1386,23 @@
     justify-content:center;cursor:pointer;backdrop-filter:blur(3px);
   }
   .placar-reset-btn:hover{background:rgba(0,0,0,0.5);}
+  /* v27.15: "Deitar a tela" — pra quem não consegue girar o celular (rotação travada, comum no iPhone). O quadro cobre a
+     tela inteira e, com o aparelho em pé, é desenhado já virado 90°: é só deitar o celular na mão. Se o aparelho girar de
+     verdade, a regra de "portrait" deixa de valer e o quadro fica reto, sem virar duas vezes. */
+  .placar-sair-deitado{
+    display:none;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:6;
+    padding:8px 16px;border-radius:999px;background:rgba(0,0,0,0.38);color:#fff;border:1px solid rgba(255,255,255,0.35);
+    font-size:14px;font-weight:600;cursor:pointer;backdrop-filter:blur(3px);
+  }
+  .placar-board.deitado{position:fixed;z-index:2000;top:0;left:0;width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;}
+  .placar-board.deitado .placar-sair-deitado{display:block;}
+  @media (orientation:portrait){
+    .placar-board.deitado{top:50%;left:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);}
+    /* virado, a "largura" do quadro é a altura da tela: troca vw por vh nas letras */
+    .placar-board.deitado .placar-score{font-size:clamp(90px, min(46vh, 78vw), 480px);}
+    .placar-board.deitado .placar-name{font-size:clamp(16px,3.4vh,30px);}
+  }
+  body.placar-deitado{overflow:hidden;}
 
   /* sub-abas Sorteio Automático / Manual */
   .subtabs{display:flex;gap:6px;background:var(--court-navy-2);padding:5px;border-radius:10px;width:fit-content;margin-bottom:18px;}
@@ -3821,12 +3838,14 @@
 
     <section id="view-placar">
       <div class="placar-toolbar">
-        <p style="color:var(--muted);font-size:13px;margin:0;">Deite o celular pra usar melhor. O placar fica salvo neste aparelho, mesmo se a página recarregar.</p>
+        <p style="color:var(--muted);font-size:13px;margin:0;">Deite o celular pra usar melhor. Se a tela não girar (comum no iPhone), toque em <strong>Deitar a tela</strong>. O placar fica salvo neste aparelho, mesmo se a página recarregar.</p>
+        <button class="btn" id="placar-deitar-btn">📱 Deitar a tela</button>
         <button class="btn secondary" id="placar-fullscreen-btn">⛶ Tela cheia</button>
         <button class="btn secondary" id="placar-lock-rotation-btn">🔓 Travar rotação</button>
       </div>
       <div class="placar-board" id="placar-board">
         <button class="placar-reset-btn" id="placar-reset-btn" title="Zerar placar">↺</button>
+        <button type="button" class="placar-sair-deitado" id="placar-sair-deitado">✕ Sair</button>
         <div class="placar-half" id="placar-half-1">
           <label class="placar-color-swatch" id="placar-color-swatch-1">
             <input type="color" id="placar-color-1" value="#e53e3e">
@@ -3884,6 +3903,12 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>30/12/2026 — v27.15: 📱 Placar deitado sem girar a tela</summary>
+          <div>
+            <p style="line-height:1.6;">No <strong>Placar</strong> há um botão novo, <strong>📱 Deitar a tela</strong>, para quem não consegue girar o celular (rotação travada, comum no iPhone). Ele abre o placar ocupando a tela inteira <strong>já deitado</strong>: é só virar o aparelho na mão, sem mexer em nenhuma configuração. Tocar e arrastar para somar ou tirar ponto continuam iguais, e o <strong>✕ Sair</strong> volta para a página.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>30/12/2026 — v27.13: 🎆 Cartão de 2027 com três telas</summary>
           <div>
             <p style="line-height:1.6;">O <strong>cartão animado de Feliz 2027</strong> agora passa por <strong>três telas</strong>. Depois dos números do ano vêm os <strong>recordes e resenhas</strong> (⚔️ rivalidades com o placar, 🔥 presença seguida, 👑 títulos seguidos, 🧲 a dupla mais grudenta, 🍳 os 3 paneleiros e 🎒 os 3 carregadores de mochila) e, por fim, o <strong>top 10 do ano</strong>, com uma barra de títulos para cada um. A “Versão foto” passa a entregar as três telas, uma imagem de cada.</p>
@@ -4784,7 +4809,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.14">v27.14</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.15">v27.15</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -21551,15 +21576,16 @@ function renomearPlacar(i){
 [0,1].forEach(i=>{
   const n = i+1;
   const half = document.getElementById('placar-half-'+n);
-  let inicioY = 0, tocandoEmControle = false;
+  let inicioY = 0, inicioX = 0, tocandoEmControle = false;
 
   half.addEventListener('pointerdown', (e)=>{
     tocandoEmControle = !!(e.target.closest('.placar-name') || e.target.closest('.placar-color-swatch'));
-    inicioY = e.clientY;
+    inicioY = e.clientY; inicioX = e.clientX;
   });
   half.addEventListener('pointerup', (e)=>{
     if(tocandoEmControle) return; // deixa o clique no nome/cor ser tratado pelos próprios controles
-    const dy = e.clientY - inicioY;
+    // v27.15: com o quadro virado 90° ("Deitar a tela" com o aparelho em pé), o "pra cima" do placar é pra direita da tela
+    const dy = placarVirado() ? -(e.clientX - inicioX) : e.clientY - inicioY;
     const LIMIAR = 40; // pixels mínimos de arraste pra não confundir com um toque parado
     if(dy < -LIMIAR) alterarPlacar(i, +1);       // arrastou pra cima -> soma
     else if(dy > LIMIAR) alterarPlacar(i, -1);   // arrastou pra baixo -> subtrai
@@ -21595,6 +21621,29 @@ document.getElementById('placar-fullscreen-btn').addEventListener('click', ()=>{
     else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
   }
 });
+/* v27.15: "Deitar a tela" — o quadro sai da página e vai pro <body> (uma tela com animação/transform prenderia o
+   position:fixed dentro dela), cobre tudo e, com o aparelho em pé, aparece virado 90° (o CSS cuida disso). Não depende de
+   tela cheia nem de travar rotação, que o iPhone não oferece. */
+function placarVirado(){
+  return document.getElementById('placar-board').classList.contains('deitado') && window.matchMedia('(orientation:portrait)').matches;
+}
+let PLACAR_LUGAR = null; // marcador de onde o quadro estava na página, pra devolver ao sair
+function deitarPlacar(ligar){
+  const board = document.getElementById('placar-board');
+  if(ligar === board.classList.contains('deitado')) return;
+  if(ligar){
+    PLACAR_LUGAR = document.createComment('placar');
+    board.parentNode.insertBefore(PLACAR_LUGAR, board);
+    document.body.appendChild(board);
+  } else if(PLACAR_LUGAR && PLACAR_LUGAR.parentNode){
+    PLACAR_LUGAR.parentNode.replaceChild(board, PLACAR_LUGAR);
+    PLACAR_LUGAR = null;
+  }
+  board.classList.toggle('deitado', ligar);
+  document.body.classList.toggle('placar-deitado', ligar);
+}
+document.getElementById('placar-deitar-btn').addEventListener('click', ()=> deitarPlacar(true));
+document.getElementById('placar-sair-deitado').addEventListener('click', (e)=>{ e.stopPropagation(); deitarPlacar(false); });
 function atualizarBotaoTelaCheiaPlacar(){
   const btn = document.getElementById('placar-fullscreen-btn');
   const emTelaCheia = document.fullscreenElement || document.webkitFullscreenElement;
