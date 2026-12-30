@@ -2571,6 +2571,13 @@
   @keyframes hud-pulso{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.35;transform:scale(.7);}}
   .hud-travado .hud-pill, .hud-lotado .hud-pill{color:var(--ball-yellow);background:color-mix(in srgb, var(--ball-yellow) 11%, transparent);border-color:color-mix(in srgb, var(--ball-yellow) 45%, transparent);}
   .hud-fechado .hud-pill{color:var(--muted);background:transparent;border-color:var(--line);}
+  /* check-in fechado no Início (v28.2): quadro baixo, só com a etiqueta; o texto abre com o mouse em cima, com o dedo ou pelo teclado */
+  .hud-dica{padding:10px 16px;cursor:help;outline:none;}
+  .hud-dica .hud-topo{margin:0;}
+  .hud-dica .hud-texto{max-height:0;margin:0;opacity:0;overflow:hidden;transition:max-height .2s ease, opacity .2s ease, margin .2s ease;}
+  .hud-dica:hover .hud-texto, .hud-dica:focus .hud-texto, .hud-dica:active .hud-texto{max-height:80px;margin-top:10px;opacity:1;}
+  .hud-dica:focus-visible{box-shadow:0 0 0 2px var(--accent);}
+  @media (prefers-reduced-motion: reduce){ .hud-dica .hud-texto{transition:none;} }
   .hud-fechado .hud-ponto, .hud-travado .hud-ponto{animation:none;box-shadow:none;}
   .hud-fechado .hud-vagas strong{color:var(--chalk-dim);}
   .hud-fechado .hud-anel{background:conic-gradient(var(--muted) calc(var(--p) * 1%), color-mix(in srgb, var(--chalk) 10%, transparent) 0);box-shadow:none;}
@@ -3368,10 +3375,6 @@
       </div>
       <!-- 📱 stories (v28.0): avisos, aniversários, mural, rivalidades, presença, recordes e temporada em círculos; tocar abre em tela cheia (renderStories) -->
       <div id="stories-bar" class="stories" style="display:none;" role="group" aria-label="Stories do grupo"></div>
-      <!-- 🏆 campeão e vice do ano (v22.1): fotos postadas na ⚙️ por organizador/admin; ver renderDestaqueAno -->
-      <div id="destaque-ano-card" class="destaque-ano" style="display:none;"></div>
-      <!-- 🚀 HUD do próximo jogo (v22.0): data, hora, vagas e quem já confirmou (renderHuds) -->
-      <div id="inicio-hud"></div>
       <!-- 📱 post dos campeões (v28.0): cabeçalho em cima do quadro; curtida, comentários e campo de escrever embaixo (renderFeedCampeoes) -->
       <div id="feed-campeoes-cab" class="feed-cab" style="display:none;"></div>
       <div id="dash-hero"></div>
@@ -3381,6 +3384,10 @@
         <span id="share-weekly-extra-area"></span>
         <button type="button" class="btn secondary" data-s27-resumo>🖼️ Resumo em imagem</button>
       </div>
+      <!-- 🏆 campeão e vice do ano (v22.1): fotos postadas na ⚙️ por organizador/admin; ver renderDestaqueAno -->
+      <div id="destaque-ano-card" class="destaque-ano" style="display:none;"></div>
+      <!-- 🚀 HUD do próximo jogo (v22.0): data, hora, vagas e quem já confirmou (renderHuds) -->
+      <div id="inicio-hud"></div>
       <!-- 📌 o que espera ação de quem organiza e 👤 "Seu resumo" (v24.1): ver renderPainelDoInicio -->
       <div id="inicio-pendencias" class="pend-painel" style="display:none;"></div>
       <div id="inicio-resumo" class="resumo-eu" style="display:none;"></div>
@@ -4947,7 +4954,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 28.1">v28.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 28.2">v28.2</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -16609,9 +16616,14 @@ function ckAvatarHtml(c){
 function hudJogoHtml(onde){
   const data = SETTINGS.checkinDataAberta;
   if(!data){
+    // v28.2 (pedido do grupo): no Início fica só a etiqueta; a explicação aparece com o dedo ou o mouse em cima
+    if(onde === 'inicio') return `<div class="hud hud-fechado hud-dica" tabindex="0" title="Assim que o organizador abrir o próximo jogo, ele aparece aqui.">
+      <div class="hud-topo"><span class="hud-pill"><i class="hud-ponto"></i>Check-in fechado</span></div>
+      <p class="hud-texto">Assim que o organizador abrir o próximo jogo, ele aparece aqui.</p>
+    </div>`;
     return `<div class="hud hud-fechado">
       <div class="hud-topo"><span class="hud-pill"><i class="hud-ponto"></i>Check-in fechado</span></div>
-      <p class="hud-texto">${onde === 'inicio' ? 'Assim que o organizador abrir o próximo jogo, ele aparece aqui.' : 'Aguarde o organizador abrir o check-in do próximo jogo.'}</p>
+      <p class="hud-texto">Aguarde o organizador abrir o check-in do próximo jogo.</p>
     </div>`;
   }
   const jogos = jogosDoDia(SETTINGS, CHECKINS, data);
