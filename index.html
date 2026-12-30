@@ -3043,6 +3043,17 @@
   .mens-pendentes span{flex:1;min-width:200px;}
   .mens-fila-titulo{margin:14px 0 2px;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);}
   @media (max-width:640px){ .mens-extra{margin-left:0;} }
+  /* v27.10: no celular, cada linha dos mensalistas vira dois andares — nome, selos (📎 comprovante) e detalhe em cima, com a
+     largura toda, e os botões embaixo. Antes os botões espremiam o texto e o nome e o comprovante ficavam cortados. */
+  @media (max-width:640px){
+    #mensalistas-corpo .removido-linha{flex-wrap:wrap;row-gap:8px;}
+    #mensalistas-corpo .removido-linha .removido-info{flex:1 1 0;min-width:0;}
+    #mensalistas-corpo .removido-linha .removido-nome{white-space:normal;overflow:visible;line-height:1.5;}
+    #mensalistas-corpo .mens-acoes{flex:1 1 100%;justify-content:flex-end;}
+    #mensalistas-corpo .mens-area{padding:10px 8px 8px;}
+    #mensalistas-corpo .mens-grupo{padding:2px 8px;}
+    #mensalistas-corpo .mens-comp-btn{font-size:12px;padding:3px 10px;}
+  }
   @media (max-width:640px){ .resumo-grade{grid-template-columns:repeat(2,1fr);} }
   @media (min-width:1100px){ .pend-lista{display:grid;grid-template-columns:1fr 1fr;} }
   @media (prefers-reduced-motion:reduce){ .resumo-bloco{animation:none;} }
@@ -3870,6 +3881,13 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>30/12/2026 — v27.10: 📱 Mensalistas no celular e histórico a partir do mês de início</summary>
+          <div>
+            <p style="line-height:1.6;">No celular, a lista dos <strong>Mensalistas</strong> não corta mais o nome nem o texto: cada linha mostra o nome, os selos e o detalhe em cima e os botões embaixo. Com isso o selo <strong>📎 ver comprovante</strong> aparece também no celular (toque nele para abrir).</p>
+            <p style="line-height:1.6;">Ao tocar no nome de um mensalista, o histórico agora começa no <strong>mês em que a pessoa entrou</strong>. Quem só começa em janeiro de 2027 vê o calendário de 2027, e a mensalidade paga adiantado já aparece como <strong>✅ paga</strong>.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>28/12/2026 — v27.8: 🕗 Mensalistas entram no check-in cada um no seu horário</summary>
           <div>
             <p style="line-height:1.6;">Ao abrir o check-in, os mensalistas em dia já aparecem com o check-in feito: quem é do <strong>1º horário</strong> no jogo que começa <strong>mais cedo</strong> e quem é do <strong>2º horário</strong> no <strong>mais tarde</strong>.</p>
@@ -4751,7 +4769,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.8">v27.8</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 27.10">v27.10</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -5070,7 +5088,7 @@ function mensHistorico(m, id, mesFinal, hojeIso, n){
   return meses;
 }
 // texto de cobrança do mês pro grupo do WhatsApp. nomes = quem ainda não pagou; fmt escreve o dinheiro (recebe reais)
-function mensTextoCobranca(m, mes, nomes, fmt){
+function mensTextoCobranca(m, mes, nomes, fmt){ // (a janela do histórico mostrado na tela fica em mensHistoricoDaTela, fora do bloco puro)
   let t = '🗓️ *Mensalidade de ' + mensRotuloMes(mes) + '*\n';
   if(mensValorDoMes(m, mes) > 0) t += '💰 Valor: ' + fmt(mensValorDoMes(m, mes)) + '\n';
   t += '📅 Vencimento: ' + (m.antecipado ? mensVencCurto(m, mes) + '/' + mensVencimento(m, mes).slice(0, 4) : 'dia ' + m.dia) + '\n';
@@ -11053,6 +11071,25 @@ var MENS_MES = '';          // mês mostrado na lista de pagamento ('aaaa-mm'); 
 var MENS_BUSCA = '';        // o que está digitado na busca de lançar/tirar
 var MENS_FORM_SUJO = false; // mexeu no valor/dia e ainda não salvou: redesenhar não pode apagar o que foi digitado
 var MENS_PAGANDO = '';      // jogador com o campo "valor recebido" aberto (um por vez)
+// v27.10: meses que o histórico de uma pessoa mostra na tela. Quem só começa num mês que vem vê do mês dela até dezembro
+// daquele ano (o pagamento adiantado já aparece pago); os outros veem os últimos 12 meses, sem os meses de antes de entrar,
+// mais o mês que vem quando ele já foi pago ou já vence (vencimento antecipado).
+function mensHistoricoDaTela(m, id, hojeIso){
+  const mesHoje = hojeIso.slice(0, 7);
+  const futuro = mensAtivos(m).find(x=> x.id === String(id) && x.desde > hojeIso);
+  let hist;
+  if(futuro){
+    const ini = futuro.desde.slice(0, 7);
+    hist = mensHistorico(m, id, ini.slice(0, 4) + '-12', hojeIso, 12 - Number(ini.slice(5)) + 1);
+  } else {
+    hist = mensHistorico(m, id, mensMesVizinho(mesHoje, 1), hojeIso, 13);
+    const prox = hist[hist.length - 1];
+    if(prox.situacao === 'fora' || (prox.situacao !== 'pago' && !m.antecipado)) hist.pop();
+  }
+  while(hist.length > 1 && hist[0].situacao === 'fora') hist.shift();
+  return hist;
+}
+function mensHistoricoRotulo(hist){ return hist.length > 1 ? 'De ' + mensRotuloMes(hist[0].mes) + ' a ' + mensRotuloMes(hist[hist.length - 1].mes) : mensRotuloMes(hist[0].mes); }
 var MENS_INICIO = '';       // jogador com a escolha do mês de início aberta (ao lançar ou ao mudar o início; v27.7)
 var MENS_INICIO_MES = '';   // último mês escolhido ao lançar: já vem marcado no próximo lançamento
 var MENS_CONFIG_ABERTA = null; // ⚙️ configurações à mostra? null = ainda não mexeu (abre sozinha só enquanto não há nada configurado)
@@ -11234,12 +11271,12 @@ function renderMensalistas(){
         <button type="button" class="btn" data-mens-confirmar="${eid}">Confirmar</button>
         <button type="button" class="btn secondary" data-mens-cancelar="1">Cancelar</button></div>`;
     } else if(MENS_HIST === id){
-      const hist = mensHistorico(m, id, hoje.slice(0, 7), hoje, 12);
+      const hist = mensHistoricoDaTela(m, id, hoje);
       const total = hist.reduce((s, h)=> s + finCentavos(h.valor), 0), nPagos = hist.filter(h=> h.situacao === 'pago').length;
       // v27.7: o admin vê desde quando a pessoa é mensalista e pode mudar o início por aqui
       const desdeHtml = ativo ? `<div class="mens-hist-total">Mensalista desde ${mensRotuloMes(ativo.desde.slice(0, 7))}${admin ? ` · <button type="button" class="mens-nome" data-mens-inicio="${eid}" title="Mudar o mês em que começa como mensalista">📅 mudar o início</button>` : ''}</div>` : '';
       extra = `<div class="mens-extra mens-hist">${hist.map(h=> `<span class="mens-chip ${h.situacao}" title="${rotulos[h.situacao]}">${h.situacao === 'pago' ? '✅' : h.situacao === 'atrasado' ? '⚠️' : h.situacao === 'prazo' ? '🕒' : '—'} ${mensRotuloMes(h.mes)}</span>`).join('')}
-        <div class="mens-hist-total">Últimos 12 meses: ${nPagos} ${nPagos === 1 ? 'mensalidade paga' : 'mensalidades pagas'} · ${finFormatar(total)}</div>${desdeHtml}</div>`;
+        <div class="mens-hist-total">${mensHistoricoRotulo(hist)}: ${nPagos} ${nPagos === 1 ? 'mensalidade paga' : 'mensalidades pagas'} · ${finFormatar(total)}</div>${desdeHtml}</div>`;
     }
     return `<div class="removido-linha">${p ? avatarHtml(p, 'sm') : ''}
       <div class="removido-info"><div class="removido-nome"><button type="button" class="mens-nome" data-mens-hist="${eid}" title="Ver os últimos 12 meses">${escapeHtml(mensNomeDe(id))}</button> <span class="mens-chip ${sit}">${rotulos[sit]}</span>${ativo ? '' : ' <span class="mens-chip">saiu</span>'}${selos}</div>
@@ -11405,7 +11442,7 @@ function mensCartaoPerfilHtml(id){
   }
   if(ativo){
     const sit = mensSituacao(m, id, mes, hoje);
-    const hist = mensHistorico(m, id, mes, hoje, 12);
+    const hist = mensHistoricoDaTela(m, id, hoje);
     const ausente = m.ausentes.includes(id);
     const checkinAberto = !!(SETTINGS.checkinDataAberta && SETTINGS.checkinDataAberta >= hoje);
     const proximo = mensMesVizinho(mes, 1), proximoPago = mensPago(m, proximo, id);
