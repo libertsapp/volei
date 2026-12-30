@@ -335,6 +335,21 @@
   /* bolinha de mensagem nova no ícone do bate-papo (barra de baixo e cabeçalho) */
   .chat-ponto{position:absolute;top:2px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--court-navy-2);}
   #chat-btn{position:relative;}
+  /* o ícone do bate-papo usa a cor de ATENÇÃO do app (--ball-yellow: amarelo no Terça, verde no Saint Louiz), no celular e no computador (pedido do usuário, v29.1) */
+  #chat-btn{color:var(--ball-yellow);border-color:color-mix(in srgb, var(--ball-yellow) 60%, transparent);font-size:19px;}
+  #tab-chat-btn, #tab-chat-btn.active{color:var(--ball-yellow);}
+  #tab-chat-btn .tab-icon{filter:drop-shadow(0 0 6px color-mix(in srgb, var(--ball-yellow) 55%, transparent));}
+  .chat-fab{display:none;position:fixed;right:24px;bottom:24px;z-index:65;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;
+    align-items:center;justify-content:center;font-size:28px;background:var(--ball-yellow);color:#10182e;
+    box-shadow:0 10px 26px rgba(0,0,0,.45), 0 0 18px color-mix(in srgb, var(--ball-yellow) 45%, transparent);transition:transform .18s ease, box-shadow .18s ease;}
+  .chat-fab:hover{transform:translateY(-2px) scale(1.05);}
+  .chat-fab:focus-visible{outline:3px solid var(--chalk);outline-offset:3px;}
+  .chat-fab .chat-ponto{top:2px;right:2px;width:14px;height:14px;box-shadow:0 0 0 2px var(--court-navy);}
+  @media (min-width:641px){ .chat-fab{display:flex;} }
+  body.sem-app .chat-fab{display:none !important;}
+  body.light-mode .chat-fab{color:#fff;}
+  .chat-avisos{display:flex;align-items:center;gap:10px;margin:14px 4px 0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--court-navy-2);font-size:13px;line-height:1.35;color:var(--muted);}
+  .chat-avisos button{flex:none;border:0;border-radius:999px;padding:8px 12px;background:var(--accent);color:var(--court-navy);font:700 13px 'Work Sans',sans-serif;cursor:pointer;}
   #chat-btn .chat-ponto{top:4px;right:4px;}
   .tab-btn{position:relative;}
   /* fim das páginas: resumos da semana e planilhas (v29.0) */
@@ -3313,7 +3328,7 @@
       <button type="button" id="push-notif-btn" class="admin-status admin-status-icone" title="Ativar notificações" aria-label="Ativar notificações" style="display:none;">🔕</button>
       <button type="button" id="theme-toggle-btn" class="admin-status admin-status-icone" title="Alternar modo claro/escuro (bom pra usar ao ar livre, sob sol)" aria-label="Alternar modo claro/escuro">☀️</button>
       <button type="button" id="som-toggle-btn" class="admin-status admin-status-icone" aria-pressed="true" title="Ligar/desligar os sons do app" aria-label="Ligar/desligar os sons do app">🔊</button>
-      <button type="button" id="chat-btn" class="admin-status admin-status-icone" data-chat-abrir title="Bate-papo do grupo" aria-label="Bate-papo do grupo">💬<span class="chat-ponto" data-chat-bolinha style="display:none;" aria-hidden="true"></span></button>
+      <button type="button" id="chat-btn" class="admin-status admin-status-icone" data-chat-abrir title="Bate-papo do grupo" aria-label="Bate-papo do grupo"><i class="ti ti-message-circle" aria-hidden="true"></i><span class="chat-ponto" data-chat-bolinha style="display:none;" aria-hidden="true"></span></button>
       <button type="button" id="config-btn" class="admin-status admin-status-icone" title="Configurações" aria-label="Configurações">⚙️</button>
       <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Abrir menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -3335,6 +3350,9 @@
     <button class="tab-btn" data-view="ranking"><span class="tab-icon"><i class="ti ti-trophy" aria-hidden="true"></i></span><span class="tab-label">Ranking</span></button>
     <button class="tab-btn" id="tab-mais-btn"><span class="tab-icon"><i class="ti ti-layout-grid" aria-hidden="true"></i></span><span class="tab-label">Mais</span></button>
   </div>
+
+  <!-- 💬 botão flutuante do bate-papo (v29.1): só no computador; no celular o ícone Papo já está na barra de baixo -->
+  <button type="button" class="chat-fab" id="chat-fab" data-chat-abrir title="Bate-papo" aria-label="Abrir o bate-papo"><i class="ti ti-message-circle" aria-hidden="true"></i><span class="chat-ponto" data-chat-bolinha style="display:none;" aria-hidden="true"></span></button>
 
   <div class="mais-sheet-overlay" id="mais-sheet-overlay">
     <div class="mais-sheet">
@@ -4102,6 +4120,13 @@
         </p>
 
         <details class="dash-accordion" open>
+          <summary>30/12/2026 — v29.1: 🔔 Aviso de mensagem nova e botão do bate-papo no computador</summary>
+          <div>
+            <p style="line-height:1.6;">Mensagem nova no <strong>bate-papo</strong> agora <strong>avisa no aparelho</strong>, mesmo com o app fechado: a conversa <strong>particular</strong> avisa a outra pessoa, e a <strong>sala do grupo</strong> avisa quem tem conta vinculada (no máximo um aviso a cada 10 minutos, pra não virar enxurrada). Precisa estar com as <strong>notificações ativadas</strong> e a conta conectada: quem ainda não ativou encontra o botão <strong>Ativar</strong> na lista de conversas.</p>
+            <p style="line-height:1.6;">No <strong>computador</strong>, o bate-papo ganhou um <strong>botão flutuante</strong> no canto inferior direito. E o ícone do bate-papo passou a usar a <strong>cor de atenção</strong> do app, no celular e no computador.</p>
+          </div>
+        </details>
+        <details class="dash-accordion">
           <summary>30/12/2026 — v29.0: 💬 Bate-papo (grupo e particular) e lupas no Ranking e no Histórico</summary>
           <div>
             <p style="line-height:1.6;">Chegou o <strong>bate-papo</strong>: o ícone <strong>Papo</strong> na barra de baixo (💬 no topo) abre as conversas. Tem a <strong>sala do grupo</strong>, que todo mundo lê, e a <strong>conversa particular</strong>: toque em <strong>Nova conversa particular</strong>, escolha a pessoa e pronto — <strong>só vocês dois leem</strong> (nem organizador nem admin veem pelo app). Participa quem está com a <strong>conta vinculada a um jogador</strong>; uma bolinha vermelha no ícone avisa quando tem mensagem nova pra você.</p>
@@ -5033,7 +5058,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 29.0">v29.0</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 29.1">v29.1</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -19980,7 +20005,16 @@ function chatListaHtml(){
     + CHAT.resumo.map(c=> `<button type="button" class="chat-item" data-chat-sala="${escapeHtml(c.com)}"><span class="chat-av">${avatarHtml(getPlayer(c.com), 'sm')}</span>
       <span class="chat-item-txt"><b>${escapeHtml(chatNomeDe(c.com))}</b><small>${c.de === AUTH.jogadorId ? 'Você: ' : ''}${escapeHtml(c.texto)}</small></span>
       <span class="chat-item-q">${feedQuando(c.em)}</span>${n.d.includes(c.com) ? ponto : ''}</button>`).join('')
-    + `<button type="button" class="chat-nova" data-chat-nova><i class="ti ti-edit" aria-hidden="true"></i> Nova conversa particular</button>`;
+    + `<button type="button" class="chat-nova" data-chat-nova><i class="ti ti-edit" aria-hidden="true"></i> Nova conversa particular</button>`
+    + chatAvisosHtml();
+}
+// 🔔 (v29.1) mensagem nova avisa no celular; quem ainda não ativou as notificações neste aparelho ganha o convite aqui.
+// Reaproveita o botão 🔕/🔔 do cabeçalho (o mesmo fluxo de inscrição); sem suporte no aparelho, não mostra nada.
+function chatAvisosHtml(){
+  const b = document.getElementById('push-notif-btn');
+  if(typeof suportaPush !== 'function' || !suportaPush() || !b || b.style.display === 'none' || b.textContent.trim() !== '🔕') return '';
+  if(Notification.permission === 'denied') return '<div class="chat-avisos"><span>🔕 As notificações estão bloqueadas para este site. Libere nas configurações do navegador pra saber quando chegar mensagem.</span></div>';
+  return '<div class="chat-avisos"><span>🔔 Quer ser avisado no aparelho quando chegar mensagem?</span><button type="button" data-chat-avisos>Ativar</button></div>';
 }
 function chatNovaResultadosHtml(){
   const campo = document.getElementById('chat-nova-busca'), q = listaNormalizar(campo ? campo.value : '');
@@ -20137,6 +20171,11 @@ document.addEventListener('click', async (e)=>{
   if(!e.target.closest('.chat-ver')) return;
   if(e.target.closest('[data-chat-lista]')){ chatIrPara('lista'); return; }
   if(e.target.closest('[data-chat-nova]')){ chatIrPara('nova'); return; }
+  if(e.target.closest('[data-chat-avisos]')){
+    document.getElementById('push-notif-btn').click(); // pede a permissão e inscreve o aparelho (com a conta, se logado)
+    setTimeout(()=>{ if(CHAT.tela === 'lista') chatDesenhar(); }, 2500); setTimeout(()=>{ if(CHAT.tela === 'lista') chatDesenhar(); }, 8000);
+    return;
+  }
   const sala = e.target.closest('[data-chat-sala]');
   if(sala){ chatIrPara('sala', sala.dataset.chatSala); return; }
   const apagar = e.target.closest('[data-chat-apagar]');
