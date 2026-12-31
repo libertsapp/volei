@@ -1504,6 +1504,22 @@
   .profile-stat-cap{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
   .profile-section-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:16px 0 8px;}
   .profile-chart-wrap{background:var(--court-navy-3);border-radius:10px;padding:12px;}
+  /* evolução do jogador (v30.8): dourado fixo do campeão, como nas bolinhas */
+  .ev-veredito{font-weight:700;font-size:16px;color:var(--chalk);}
+  .ev-nota{font-size:12.5px;line-height:1.5;color:var(--chalk-dim);} .ev-nota b{color:var(--chalk);}
+  .ev-modos{display:flex;gap:6px;margin:10px 0 6px;}
+  .ev-modo{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--muted);background:transparent;color:var(--chalk-dim);font:600 12px 'Work Sans',sans-serif;cursor:pointer;}
+  .ev-modo.ativo{border-color:var(--accent);color:var(--chalk);box-shadow:inset 0 0 0 1px var(--accent);}
+  .ev-svg{width:100%;height:auto;display:block;}
+  .ev-svg text{font-family:'Work Sans',sans-serif;text-anchor:middle;pointer-events:none;}
+  .ev-em{font-size:11px;font-weight:700;fill:var(--chalk);paint-order:stroke;stroke:var(--court-navy-3);stroke-width:4px;} .ev-pe{font-size:10.5px;fill:var(--chalk-dim);}
+  .ev-col{cursor:pointer;} .ev-col:hover .ev-barra,.ev-col:hover .ev-ouro{opacity:.8;}
+  .ev-barra{fill:var(--accent);} .ev-ouro{fill:#ffd700;} body.light-mode .ev-ouro{fill:#b3790a;}
+  .ev-base{stroke:var(--muted);stroke-width:1;opacity:.6;} .ev-media{stroke:var(--chalk);stroke-width:1.5;stroke-dasharray:4 4;opacity:.7;pointer-events:none;}
+  .ev-legenda{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 4px;font-size:12px;color:var(--chalk-dim);}
+  .ev-legenda span{display:inline-flex;align-items:center;gap:6px;}
+  .ev-am{width:10px;height:10px;border-radius:3px;background:var(--accent);} .ev-am-ouro{background:#ffd700;} body.light-mode .ev-am-ouro{background:#b3790a;}
+  .ev-am-linha{width:16px;border-top:2px dashed var(--chalk);opacity:.7;}
   .chart-tooltip-trigger{cursor:help;}
   .chart-tooltip-trigger:active{opacity:0.85;}
   .label-destacado{
@@ -4296,16 +4312,14 @@
       </details>
 
       <details class="dash-accordion">
-        <summary>📈 Evolução nos títulos — como o gráfico do perfil é calculado</summary>
+        <summary>📈 Evolução nas rodadas — como o gráfico do perfil é calculado</summary>
         <div>
-          <p style="line-height:1.6;">No perfil de cada jogador, o gráfico de "Evolução nos títulos" mostra se o desempenho dele está melhorando, piorando ou estável ao longo do tempo. O cálculo funciona assim:</p>
           <ol style="line-height:1.8;padding-left:20px;">
-            <li>Pra cada rodada que o jogador participou, o sistema olha se o time dele foi o campeão daquele dia (venceu ou não).</li>
-            <li>Em vez de mostrar cada rodada isolada (o que deixaria o gráfico "serrilhado" e difícil de ler), é calculada uma <strong>média móvel das últimas 5 rodadas</strong> — ou seja, cada ponto do gráfico representa o aproveitamento considerando aquela rodada e as 4 anteriores.</li>
-            <li>Isso suaviza oscilações pontuais (tipo perder um dia ruim isolado) e mostra a <strong>tendência real</strong> de forma mais confiável.</li>
-            <li>No final, o app compara o ponto de agora com o da <strong>antepenúltima rodada</strong> (comparar com o primeiro ponto era injusto: quem ganhava a estreia começava em 100%). Se melhorou, mostra <strong>"📈 Melhorando"</strong> em verde; se piorou, <strong>"📉 Piorando"</strong> em vermelho; se ficou igual, <strong>"➡️ Sem melhora"</strong> em cinza.</li>
+            <li>Cada barra é uma rodada que o jogador jogou e vale de 0 a 100 pela <strong>colocação do time</strong>: campeão 100, último lugar 0. Com 4 times, o 2º vale 67 e o 3º, 33. A barra dourada é título.</li>
+            <li>A tendência compara as <strong>últimas 5 rodadas com as 5 anteriores</strong>, sem repetir nenhuma. Quem tem de 6 a 9 rodadas compara blocos menores.</li>
+            <li>Diferença de 10 pontos ou mais mostra <strong>"📈 Em alta"</strong> ou <strong>"📉 Em queda"</strong>. Menos que isso é <strong>"➡️ Estável"</strong>: um dia ruim sozinho não muda o aviso à toa.</li>
+            <li>"Por mês" mostra a média de cada um dos últimos 12 meses. A linha tracejada é a média de todas as rodadas do jogador.</li>
           </ol>
-          <p style="line-height:1.6;color:var(--muted);font-size:13px;">É preciso pelo menos 2 rodadas jogadas pra o gráfico conseguir mostrar alguma tendência.</p>
         </div>
       </details>
       </div>
@@ -4334,7 +4348,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.7">v30.7</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.8">v30.8</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -8176,7 +8190,6 @@ async function renderMeuPerfil(){
   const badges = computeBadges();
   const ctxCards = contextoCards();
   const parceiros = computeTopPartners(AUTH.jogadorId, 3);
-  const serie = computeAproveitamentoSeries(stats);
   const ultimaVez = computeUltimaParticipacao()[AUTH.jogadorId];
   const { melhor, pior } = computeMelhorPiorParceiroPorAproveitamento(AUTH.jogadorId, 3);
   const diasAusencia = ultimaVez !== undefined ? Math.floor((Date.now() - ultimaVez) / DIA_MS) : null;
@@ -8283,8 +8296,7 @@ async function renderMeuPerfil(){
       </details>
     ` : '<div style="color:var(--muted);font-size:12px;margin-bottom:16px;">O radar aparece depois da sua primeira rodada.</div>'}
 
-    <div class="profile-section-title">Evolução nos títulos</div>
-    <div class="profile-chart-wrap chart-tooltip-trigger" title="Cada ponto do gráfico é a média das últimas 5 rodadas (não uma rodada isolada) — isso suaviza altos e baixos pontuais. A tendência compara o ponto de agora com o da antepenúltima rodada: verde se melhorou, vermelho se piorou, cinza se ficou igual.">${renderAproveitamentoChart(serie)}</div>
+    ${evolucaoHtml(player.id)}
 
     ${parceiros.length ? `
       <div class="profile-section-title">Jogadores que mais jogou junto</div>
@@ -12223,17 +12235,52 @@ function computeMediaAproveitamentoGrupo(){
   return Math.round(soma / pcts.length);
 }
 
-function computeAproveitamentoSeries(stats){
-  // stats.rounds vem do mais recente pro mais antigo — inverte pra ordem cronológica
-  const cronologico = [...stats.rounds].reverse();
-  const janela = 5; // média móvel das últimas 5 rodadas, pra suavizar e mostrar a tendência real
-  return cronologico.map((r, i)=>{
-    const inicio = Math.max(0, i - janela + 1);
-    const recorte = cronologico.slice(inicio, i + 1);
-    const vitorias = recorte.filter(x=>x.isWinner).length;
-    return { data: r.data, pct: Math.round((vitorias / recorte.length) * 100) };
-  });
+// <evolucao-puro>
+/* EVOLUÇÃO do jogador (v30.8, pedido do usuário). Antes o gráfico só sabia "foi campeão ou não" e comparava duas médias que
+   dividiam 3 das 5 rodadas: qualquer dia mudava o aviso. Agora cada rodada vale a COLOCAÇÃO do time (campeão 100, último 0,
+   a mesma conta da parte Colocação do computeIndice) e a tendência compara blocos de rodadas que NÃO se repetem.
+   PURAS: testadas em tests/evolucao-perfil.test.js. */
+const EV_BLOCO = 5;          // rodadas em cada lado da comparação (menos que isso só pra quem tem poucas)
+const EV_BLOCO_MIN = 3;      // com menos de 3 de cada lado a comparação não diz nada
+const EV_MARGEM = 10;        // diferença menor que isso = estável
+const EV_ULTIMAS = 10;       // barras na visão por rodada
+const EV_MESES = 12;         // barras na visão por mês
+function evolucaoRodadas(rodadas, id){
+  const pontos = [];
+  (rodadas || []).forEach(r=> (r.times || []).forEach((time, idx)=>{
+    if(!(time.playerIds || []).includes(id)) return;
+    const n = r.times.length;
+    const campeao = Array.isArray(r.vencedores) && r.vencedores.includes(idx);
+    const acima = r.times.filter(o=> (o.vitorias || 0) > (time.vitorias || 0)).length;
+    pontos.push({ data: r.data, horario: r.horario || '', campeao, pos: campeao ? 1 : acima + 1, times: n, vitorias: time.vitorias || 0,
+      valor: (campeao || n < 2) ? 100 : Math.round(100 * (1 - acima / (n - 1))) });
+  }));
+  return pontos.sort((x, y)=> String(x.data).localeCompare(String(y.data)) || String(x.horario).localeCompare(String(y.horario)));
 }
+function evolucaoMedia(pontos){ return pontos.length ? Math.round(pontos.reduce((s, p)=> s + p.valor, 0) / pontos.length) : 0; }
+// meses seguidos até o último em que jogou; mês sem jogo fica com valor null (buraco no gráfico, não zero)
+function evolucaoMeses(pontos, max){
+  if(!pontos.length) return [];
+  const num = (data)=> Number(data.slice(0, 4)) * 12 + Number(data.slice(5, 7)) - 1;
+  const fim = num(pontos[pontos.length - 1].data), ini = Math.max(num(pontos[0].data), fim - (max || EV_MESES) + 1);
+  const meses = [];
+  for(let m = ini; m <= fim; m++){
+    const doMes = pontos.filter(p=> num(p.data) === m);
+    meses.push({ mes: Math.floor(m / 12) + '-' + String(m % 12 + 1).padStart(2, '0'), rodadas: doMes.length,
+      titulos: doMes.filter(p=> p.campeao).length, valor: doMes.length ? evolucaoMedia(doMes) : null });
+  }
+  return meses;
+}
+// últimas N rodadas contra as N anteriores, sem repetir nenhuma. Poucas rodadas: N menor; menos de 6 no total: { faltam }
+function evolucaoTendencia(pontos){
+  const n = Math.min(EV_BLOCO, Math.floor(pontos.length / 2));
+  if(n < EV_BLOCO_MIN) return { faltam: EV_BLOCO_MIN * 2 - pontos.length };
+  const agora = pontos.slice(-n), antes = pontos.slice(-2 * n, -n);
+  const media = evolucaoMedia(agora), mediaAntes = evolucaoMedia(antes), diff = media - mediaAntes;
+  return { n, media, mediaAntes, diff, titulos: agora.filter(p=> p.campeao).length, titulosAntes: antes.filter(p=> p.campeao).length,
+    sinal: diff >= EV_MARGEM ? 'sobe' : (diff <= -EV_MARGEM ? 'desce' : 'igual') };
+}
+// </evolucao-puro>
 
 // <indice-puro>
 /* APROVEITAMENTO ponderado (v19.5, pedido do grupo). Antes era só títulos ÷ rodadas; agora junta 4 partes (0 a 100):
@@ -12421,35 +12468,63 @@ function computeRadarContexto(){
   return { porJogador, media: radarMedia(Object.values(porJogador)) };
 }
 
-function renderAproveitamentoChart(pontos){
-  if(pontos.length < 2){
-    return '<div style="color:var(--muted);font-size:12px;">Ainda faltam rodadas suficientes pra mostrar uma tendência (precisa de pelo menos 2).</div>';
-  }
-  const w = 380, h = 84, pad = 6;
-  const stepX = (w - 2*pad) / (pontos.length - 1);
-  const coords = pontos.map((p,i)=>{
-    const x = pad + i*stepX;
-    const y = pad + (h - 2*pad) * (1 - p.pct/100);
-    return [Number(x.toFixed(1)), Number(y.toFixed(1))];
-  });
-  // Tendência: compara o ponto de AGORA com o da ANTEPENÚLTIMA rodada (com só 2 rodadas, com a anterior). Comparar com o
-  // primeiro ponto era injusto: quem ganhava a estreia começava em 100% e aparecia "Piorando" para sempre (bug real,
-  // 2026-10). Verde se melhorou, vermelho se piorou, cinza neutro se ficou igual.
-  const base = pontos[Math.max(0, pontos.length - 3)].pct, ultimo = pontos[pontos.length-1].pct;
-  const rotuloBase = pontos.length >= 3 ? 'antepenúltima rodada' : 'rodada anterior';
-  const diff = ultimo - base;
-  const cor = diff > 0 ? '#5fd68a' : (diff < 0 ? 'var(--danger)' : 'var(--muted)');
-  const textoTendencia = diff > 0 ? `📈 Melhorando (+${diff} pontos)` : (diff < 0 ? `📉 Piorando (${diff} pontos)` : `➡️ Sem melhora (igual à ${rotuloBase})`);
-  const pathPoints = coords.map(c=>c.join(',')).join(' ');
-  return `
-    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
-      <polyline points="${pathPoints}" fill="none" stroke="${cor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      ${coords.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="3" fill="${cor}"/>`).join('')}
-    </svg>
-    <div style="text-align:center;font-size:13px;color:${cor};font-weight:700;margin-top:2px;">${textoTendencia}</div>
-    <div style="text-align:center;font-size:11px;color:var(--muted);">de ${base}% (${rotuloBase}) pra ${ultimo}% (agora) de títulos por rodada — média móvel de 5 rodadas</div>
-  `;
+var EV_MODO = 'rodadas'; // 'rodadas' | 'meses' (var: o Meu Perfil pode ser desenhado antes desta linha rodar)
+function evolucaoHtml(id){
+  return `<div class="profile-section-title">Evolução nas rodadas</div>
+    <div class="profile-chart-wrap ev-area" data-ev-jogador="${escapeHtml(id)}">${evolucaoMioloHtml(evolucaoRodadas(roundsOficiais(), id), EV_MODO)}</div>`;
 }
+function evolucaoMioloHtml(pontos, modo){
+  if(pontos.length < 2) return '<div class="ev-nota">O gráfico aparece a partir da 2ª rodada jogada.</div>';
+  const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const s = (n, um, varios)=> n + ' ' + (n === 1 ? um : varios);
+  const T = evolucaoTendencia(pontos), geral = evolucaoMedia(pontos);
+  const topo = T.faltam
+    ? `<div class="ev-nota">A tendência aparece com ${EV_BLOCO_MIN * 2} rodadas jogadas (${T.faltam === 1 ? 'falta 1' : 'faltam ' + T.faltam}).</div>`
+    : `<div class="ev-veredito">${T.sinal === 'sobe' ? '📈 Em alta' : (T.sinal === 'desce' ? '📉 Em queda' : '➡️ Estável')}</div>
+       <div class="ev-nota">Últimas ${T.n} rodadas: média <b>${T.media}</b> e <b>${s(T.titulos, 'título', 'títulos')}</b><br>${T.n} anteriores: média ${T.mediaAntes} e ${s(T.titulosAntes, 'título', 'títulos')}</div>`;
+  const porMes = modo === 'meses';
+  // cada barra: valor 0-100 (null = mês sem jogo), o que vai escrito em cima, o rótulo de baixo e a frase do toque
+  const barras = porMes
+    ? evolucaoMeses(pontos, EV_MESES).map(m=>{
+        const nome = MES[Number(m.mes.slice(5)) - 1];
+        return { valor: m.valor, em: m.valor === null ? '' : m.valor, pe: nome, ouro: false,
+          dica: `${nome}/${m.mes.slice(0, 4)}: ` + (m.valor === null ? 'não jogou' : `média ${m.valor}, ${s(m.rodadas, 'rodada', 'rodadas')}, ${s(m.titulos, 'título', 'títulos')}`) };
+      })
+    : pontos.slice(-EV_ULTIMAS).map(p=>({ valor: p.valor, em: p.pos + 'º', pe: p.data.slice(8, 10) + '/' + p.data.slice(5, 7), ouro: p.campeao,
+        dica: `${formatDate(p.data)}: ${p.campeao ? 'campeão' : p.pos + 'º lugar'} entre ${p.times} times, ${s(p.vitorias, 'vitória', 'vitórias')}` }));
+  const w = 340, topoY = 18, alt = 84, base = topoY + alt, h = base + 17;
+  const vao = w / Math.max(barras.length, 6), larg = Math.min(24, vao - 6), ini = (w - vao * barras.length) / 2;
+  const y = (v)=> base - alt * v / 100;
+  const pularData = !porMes && barras.length > 7; // datas alternadas pra não encostar uma na outra (a mais nova sempre aparece)
+  const colunas = barras.map((b, i)=>{
+    const x = ini + vao * i, cx = x + vao / 2, altura = b.valor === null ? 0 : Math.max(3, alt * b.valor / 100); // último lugar: um toco, não some
+    const mostraPe = !pularData || (barras.length - 1 - i) % 2 === 0;
+    return `<g class="ev-col" data-dica="${escapeHtml(b.dica)}"><rect x="${x.toFixed(1)}" y="0" width="${vao.toFixed(1)}" height="${h}" fill="transparent"/>`
+      + (altura ? `<rect class="${b.ouro ? 'ev-ouro' : 'ev-barra'}" x="${(cx - larg / 2).toFixed(1)}" y="${(base - altura).toFixed(1)}" width="${larg.toFixed(1)}" height="${altura.toFixed(1)}" rx="3"/>` : '')
+      + (b.em !== '' ? `<text class="ev-em" x="${cx.toFixed(1)}" y="${(base - altura - 5).toFixed(1)}">${b.em}</text>` : '')
+      + (mostraPe ? `<text class="ev-pe" x="${cx.toFixed(1)}" y="${h - 4}">${b.pe}</text>` : '') + '</g>';
+  }).join('');
+  const botao = (m, txt)=> `<button type="button" class="ev-modo${modo === m ? ' ativo' : ''}" data-ev-modo="${m}" aria-pressed="${modo === m}">${txt}</button>`;
+  return `${topo}
+    <div class="ev-modos">${botao('rodadas', 'Por rodada')}${botao('meses', 'Por mês')}</div>
+    <svg viewBox="0 0 ${w} ${h}" class="ev-svg" role="img" aria-label="${escapeHtml((porMes ? 'Média por mês. ' : 'Colocação por rodada. ') + barras.map(b=> b.dica).join('; '))}">
+      <line class="ev-media" x1="0" x2="${w}" y1="${y(geral).toFixed(1)}" y2="${y(geral).toFixed(1)}"/>
+      <line class="ev-base" x1="0" x2="${w}" y1="${base}" y2="${base}"/>
+      ${colunas}
+    </svg>
+    <div class="ev-legenda">${porMes ? '' : '<span><i class="ev-am ev-am-ouro"></i>campeão</span><span><i class="ev-am ev-am-barra"></i>outras posições</span>'}<span><i class="ev-am-linha"></i>média geral: ${geral}</span></div>
+    <details class="radar-explica"><summary>Como é calculado</summary><ul>
+      <li>Cada rodada vale de 0 a 100 pela colocação do time: campeão 100, último lugar 0.</li>
+      <li>A tendência compara as últimas rodadas com as anteriores, sem repetir nenhuma. Diferença menor que ${EV_MARGEM} é estável.</li>
+      <li>Toque numa barra para ver os detalhes.</li></ul></details>`;
+}
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest && e.target.closest('[data-ev-modo]');
+  if(!btn) return;
+  EV_MODO = btn.dataset.evModo;
+  // Meu Perfil e o cartão do jogador podem estar abertos juntos: os dois acompanham a escolha
+  document.querySelectorAll('.ev-area').forEach(el=>{ el.innerHTML = evolucaoMioloHtml(evolucaoRodadas(roundsOficiais(), el.dataset.evJogador), EV_MODO); });
+});
 
 function openPlayerProfile(id){
   const player = getPlayer(id);
@@ -12457,7 +12532,6 @@ function openPlayerProfile(id){
   const stats = computePlayerAllTimeStats(id);
   const ctxCards = contextoCards();
   const parceiros = computeTopPartners(id, 3);
-  const serieAproveitamento = computeAproveitamentoSeries(stats);
 
   const overlay = document.createElement('div');
   overlay.className = 'profile-overlay';
@@ -12477,8 +12551,7 @@ function openPlayerProfile(id){
       <div class="profile-stats-grid" style="grid-template-columns:1fr;">
         <div class="profile-stat"><div class="profile-stat-num">${stats.vitoriasPartidas}</div><div class="profile-stat-cap"><span class="label-destacado chart-tooltip-trigger" title="Pontos acumulados pela soma de todas as partidas vencidas em cada rodada — mesmo que o time não tenha sido o campeão daquela rodada.">Vitórias</span></div></div>
       </div>
-      <div class="profile-section-title">Evolução nos títulos</div>
-      <div class="profile-chart-wrap chart-tooltip-trigger" title="Cada ponto do gráfico é a média das últimas 5 rodadas (não uma rodada isolada) — isso suaviza altos e baixos pontuais. A tendência compara o ponto de agora com o da antepenúltima rodada: verde se melhorou, vermelho se piorou, cinza se ficou igual.">${renderAproveitamentoChart(serieAproveitamento)}</div>
+      ${evolucaoHtml(id)}
       ${parceiros.length ? `
         <div class="profile-section-title">Jogadores que mais jogou junto</div>
         ${parceiros.map(par=>{
@@ -18542,7 +18615,7 @@ function showBadgeTooltip(icon){
   window._badgeTooltipTimer = setTimeout(closeBadgeTooltip, 3500);
 }
 // ícones do cartão do jogador que explicam algo (posição no ranking, conta Google, sexo, bolinhas...): mesma dica dos emblemas
-const JC_DICA_SEL = '.jc-hex, .jc-icone-conta, .jc-sexo, .jc-ultimos, .jc-resumo-item, .jc-fogo, .jc-mov, .jc-lances [data-dica]';
+const JC_DICA_SEL = '.jc-hex, .jc-icone-conta, .jc-sexo, .jc-ultimos, .jc-resumo-item, .jc-fogo, .jc-mov, .jc-lances [data-dica], .ev-col';
 document.addEventListener('click', (e)=>{
   const icon = e.target.closest('.badge-icon, .info-icon, .chart-tooltip-trigger, ' + JC_DICA_SEL);
   if(icon){ e.stopPropagation(); showBadgeTooltip(icon); }
