@@ -75,6 +75,8 @@ regra nunca é violada).
    grande/reestruturação = vira número redondo tipo `4.0`) — só no arquivo
    que foi de fato alterado nesse momento; ao replicar pro Meme depois da
    autorização, a versão dos dois volta a ficar igual
+   A página **Novidades** só recebe entrada quando há FUNÇÃO NOVA (pedido do usuário, v30.2, quando a lista foi
+   recomeçada): ajuste pequeno e correção sobem a versão, mas não entram lá.
 4. Lembrar: mudança em `.html` precisa de `git push` pra ir pro ar (GitHub
    Pages). Mudança em `.gs` precisa ser colada manualmente no editor do
    Apps Script **e reimplantada como Nova Versão** — esse passo é fácil de
@@ -265,6 +267,8 @@ e a galeria (`fcAbrir`, botão no fim do Início e 📸 no post) com ano, mês e
 servidor em `tests/backend/fotos-campeoes.test.mjs`.
 
 v30.1 (pedido do usuário: galeria no menu, "tipo um perfil de rede social"): a galeria deixou de ser janela e virou a página `view-galeria` (menu lateral em Números e painel Mais; `renderGaleria`): topo de perfil (fotos, campeões, anos) e as fotos com data e nomes dos vencedores; `FC.modo` troca entre `posts` (data + nomes) e `grade` (só fotos). `fcAbrir()` agora só leva pra página.
+
+v30.2 (pedido do usuário): o quadro do check-in (`#inicio-hud`) voltou para logo abaixo dos stories, acima do post dos campeões.
 
 ## Erros já vividos neste projeto (não repetir)
 
