@@ -4196,7 +4196,7 @@
           <summary>30/12/2026 — 📸 Galeria dos Campeões</summary>
           <div>
             <p style="line-height:1.6;">Quem organiza posta a <strong>foto oficial dos vencedores</strong> de cada rodada (uma por rodada; postar de novo troca). Ela aparece no post dos campeões no Início e, por 60 dias, no círculo <strong>Campeões</strong> dos stories.</p>
-            <p style="line-height:1.6;">Todas ficam na página <strong>Galeria</strong>, no menu (no celular, em <strong>Mais</strong>): topo em formato de perfil e cada foto com a <strong>data</strong> e os <strong>nomes de quem ganhou</strong>, com filtro por ano e mês. Cada foto pode ser <strong>curtida</strong>, <strong>comentada</strong> e <strong>compartilhada</strong> (sai uma imagem pronta, com data, nomes e o logo do grupo). As fotos das rodadas que você ganhou também aparecem no seu <strong>Perfil</strong> e no cartão de cada jogador.</p>
+            <p style="line-height:1.6;">Todas ficam na página <strong>Galeria</strong>, no menu (no celular, em <strong>Mais</strong>): topo em formato de perfil e cada foto com a <strong>data</strong> e os <strong>nomes de quem ganhou</strong>, com filtro por ano e mês. Cada foto pode ser <strong>curtida</strong>, <strong>comentada</strong> e <strong>compartilhada</strong> por quem está logado (sai uma imagem pronta, com data, nomes e o logo do grupo). As fotos das rodadas que você ganhou também aparecem no seu <strong>Perfil</strong> e no cartão de cada jogador.</p>
           </div>
         </details>
         <details class="dash-accordion">
@@ -4329,7 +4329,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.5">v30.5</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.6">v30.6</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -19772,6 +19772,7 @@ async function fcDesenharCartao(f){
 async function fcCompartilhar(roundId){
   const f = fcDaRodada(roundId);
   if(!f) return;
+  if(!AUTH.logado){ mostrarToast('Entre com sua conta Google para compartilhar a foto.', 'info'); return; } // só quem está logado (v30.6, pedido do usuário)
   mostrarCarregando('Montando a imagem...');
   let blob = null;
   try{

@@ -273,7 +273,7 @@ v30.2 (pedido do usuário): o quadro do check-in (`#inicio-hud`) voltou para log
 v30.3 (pedido do usuário): curtida e comentário nas fotos da galeria, com o MESMO id do post do Início e do story (`campeao:<data>`); dois jogos no mesmo dia dividem os dois.
 v30.4 (três ideias aceitas pelo usuário): (1) silenciar conversa: sino no topo da conversa, `silenciarChat` ({ com, silenciar }), chave `chatSilencio` da `config` = `{ jogadorId: ['g' | id] }`; só tira o push daquela conversa (a mensagem chega e a bolinha acende), e só a própria pessoa recebe a lista (`silenciadas` no `resumoChat`). (2) `lembrarFotoDosCampeoes` no `lembreteDoDia`: a partir das 9h do dia seguinte avisa quem organiza da rodada com campeão e sem foto, uma vez por rodada (até 3 dias depois do jogo); após 3 lembretes sem nenhuma foto postada, para, e a próxima foto religa (chave `pushFotoCampeoes`). (3) "Fotos de campeão" no Meu Perfil e no cartão do jogador (`fcPerfilHtml`, `fcDoJogador`).
 
-v30.5 (pedido do usuário): compartilhar a foto da galeria (`fcCompartilhar`, `fcDesenharCartao`): imagem 1080×1350 com a foto INTEIRA, data, nomes (`fcLinhas`, até 3 linhas) e logo. Nome, logo e endereço são lidos do cabeçalho e da barra de endereço, sem `nomeDoApp`/`linkDoApp`, pra réplica no Saint Louiz não conflitar.
+v30.5 (pedido do usuário): compartilhar a foto da galeria, só para quem está logado desde a v30.6 (`fcCompartilhar`, `fcDesenharCartao`): imagem 1080×1350 com a foto INTEIRA, data, nomes (`fcLinhas`, até 3 linhas) e logo. Nome, logo e endereço são lidos do cabeçalho e da barra de endereço, sem `nomeDoApp`/`linkDoApp`, pra réplica no Saint Louiz não conflitar.
 
 ## Erros já vividos neste projeto (não repetir)
 
