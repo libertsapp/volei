@@ -134,11 +134,15 @@
   .jc-resumo-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
   .jc-resumo-item b{font:700 13px 'Orbitron',sans-serif;color:var(--chalk);}
   .jc-resumo-item .ti{font-size:14px;}
-  .jc-ultimos{display:inline-flex;align-items:center;gap:4px;margin-left:auto;}
-  .jc-bolinha{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);opacity:.55;}
+  .jc-ultimos{display:inline-flex;align-items:center;gap:7px;padding-right:2px;margin-left:auto;}
+  .jc-bolinha{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);opacity:.85;}
   .jc-bolinha.jogou{background:var(--accent);border-color:var(--accent);opacity:1;}
-  .jc-bolinha.titulo{background:var(--ball-yellow);border-color:var(--ball-yellow);opacity:1;box-shadow:0 0 6px rgba(255,215,0,0.6);}
-  body.light-mode .jc-bolinha.titulo{box-shadow:none;}
+  /* dourado FIXO, e não a cor do tema: em app cujo destaque é a mesma cor do "jogou", os dois ficavam iguais (v30.7).
+     O anel em volta diferencia também para quem confunde as cores. */
+  .jc-bolinha.titulo{background:#ffd700;border-color:#ffd700;opacity:1;box-shadow:0 0 0 2px rgba(255,215,0,0.35);}
+  body.light-mode .jc-bolinha.titulo{background:#d18b00;border-color:#d18b00;box-shadow:0 0 0 2px rgba(209,139,0,0.3);}
+  .jc-legenda{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin:0 2px 10px;font-size:12px;color:var(--chalk-dim);}
+  .jc-legenda span{display:inline-flex;align-items:center;gap:6px;}
   .jogador-card.aberto .jc-resumo-item{display:none;} /* aberto: o painel já mostra os números; ficam só as bolinhas */
   /* 📣 mural da galera (prévia): o app posta sozinho o que acontece e a galera reage */
   .mural{margin-bottom:14px;}
@@ -3897,6 +3901,7 @@
         <input type="search" id="player-search" placeholder="Procurar jogador pelo nome" autocomplete="off" aria-label="Procurar jogador pelo nome ou apelido">
         <span id="player-search-conta" aria-live="polite"></span>
       </div>
+      <div id="player-legenda"></div>
       <div class="player-list" id="player-list"></div>
       <!-- jogadores removidos que têm jogos: começa fechado; visível (mesmo vazio) só pra quem pode reativar (renderJogadoresRemovidos) -->
       <details class="dash-accordion" id="removidos-sec" style="display:none;margin-top:14px;">
@@ -4329,7 +4334,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.6">v30.6</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.7">v30.7</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -9620,7 +9625,7 @@ function abrirSimbolos(){
     ['🎂', 'Aniversariante', 'Hoje é o aniversário: manda os parabéns.'], ['🎖️', 'Organizador / Admin', 'Quem cuida do grupo.']
   ];
   const cartao = [
-    ['⬡', 'Número no hexágono', 'Posição no ranking do ano.'], ['●●●', 'Bolinhas', 'As últimas rodadas do jogador: toque nelas para ver a legenda das cores.'],
+    ['⬡', 'Número no hexágono', 'Posição no ranking do ano.'], ['<i class="jc-bolinha titulo"></i>', 'Bolinhas', 'As últimas 5 rodadas, da mais antiga para a mais nova: dourada = campeão, cheia = jogou, vazia = não foi. Toque nelas para ver uma por uma.'],
     ['🔥', 'Foguinho', 'Presenças seguidas.'], ['▲▼', 'Setas', 'Quanto subiu ou desceu no ranking desde o jogo anterior.'],
     ['%', 'Aproveitamento', 'Toque no número para ver a conta completa.'], ['🏆', 'Títulos', 'Toque no número para ver as datas em que foi campeão.']
   ];
@@ -10921,6 +10926,14 @@ function jcChave(tela, id){ return tela + ':' + id; }
 function jcAberto(tela, id){ return JOGADOR_CARD_ABERTOS.has(jcChave(tela, id)); }
 // Cartão completo (variante 'lista') de um jogador numa tela: monta os dados e lê o "aberto" daquela tela.
 // "extras" sobrescreve campos de dados (ex.: posicao/metricas do ano no Ranking); "opcoes" as opções do cartão.
+// legenda das bolinhas dos últimos jogos, acima das listas de cartões (v30.7). Só aparece quando os cartões têm bolinhas.
+function jcLegendaHtml(ctx){
+  if(!ctx || !ctx.ultimos) return '';
+  return `<div class="jc-legenda"><b>Últimos jogos:</b>
+    <span><i class="jc-bolinha titulo" aria-hidden="true"></i>campeão</span>
+    <span><i class="jc-bolinha jogou" aria-hidden="true"></i>jogou</span>
+    <span><i class="jc-bolinha fora" aria-hidden="true"></i>não foi</span></div>`;
+}
 function cartaoDaTela(tela, p, ctx, extras, opcoes){
   return jogadorCardHtml(
     montarDadosCard(p, ctx, extras),
@@ -11787,6 +11800,8 @@ function renderPlayers(){
   renderConvidadosFrequentes();
   renderListaFaltas();
   const list = document.getElementById('player-list');
+  const legenda = document.getElementById('player-legenda');
+  if(legenda) legenda.innerHTML = ''; // lista vazia ou busca sem resultado: sem legenda solta na tela
   // o campo de busca só ajuda quando a lista já é comprida; com filtro ativo ele nunca some
   const buscaWrap = document.getElementById('jog-busca-wrap');
   if(buscaWrap) buscaWrap.style.display = (DATA.players.length > 5 || JOG_BUSCA) ? '' : 'none';
@@ -11802,6 +11817,7 @@ function renderPlayers(){
     return;
   }
   const ctxCards = contextoCards();
+  if(legenda) legenda.innerHTML = jcLegendaHtml(ctxCards);
   const ultimaVez = computeUltimaParticipacao();
   const agora = Date.now();
   const podeEditar = temPermissao('updatePlayer');
@@ -14598,7 +14614,7 @@ function rankingPodioHtml(rows){
    computeRanking, então o índice é a posição. O toque em Títulos abre as datas (data-ranking-titulos). */
 function rankingCartoesHtml(rows, filtro){
   const ctx = contextoCards();
-  return `<div class="rk-cartoes">${rows.map((r, i)=>{
+  return jcLegendaHtml(ctx) + `<div class="rk-cartoes">${rows.map((r, i)=>{
     const p = getPlayer(r.id);
     if(!p || (filtro && !filtro(r))) return ''; // filtrado pela busca: some da lista, mas a posição dos outros não muda
     return cartaoDaTela('ranking', p, ctx,
@@ -18525,8 +18541,8 @@ function showBadgeTooltip(icon){
   clearTimeout(window._badgeTooltipTimer);
   window._badgeTooltipTimer = setTimeout(closeBadgeTooltip, 3500);
 }
-// ícones do cartão do jogador que explicam algo (posição no ranking, conta Google, sexo): mesma dica dos emblemas
-const JC_DICA_SEL = '.jc-hex, .jc-icone-conta, .jc-sexo';
+// ícones do cartão do jogador que explicam algo (posição no ranking, conta Google, sexo, bolinhas...): mesma dica dos emblemas
+const JC_DICA_SEL = '.jc-hex, .jc-icone-conta, .jc-sexo, .jc-ultimos, .jc-resumo-item, .jc-fogo, .jc-mov, .jc-lances [data-dica]';
 document.addEventListener('click', (e)=>{
   const icon = e.target.closest('.badge-icon, .info-icon, .chart-tooltip-trigger, ' + JC_DICA_SEL);
   if(icon){ e.stopPropagation(); showBadgeTooltip(icon); }

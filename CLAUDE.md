@@ -275,6 +275,8 @@ v30.4 (três ideias aceitas pelo usuário): (1) silenciar conversa: sino no topo
 
 v30.5 (pedido do usuário): compartilhar a foto da galeria, só para quem está logado desde a v30.6 (`fcCompartilhar`, `fcDesenharCartao`): imagem 1080×1350 com a foto INTEIRA, data, nomes (`fcLinhas`, até 3 linhas) e logo. Nome, logo e endereço são lidos do cabeçalho e da barra de endereço, sem `nomeDoApp`/`linkDoApp`, pra réplica no Saint Louiz não conflitar.
 
+v30.7 (correção pedida pelo usuário): bolinhas dos últimos jogos com três tipos distintos nos dois apps. `.jc-bolinha.titulo` tem dourado FIXO, nunca `var(--ball-yellow)`: no Saint Louiz essa cor é o mesmo verde do `--accent` e campeão ficava igual a jogou. Legenda em `jcLegendaHtml(ctx)` acima dos cartões (Ranking, Jogadores, Início). Item novo do cartão com `data-dica` só abre a dica se a classe estiver em `JC_DICA_SEL`.
+
 ## Erros já vividos neste projeto (não repetir)
 
 - **Cache de GET no Apps Script**: nunca confiar em `fetch()` simples pra
