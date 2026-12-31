@@ -9,7 +9,7 @@ const ini = html.indexOf('// <fotos-campeoes-puro>');
 const fim = html.indexOf('// </fotos-campeoes-puro>');
 if(ini < 0){ console.log('pulado - este arquivo ainda não tem o bloco <fotos-campeoes-puro>'); process.exit(0); }
 assert.ok(fim > ini, 'bloco <fotos-campeoes-puro> sem fim');
-const { fcAnos, fcMeses, fcFiltrar, fcRecentes } = new Function(html.slice(ini, fim) + 'return { fcAnos, fcMeses, fcFiltrar, fcRecentes };')();
+const { fcAnos, fcMeses, fcFiltrar, fcRecentes, fcDoJogador } = new Function(html.slice(ini, fim) + 'return { fcAnos, fcMeses, fcFiltrar, fcRecentes, fcDoJogador };')();
 
 let falhas = 0;
 function t(nome, fn){ try{ fn(); console.log('ok    -', nome); }catch(e){ falhas++; console.log('FALHA -', nome, '\n       ', e.message); } }
@@ -38,6 +38,14 @@ t('recentes (stories): dentro do prazo, sem data futura, limitadas e da mais nov
   assert.deepEqual(fcRecentes(fotos, '2026-12-30', 60, 1).map(f => f.data), ['2026-12-29']);
   assert.deepEqual(fcRecentes(fotos, '2027-01-05', 7, 5).map(f => f.data), ['2027-01-05', '2026-12-29']);
   assert.deepEqual(fcRecentes(fotos, '2024-01-01', 60, 5), []);
+});
+t('fotos do jogador: só das rodadas que ele ganhou, da mais nova pra mais antiga; rodada apagada não quebra', () => {
+  const campeoes = { a: ['p1', 'p2'], b: ['p2'], c: ['p1'] };
+  const lista = [{ roundId: 'a', data: '2026-01-05' }, { roundId: 'b', data: '2026-02-05' }, { roundId: 'c', data: '2026-03-05' }, { roundId: 'sumiu', data: '2026-04-05' }];
+  const de = id => fcDoJogador(lista, r => campeoes[r] || [], id).map(f => f.roundId);
+  assert.deepEqual(de('p1'), ['c', 'a']);
+  assert.deepEqual(de('p2'), ['b', 'a']);
+  assert.deepEqual(de('p9'), []);
 });
 
 if(falhas){ console.log('\n' + falhas + ' falha(s)'); process.exit(1); }

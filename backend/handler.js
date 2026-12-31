@@ -39,7 +39,7 @@ import { lerBlocoVotacao, votar, meusVotos } from './votacao.js';
 import { lerBlocoLances, lerLancesAoVivo, marcarLance, desfazerLance, encerrarJogo } from './lances.js';
 import { blocoFeed, comentar, removerComentario, postarAviso, removerAviso } from './feed.js';
 import { blocoFotosCampeoes, postarFotoCampeoes, removerFotoCampeoes } from './fotos-campeoes.js';
-import { blocoChat, lerChat, resumoChat, enviarChat, removerChat, reagirChat } from './chat.js';
+import { blocoChat, lerChat, resumoChat, enviarChat, removerChat, reagirChat, silenciarChat } from './chat.js';
 import { lerBlocoMural, reagir, postarFoto, criarEnquete, votarEnquete, removerPostMural, palpitar, mandarSalve, meuMural } from './mural.js';
 import { blocoMensalistas, salvarMensalistasConfig, definirMensalista, marcarMensalidade, filaMensalista, pedirMensalista, avisarPagamentoMensalidade, ausenciaMensalista, trazerMensalistas, removerReajusteMensalidade, enviarComprovanteMensalidade, verComprovanteMensalidade, removerComprovanteMensalidade } from './mensalistas.js';
 import { ErroDeNegocio, MSG_ERRO_INTERNO } from './erros.js';
@@ -172,6 +172,7 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
         if (acao === 'resumoChat') return await resumoChat(deps, b); // as conversas particulares de quem pede
         if (acao === 'enviarChat') return await travar(() => enviarChat(deps, b));
         if (acao === 'removerChat') return await travar(() => removerChat(deps, b));
+        if (acao === 'silenciarChat') return await travar(() => silenciarChat(deps, b)); // 🔕 aviso no celular desta conversa (v30.4)
         if (acao === 'reagirChat') return await travar(() => reagirChat(deps, b)); // 👍 reação numa mensagem (v29.2)
         // apagar post: o autor apaga o próprio; organizador/admin apagam qualquer um (a regra está dentro da ação)
         if (acao === 'removerPostMural') return await travar(() => removerPostMural(deps, b));

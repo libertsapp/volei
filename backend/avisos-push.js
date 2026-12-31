@@ -6,8 +6,9 @@
 //      de jogo ou o organizador aumentou as vagas. Antes ninguém da espera ficava sabendo.
 // Os dois são bônus: NUNCA podem quebrar a ação que os disparou (check-in, configuração), então engolem qualquer erro
 // e só registram em deps.avisar.
-import { mapearCheckins, mapearConfig, mapearJogadores, texto } from './mapeadores.js';
+import { mapearCheckins, mapearConfig, mapearJogadores, mapearRodadas, texto } from './mapeadores.js';
 import { enviarNotificacao, enviarParaJogadores, enviarParaTodosExceto, enviarParaOrganizadores } from './notificacoes.js';
+import { lerFotosCampeoes } from './fotos-campeoes.js';
 import { computeSumidos } from './sumidos.js';
 import { CHAVE as CHAVE_MENSALISTAS, lerMensalistas, mensAtivos, mensPago, mensValorDoMes, mensVencimento, limparComprovantesAntigos, MENS_AVISO_DIAS } from './mensalistas.js';
 
@@ -297,11 +298,49 @@ export async function avisarConvitesVencidos(deps, t) {
   } catch (e) { avisar(deps, 'avisarConvitesVencidos', e); return 0; }
 }
 
+// 📸 Falta a foto oficial (v30.4): a partir de FOTO_LEMBRETE_HORA do dia seguinte ao jogo, quem organiza é avisado da rodada
+// lançada (com campeão) que ainda não tem foto na Galeria. Cada rodada é lembrada UMA vez; rodada lançada com atraso ainda
+// entra até FOTO_LEMBRETE_DIAS dias depois do jogo. Grupo que não usa a galeria não é incomodado toda semana: depois de
+// FOTO_LEMBRETE_DESISTE lembretes sem nenhuma foto postada, para; a próxima foto postada religa.
+// Config "pushFotoCampeoes" = { dia: 'aaaa-mm-dd' (última conferência), feitos: [{ id, em }] }, marcada antes de enviar.
+export const FOTO_LEMBRETE_HORA = 9;
+export const FOTO_LEMBRETE_DIAS = 3;
+export const FOTO_LEMBRETE_DESISTE = 3;
+export async function lembrarFotoDosCampeoes(deps, t) {
+  try {
+    if (!deps.armazenamento) return 0; // servidor sem envio de fotos: não há o que pedir
+    const brasil = new Date(deps.relogio().getTime() - 3 * 3600000);
+    if (brasil.getUTCHours() < FOTO_LEMBRETE_HORA) return 0;
+    const hoje = brasil.toISOString().slice(0, 10);
+    let marca = null;
+    try { marca = JSON.parse((t.config.find((l) => l.chave === 'pushFotoCampeoes') || {}).valor || 'null'); } catch { marca = null; }
+    if (!marca || typeof marca !== 'object') marca = {};
+    if (texto(marca.dia) === hoje) return 0;
+    let feitos = (Array.isArray(marca.feitos) ? marca.feitos : []).filter((f) => f && f.id);
+    const fotos = lerFotosCampeoes(t.config);
+    const comFoto = new Set(fotos.map((f) => texto(f.roundId)));
+    const ultimaFoto = fotos.reduce((m, f) => (texto(f.em) > m ? texto(f.em) : m), '');
+    const desistiu = feitos.filter((f) => texto(f.em) > ultimaFoto).length >= FOTO_LEMBRETE_DESISTE;
+    const limite = new Date(Date.parse(hoje + 'T12:00:00Z') - FOTO_LEMBRETE_DIAS * 86400000).toISOString().slice(0, 10);
+    const faltam = desistiu ? [] : mapearRodadas(t.rodadas, t.times_rodada, t.time_jogadores)
+      .filter((r) => !r.rascunho && r.vencedores.length && r.data < hoje && r.data >= limite && !comFoto.has(r.id) && !feitos.some((f) => f.id === r.id));
+    if (faltam.length) feitos = feitos.concat(faltam.map((r) => ({ id: r.id, em: deps.relogio().toISOString() }))).slice(-20);
+    await deps.repo.gravarConfig([{ chave: 'pushFotoCampeoes', valor: JSON.stringify({ dia: hoje, feitos }) }]);
+    if (!faltam.length) return 0;
+    const dias = [...new Set(faltam.map((r) => r.data))].sort().map((d) => diaEData(d).ddmm);
+    await enviarParaOrganizadores(deps, { titulo: '📸 Falta a foto dos campeões',
+      corpo: (dias.length === 1 ? 'A rodada de ' + dias[0] + ' ainda não tem' : 'As rodadas de ' + dias.join(' e ') + ' ainda não têm')
+        + ' foto oficial. Abra o app em Galeria e toque em "Postar foto oficial".' });
+    return faltam.length;
+  } catch (e) { avisar(deps, 'lembrarFotoDosCampeoes', e); return 0; }
+}
+
 export async function lembreteDoDia(deps) {
   const t = await deps.repo.lerTudo();
   const aniversarios = await avisarAniversarios(deps, t);
   await avisarMensalidades(deps, t);
   await avisarConvitesVencidos(deps, t);
+  await lembrarFotoDosCampeoes(deps, t);
   try { await limparComprovantesAntigos(deps, t); } catch (e) { deps.avisar('limparComprovantesAntigos:', e); } // 📎 comprovante com mais de 12 meses sai do cofre
   const cfg = mapearConfig(t.config);
   const data = texto(cfg.checkinDataAberta);

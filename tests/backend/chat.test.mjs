@@ -241,4 +241,44 @@ await ta('reação na particular: só os dois alcançam a mensagem; não manda n
   assert.deepEqual((await como('ana@x.com', 'lerChat', { com: 'bia' })).msgs[0].r, { '❤️': ['bia'] });
 });
 
+const comAparelho = async (d, ...emails) => { for (const e of emails) await inscreverPush(d, { endpoint: 'https://push/' + e, keys: { p256dh: 'a', auth: 'b' } }, e); };
+
+await ta('silenciar o grupo: só quem silenciou deixa de ser avisado; religar volta', async () => {
+  const { d, como, enviados, avancar } = ambiente();
+  await comAparelho(d, 'ana@x.com', 'bia@x.com', 'adm@x.com');
+  assert.deepEqual((await como('bia@x.com', 'silenciarChat', { silenciar: true })).silenciadas, ['g']);
+  await como('ana@x.com', 'enviarChat', { texto: 'oi' });
+  assert.deepEqual(enviados.map((e) => e.para), ['adm@x.com']);
+  // a particular com a bia continua avisando
+  await como('ana@x.com', 'enviarChat', { com: 'bia', texto: 'psiu' });
+  assert.equal(enviados.at(-1).para, 'bia@x.com');
+  assert.deepEqual((await como('bia@x.com', 'silenciarChat', { silenciar: false })).silenciadas, []);
+  avancar(CHAT_PUSH_GRUPO_MIN + 1);
+  await como('ana@x.com', 'enviarChat', { texto: 'oi de novo' });
+  assert.deepEqual(enviados.slice(2).map((e) => e.para).sort(), ['adm@x.com', 'bia@x.com']);
+});
+
+await ta('silenciar uma particular: a mensagem chega, o celular não toca e quem escreveu não fica sabendo', async () => {
+  const { d, como, enviados } = ambiente();
+  await comAparelho(d, 'ana@x.com', 'bia@x.com');
+  await como('bia@x.com', 'silenciarChat', { com: 'ana', silenciar: true });
+  const r = await como('ana@x.com', 'enviarChat', { com: 'bia', texto: 'oi' });
+  assert.equal(enviados.length, 0);
+  assert.equal(JSON.stringify(r).includes('silenci'), false);
+  assert.equal((await como('bia@x.com', 'lerChat', { com: 'ana' })).msgs.length, 1);
+  await como('bia@x.com', 'silenciarChat', { com: 'ana', silenciar: false });
+});
+
+await ta('o que cada um silenciou só aparece pra ele, nunca no GET; pedido inválido ou sem login é recusado', async () => {
+  const { h, como } = ambiente();
+  await como('bia@x.com', 'silenciarChat', { com: 'ana', silenciar: true });
+  assert.deepEqual((await como('bia@x.com', 'resumoChat')).silenciadas, ['ana']);
+  assert.deepEqual((await como('bia@x.com', 'resumoChat', { dm: 0 })).silenciadas, ['ana']);
+  assert.equal('silenciadas' in (await como('ana@x.com', 'resumoChat')), false);
+  assert.equal(JSON.stringify(await h.get()).toLowerCase().includes('silenc'), false);
+  assert.ok((await h.post({ action: 'silenciarChat', silenciar: true })).error);
+  assert.ok((await como('bia@x.com', 'silenciarChat', { silenciar: 'sim' })).error);
+  assert.ok((await como('bia@x.com', 'silenciarChat', { com: 'bia', silenciar: true })).error);
+});
+
 fim();

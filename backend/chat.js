@@ -23,6 +23,10 @@ export const CHAT_PUSH_GRUPO_MIN = 10;
 export const CHAT_PUSH_DM_MIN = 1;
 // 👍 reações nas mensagens (v29.2): em cada mensagem, r = { '<emoji>': [ids de quem reagiu] }
 export const REACOES_CHAT = ['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '👏'];
+// 🔕 silenciar (v30.4): cada pessoa desliga o AVISO NO CELULAR de uma conversa sem perder os outros avisos do app. Fica na
+// chave "chatSilencio" = { '<jogadorId>': ['g' (sala do grupo) | '<id da outra pessoa>'] }. A mensagem continua chegando
+// (e a bolinha acende); só não toca no celular. Só a própria pessoa fica sabendo do que silenciou.
+export const CHAVE_SILENCIO = 'chatSilencio';
 const ID_JOGADOR = /^[A-Za-z0-9._-]{1,60}$/;
 
 const agoraDe = (deps) => (deps.relogio ? deps.relogio() : new Date());
@@ -39,6 +43,13 @@ function lerSala(config, chave) {
   return { v: Number(c.v) || 0, dm: Number(c.dm) || 0, avisadoEm: texto(c.avisadoEm), msgs: Array.isArray(c.msgs) ? c.msgs : [] };
 }
 export const lerChatBruto = (config) => lerSala(config, CHAVE_CHAT);
+function lerSilencios(config) {
+  const linha = (config || []).find((l) => l.chave === CHAVE_SILENCIO);
+  let s = null;
+  try { s = linha ? JSON.parse(linha.valor) : null; } catch { s = null; } // chave estragada: ninguém silenciado
+  return s && typeof s === 'object' && !Array.isArray(s) ? s : {};
+}
+const silenciadasDe = (silencios, id) => (Object.hasOwn(silencios, id) && Array.isArray(silencios[id]) ? silencios[id].map(texto) : []);
 const linhaDoGrupo = (g) => ({ chave: CHAVE_CHAT, valor: JSON.stringify({ v: g.v, dm: g.dm, avisadoEm: g.avisadoEm, msgs: g.msgs }) });
 
 // o que vai na leitura pública: só os números da última mudança. null = ninguém conversou (GET idêntico ao de antes)
@@ -93,7 +104,9 @@ export async function resumoChat(deps, b) {
   if (e.error) return e;
   const config = await deps.repo.lerConfig();
   const g = lerChatBruto(config);
-  if (b.dm !== undefined && b.dm !== null && Number(b.dm) === g.dm) return { status: 'ok', v: g.v, dm: g.dm, igual: true };
+  const mudas = silenciadasDe(lerSilencios(config), e.jogadorId);
+  const extra = mudas.length ? { silenciadas: mudas } : {}; // sem a chave = nenhuma conversa silenciada
+  if (b.dm !== undefined && b.dm !== null && Number(b.dm) === g.dm) return { status: 'ok', v: g.v, dm: g.dm, igual: true, ...extra };
   const conversas = [];
   for (const l of config) {
     if (!texto(l.chave).startsWith(CHAVE_CHAT + ':')) continue;
@@ -105,7 +118,23 @@ export async function resumoChat(deps, b) {
     conversas.push({ com: par[0] === e.jogadorId ? par[1] : par[0], v: sala.v, texto: texto(ultima.texto).slice(0, 80), em: texto(ultima.em), de: texto(ultima.jogadorId) });
   }
   conversas.sort((x, y) => y.em.localeCompare(x.em));
-  return { status: 'ok', v: g.v, dm: g.dm, conversas };
+  return { status: 'ok', v: g.v, dm: g.dm, conversas, ...extra };
+}
+
+// b: { com (opcional: vazio = sala do grupo), silenciar (true/false) } — liga ou desliga o aviso no celular daquela conversa
+export async function silenciarChat(deps, b) {
+  const e = await participante(deps, b);
+  if (e.error) return e;
+  const s = salaPedida(e, b);
+  if (s.error) return s;
+  if (typeof b.silenciar !== 'boolean') return { error: 'Pedido inválido.' };
+  const silencios = lerSilencios(await deps.repo.lerConfig());
+  const alvo = s.com || 'g';
+  const lista = silenciadasDe(silencios, e.jogadorId).filter((x) => x !== alvo);
+  if (b.silenciar) lista.push(alvo);
+  if (lista.length) silencios[e.jogadorId] = lista.slice(-200); else delete silencios[e.jogadorId];
+  await deps.repo.gravarConfig([{ chave: CHAVE_SILENCIO, valor: JSON.stringify(silencios) }]);
+  return { status: 'ok', silenciadas: lista };
 }
 
 // b: { com (opcional), texto }
@@ -141,9 +170,12 @@ export async function enviarChat(deps, b) {
       const eu = (await deps.repo.lerTudo()).jogadores.find((j) => String(j.id) === e.jogadorId);
       const nome = texto(eu && (eu.apelido || eu.nome)).slice(0, 30) || 'Alguém';
       const corpo = msg.replace(/\n+/g, ' ').slice(0, 140);
-      if (s.com) await enviarParaJogadores(deps, [s.com], { titulo: '💬 ' + nome + ' (particular)', corpo, chat: e.jogadorId }); // o toque abre a conversa com quem escreveu
+      const silencios = lerSilencios(config);
+      const quer = (id, conversa) => !silenciadasDe(silencios, id).includes(conversa); // 🔕 quem silenciou esta conversa fica de fora
+      if (s.com && !quer(s.com, e.jogadorId)) { /* a outra pessoa silenciou: não avisa, e quem escreveu não fica sabendo */ }
+      else if (s.com) await enviarParaJogadores(deps, [s.com], { titulo: '💬 ' + nome + ' (particular)', corpo, chat: e.jogadorId }); // o toque abre a conversa com quem escreveu
       else {
-        const outros = e.usuarios.map((u) => String(u.jogadorId || '')).filter((id) => id && id !== e.jogadorId);
+        const outros = e.usuarios.map((u) => String(u.jogadorId || '')).filter((id) => id && id !== e.jogadorId && quer(id, 'g'));
         await enviarParaJogadores(deps, outros, { titulo: '💬 Bate-papo do grupo', corpo: nome + ': ' + corpo, chat: 'g' });
       }
     } catch { /* nada */ }

@@ -4,6 +4,7 @@ import { ta, fim } from './executor.mjs';
 import { criarRepoMemoria } from '../../backend/repo-memoria.js';
 import { criarHandler } from '../../backend/handler.js';
 import { inscreverPush } from '../../backend/notificacoes.js';
+import { lembreteDoDia, FOTO_LEMBRETE_DESISTE } from '../../backend/avisos-push.js';
 import { lerFotosCampeoes, MAX_FOTOS_CAMPEOES } from '../../backend/fotos-campeoes.js';
 
 const conta = (email, jogador, perfil = 'jogador') => ({ email, nome: email, perfil, jogador_id: jogador, jogador_id_pendente: null, criado_em: '2026-09-01T10:00:00+00:00' });
@@ -107,6 +108,65 @@ await ta('passou do limite, a mais antiga sai junto com o arquivo', async () => 
   assert.equal(fotos.length, MAX_FOTOS_CAMPEOES);
   assert.ok(fotos.some((f) => f.roundId === 'r2'));
   assert.equal(arquivos.size, 1);
+});
+
+// 📸 lembrete da foto que falta (v30.4). Rodadas: [id, data, extra]; "sem" = rodada sem campeão
+async function lembrete(rodadas, { semArmazenamento = false } = {}) {
+  const repo = criarRepoMemoria({
+    jogadores: [{ id: 'ana', nome: 'ana', apelido: '', convidado: false, removido: false, ordem: 1 }],
+    rodadas: rodadas.map(([id, data, extra], i) => ({ round_id: id, data, rascunho: extra === 'rascunho', ordem: i + 1 })),
+    times_rodada: rodadas.map(([id, , extra], i) => ({ id: i + 1, round_id: id, time_index: 0, time_nome: 'A', vitorias: 1, vencedor: extra !== 'sem' })),
+    usuarios: [conta('ana@x.com', 'ana'), conta('org@x.com', null, 'organizador')]
+  });
+  const enviados = [];
+  let agora = new Date('2026-12-30T12:30:00.000Z'); // 09h30 em Brasília
+  const d = { repo, relogio: () => agora, gerarId: () => 'x', avisar: (m) => { throw new Error(m); }, config: { adminPassword: '' },
+    enviarPush: async (insc, payload) => { enviados.push({ para: insc.email, ...JSON.parse(payload) }); },
+    armazenamento: semArmazenamento ? undefined : { enviar: async (c) => 'https://fotos/' + c, apagar: async () => {} } };
+  for (const e of ['ana@x.com', 'org@x.com']) await inscreverPush(d, { endpoint: 'https://push/' + e, keys: { p256dh: 'a', auth: 'b' } }, e);
+  return { d, enviados, em: (iso) => { agora = new Date(iso); }, rodar: () => lembreteDoDia(d) };
+}
+
+await ta('lembrete: no dia seguinte avisa só quem organiza, uma vez por rodada', async () => {
+  const a = await lembrete([['r1', '2026-12-29']]);
+  await a.rodar(); await a.rodar();
+  assert.deepEqual(a.enviados.map((e) => e.para), ['org@x.com']);
+  assert.match(a.enviados[0].corpo, /29\/12/);
+  a.em('2026-12-31T12:30:00.000Z'); await a.rodar();
+  assert.equal(a.enviados.length, 1);
+});
+
+await ta('lembrete: não avisa antes das 9h, no próprio dia, de rascunho, sem campeão, rodada velha ou com foto', async () => {
+  const cedo = await lembrete([['r1', '2026-12-29']]);
+  cedo.em('2026-12-30T11:30:00.000Z'); await cedo.rodar();
+  assert.equal(cedo.enviados.length, 0);
+  cedo.em('2026-12-30T12:01:00.000Z'); await cedo.rodar(); // passou das 9h: agora sai
+  assert.equal(cedo.enviados.length, 1);
+  const nada = await lembrete([['hoje', '2026-12-30'], ['rasc', '2026-12-29', 'rascunho'], ['sem', '2026-12-29', 'sem'], ['velha', '2026-12-20'], ['foto', '2026-12-29']]);
+  await nada.d.repo.gravarConfig([{ chave: 'fotosCampeoes', valor: JSON.stringify({ fotos: [{ roundId: 'foto', data: '2026-12-29', fotoUrl: 'https://f', em: '2026-12-30T01:00:00.000Z' }] }) }]);
+  await nada.rodar();
+  assert.equal(nada.enviados.length, 0);
+  const semFotos = await lembrete([['r1', '2026-12-29']], { semArmazenamento: true });
+  await semFotos.rodar();
+  assert.equal(semFotos.enviados.length, 0);
+});
+
+await ta('lembrete: duas rodadas viram um aviso só; lançada com atraso ainda entra', async () => {
+  const a = await lembrete([['r1', '2026-12-28'], ['r2', '2026-12-29'], ['r3', '2026-12-29']]);
+  await a.rodar();
+  assert.equal(a.enviados.length, 1);
+  assert.match(a.enviados[0].corpo, /28\/12 e 29\/12/);
+});
+
+await ta('lembrete: grupo que não usa a galeria para de ser avisado; uma foto postada religa', async () => {
+  const semanas = ['2026-12-01', '2026-12-08', '2026-12-15', '2026-12-22', '2026-12-29'];
+  const a = await lembrete(semanas.map((d, i) => ['r' + i, d]));
+  const diaSeguinte = async (d) => { a.em(new Date(Date.parse(d + 'T12:30:00.000Z') + 86400000).toISOString()); await a.rodar(); };
+  for (const d of semanas.slice(0, 4)) await diaSeguinte(d);
+  assert.equal(a.enviados.length, FOTO_LEMBRETE_DESISTE);
+  await a.d.repo.gravarConfig([{ chave: 'fotosCampeoes', valor: JSON.stringify({ fotos: [{ roundId: 'r3', data: semanas[3], fotoUrl: 'https://f', em: '2026-12-24T12:00:00.000Z' }] }) }]);
+  await diaSeguinte(semanas[4]);
+  assert.equal(a.enviados.length, FOTO_LEMBRETE_DESISTE + 1);
 });
 
 fim();
