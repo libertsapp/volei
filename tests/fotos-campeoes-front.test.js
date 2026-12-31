@@ -9,7 +9,7 @@ const ini = html.indexOf('// <fotos-campeoes-puro>');
 const fim = html.indexOf('// </fotos-campeoes-puro>');
 if(ini < 0){ console.log('pulado - este arquivo ainda não tem o bloco <fotos-campeoes-puro>'); process.exit(0); }
 assert.ok(fim > ini, 'bloco <fotos-campeoes-puro> sem fim');
-const { fcAnos, fcMeses, fcFiltrar, fcRecentes, fcDoJogador } = new Function(html.slice(ini, fim) + 'return { fcAnos, fcMeses, fcFiltrar, fcRecentes, fcDoJogador };')();
+const { fcAnos, fcMeses, fcFiltrar, fcRecentes, fcDoJogador, fcLinhas } = new Function(html.slice(ini, fim) + 'return { fcAnos, fcMeses, fcFiltrar, fcRecentes, fcDoJogador, fcLinhas };')();
 
 let falhas = 0;
 function t(nome, fn){ try{ fn(); console.log('ok    -', nome); }catch(e){ falhas++; console.log('FALHA -', nome, '\n       ', e.message); } }
@@ -46,6 +46,19 @@ t('fotos do jogador: só das rodadas que ele ganhou, da mais nova pra mais antig
   assert.deepEqual(de('p1'), ['c', 'a']);
   assert.deepEqual(de('p2'), ['b', 'a']);
   assert.deepEqual(de('p9'), []);
+});
+t('linhas de nomes (imagem de compartilhar): não parte nome, não perde ninguém e avisa quantos sobraram', () => {
+  const cabe = s => s.length <= 20;
+  assert.deepEqual(fcLinhas(['Ana'], cabe, 3), ['Ana']);
+  assert.deepEqual(fcLinhas(['Ana', 'Bruna', 'Caio', 'Duda', 'Edu'], cabe, 3), ['Ana, Bruna, Caio,', 'Duda, Edu']);
+  assert.deepEqual(fcLinhas([], cabe, 3), []);
+  const muitos = Array.from({ length: 14 }, (_, i) => 'Nome' + i);
+  const l = fcLinhas(muitos, cabe, 3);
+  assert.equal(l.length, 3);
+  assert.ok(l.every(cabe));
+  const sobra = Number(/ e mais (\d+)$/.exec(l[2])[1]);
+  assert.equal(l.join(' ').match(/Nome\d+/g).length + sobra, 14);
+  assert.deepEqual(fcLinhas(['Um nome comprido demais da conta', 'Ana'], cabe, 3), ['Um nome comprido demais da conta,', 'Ana']);
 });
 
 if(falhas){ console.log('\n' + falhas + ' falha(s)'); process.exit(1); }
