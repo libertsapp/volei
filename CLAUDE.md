@@ -277,6 +277,8 @@ v30.5 (pedido do usuário): compartilhar a foto da galeria, só para quem está 
 
 v30.7 (correção pedida pelo usuário): bolinhas dos últimos jogos com três tipos distintos nos dois apps. `.jc-bolinha.titulo` tem dourado FIXO, nunca `var(--ball-yellow)`: no Saint Louiz essa cor é o mesmo verde do `--accent` e campeão ficava igual a jogou. Legenda em `jcLegendaHtml(ctx)` acima dos cartões (Ranking, Jogadores, Início). Item novo do cartão com `data-dica` só abre a dica se a classe estiver em `JC_DICA_SEL`.
 
+v30.8 (pedido do usuário): o gráfico do perfil virou "Evolução nas rodadas" (`evolucaoHtml`, no Meu Perfil e no cartão do jogador). Cada rodada vale a colocação do time (campeão 100, último 0, a mesma conta da parte Colocação do `computeIndice`); a tendência compara as últimas 5 rodadas com as 5 anteriores, sem repetir nenhuma (3 ou 4 de cada lado para quem tem de 6 a 9), e menos de 10 pontos é estável. Visões por rodada (10 últimas) e por mês (12 meses; mês sem jogo é buraco, não zero). Contas no bloco `<evolucao-puro>` (`tests/evolucao-perfil.test.js`).
+
 ## Erros já vividos neste projeto (não repetir)
 
 - **Cache de GET no Apps Script**: nunca confiar em `fetch()` simples pra
