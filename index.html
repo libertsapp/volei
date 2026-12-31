@@ -395,6 +395,7 @@
   .gal-post-foto img{width:100%;height:100%;object-fit:cover;display:block;}
   .gal-post-txt{padding:4px 12px 12px;}
   .gal-acoes{margin:0 -8px 2px;}
+  .gal-compartilhar i{font-size:23px;line-height:1;}
   .fc-zoom .gal-acoes{margin:0;}
   .fc-zoom .feed-btn{color:#fff;}
   .gal-post-data{margin:0 0 4px;font:800 15px 'Work Sans',sans-serif;color:var(--chalk);}
@@ -4195,7 +4196,7 @@
           <summary>30/12/2026 — 📸 Galeria dos Campeões</summary>
           <div>
             <p style="line-height:1.6;">Quem organiza posta a <strong>foto oficial dos vencedores</strong> de cada rodada (uma por rodada; postar de novo troca). Ela aparece no post dos campeões no Início e, por 60 dias, no círculo <strong>Campeões</strong> dos stories.</p>
-            <p style="line-height:1.6;">Todas ficam na página <strong>Galeria</strong>, no menu (no celular, em <strong>Mais</strong>): topo em formato de perfil e cada foto com a <strong>data</strong> e os <strong>nomes de quem ganhou</strong>, com filtro por ano e mês. Cada foto pode ser <strong>curtida</strong> e <strong>comentada</strong>. As fotos das rodadas que você ganhou também aparecem no seu <strong>Perfil</strong> e no cartão de cada jogador.</p>
+            <p style="line-height:1.6;">Todas ficam na página <strong>Galeria</strong>, no menu (no celular, em <strong>Mais</strong>): topo em formato de perfil e cada foto com a <strong>data</strong> e os <strong>nomes de quem ganhou</strong>, com filtro por ano e mês. Cada foto pode ser <strong>curtida</strong>, <strong>comentada</strong> e <strong>compartilhada</strong> (sai uma imagem pronta, com data, nomes e o logo do grupo). As fotos das rodadas que você ganhou também aparecem no seu <strong>Perfil</strong> e no cartão de cada jogador.</p>
           </div>
         </details>
         <details class="dash-accordion">
@@ -4328,7 +4329,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.4">v30.4</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.5">v30.5</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -19609,6 +19610,23 @@ function fcRecentes(fotos, hojeIso, dias, max){
 function fcDoJogador(fotos, idsDe, jogadorId){
   return fotos.filter(f=> idsDe(f.roundId).includes(jogadorId)).sort((a, b)=> String(b.data).localeCompare(String(a.data)));
 }
+// quebra a lista de nomes em até "max" linhas, sem partir nome; cabe(texto) diz se a linha cabe. O que sobrar vira "e mais N"
+function fcLinhas(nomes, cabe, max){
+  const linhas = [];
+  let i = 0;
+  while(i < nomes.length && linhas.length < max){
+    let linha = nomes[i++];
+    while(i < nomes.length && cabe(linha + ', ' + nomes[i] + ',')) linha += ', ' + nomes[i++];
+    linhas.push(linha + (i < nomes.length ? ',' : ''));
+  }
+  if(i < nomes.length){ // não coube tudo: a última linha cede nomes até caber o "e mais N"
+    const ultima = linhas.pop().replace(/,$/, '').split(', ');
+    let resto = nomes.length - i;
+    while(ultima.length > 1 && !cabe(ultima.join(', ') + ' e mais ' + resto)){ ultima.pop(); resto++; }
+    linhas.push(ultima.join(', ') + ' e mais ' + resto);
+  }
+  return linhas;
+}
 // </fotos-campeoes-puro>
 var FOTOS_CAMPEOES = [];
 var FC = { ano: '', mes: '', modo: 'posts' };
@@ -19658,7 +19676,7 @@ function renderGaleria(){
     return FC.modo === 'grade'
       ? `<button type="button" class="fc-item" data-fc-ver="${escapeHtml(f.roundId)}" aria-label="${rot}"><img src="${escapeHtml(f.fotoUrl)}" alt="" loading="lazy"><span>${formatDate(f.data)}</span></button>`
       : `<article class="gal-post"><button type="button" class="gal-post-foto" data-fc-ver="${escapeHtml(f.roundId)}" aria-label="${rot}"><img src="${escapeHtml(f.fotoUrl)}" alt="" loading="lazy"></button>
-          <div class="gal-post-txt"><div class="feed-acoes gal-acoes">${feedCurtirHtml('campeao:' + f.data)}${feedComentarBtnHtml('campeao:' + f.data)}</div><p class="gal-post-data">🏆 ${formatDate(f.data)}</p><p class="gal-post-nomes">${nomes ? escapeHtml(nomes) : '<span>Campeões desta rodada</span>'}</p></div></article>`;
+          <div class="gal-post-txt"><div class="feed-acoes gal-acoes">${feedCurtirHtml('campeao:' + f.data)}${feedComentarBtnHtml('campeao:' + f.data)}${fcCompartilharBtnHtml(f.roundId)}</div><p class="gal-post-data">🏆 ${formatDate(f.data)}</p><p class="gal-post-nomes">${nomes ? escapeHtml(nomes) : '<span>Campeões desta rodada</span>'}</p></div></article>`;
   };
   el.innerHTML = `
     <div class="gal-topo">
@@ -19690,6 +19708,105 @@ document.getElementById('view-galeria').addEventListener('click', (e)=>{
   else if(modo){ FC.modo = modo.dataset.fcModo; renderGaleria(); }
 });
 document.getElementById('view-galeria').addEventListener('change', (e)=>{ if(e.target.matches('[data-fc-ano]')){ FC.ano = e.target.value; FC.mes = ''; renderGaleria(); } });
+// 📤 compartilhar a foto da galeria (v30.5, pedido do usuário): monta uma imagem com a foto, a data, os nomes e o logo do
+// grupo. Nome, logo e endereço saem do cabeçalho e da barra de endereço, então serve igual no Terça, nos grupos e no Saint Louiz.
+function fcNomeDoGrupo(){ const h = document.querySelector('.brand h1'); return h ? h.textContent.trim() : ''; }
+function fcEndereco(){ return location.origin + location.pathname.replace(/index\.html$/, ''); }
+async function fcDesenharLogo(ctx, x, y, raio){
+  const img = document.querySelector('header .brand img.brand-logo'), bola = document.querySelector('header .brand .ball');
+  const fundo = bola && bola.classList.contains('ball-logo') ? (/url\("?([^")]+)"?\)/.exec(bola.style.backgroundImage) || [])[1] : '';
+  const logo = await retroCarregarImagem(img ? img.src : fundo);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+  if(logo){
+    const lado = Math.min(logo.width, logo.height);
+    ctx.drawImage(logo, (logo.width - lado) / 2, (logo.height - lado) / 2, lado, lado, x - raio, y - raio, raio * 2, raio * 2);
+  } else if(bola && bola.textContent.trim()){ // grupo sem logo: as iniciais, como no cabeçalho
+    ctx.fillStyle = '#ffd700'; ctx.fillRect(x - raio, y - raio, raio * 2, raio * 2);
+    ctx.fillStyle = '#101b33'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    retroTexto(ctx, bola.textContent.trim(), x, y + 3, raio * 1.5, raio, '{t} Anton, sans-serif');
+  } else { // a bola azul e amarela do Terça
+    [['#ffd700', -1, -1], ['#4f7cff', 0, -1], ['#4f7cff', -1, 0], ['#ffd700', 0, 0]].forEach(([cor, dx, dy])=>{ ctx.fillStyle = cor; ctx.fillRect(x + dx * raio, y + dy * raio, raio, raio); });
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2); ctx.stroke();
+}
+async function fcDesenharCartao(f){
+  const foto = await retroCarregarImagem(f.fotoUrl);
+  if(!foto) return null;
+  try{ await Promise.all(["40px Anton", "600 40px 'Work Sans'", "40px 'Space Mono'"].map(x=> document.fonts.load(x))); }catch(e){ /* usa a fonte padrão */ }
+  const W = 1080, H = 1350, TOPO = 150;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = "600 38px 'Work Sans', sans-serif";
+  const nomes = fcNomes(f.roundId);
+  const linhas = nomes ? fcLinhas(nomes.split(', '), (s)=> ctx.measureText(s).width <= W - 120, 3) : [];
+  const base = H - 210 - linhas.length * 50; // onde a foto termina: mais nomes, foto um pouco menor
+  const fundo = ctx.createLinearGradient(0, 0, 0, H);
+  fundo.addColorStop(0, '#141a2b'); fundo.addColorStop(1, '#05070d');
+  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
+  // a foto aparece INTEIRA (ninguém fica cortado); a sobra é preenchida com ela mesma, ampliada e escurecida
+  const alt = base - TOPO, cheia = Math.max(W / foto.width, alt / foto.height), cabe = Math.min(W / foto.width, alt / foto.height);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, TOPO, W, alt); ctx.clip();
+  ctx.drawImage(foto, (W - foto.width * cheia) / 2, TOPO + (alt - foto.height * cheia) / 2, foto.width * cheia, foto.height * cheia);
+  ctx.fillStyle = 'rgba(5,7,13,.78)'; ctx.fillRect(0, TOPO, W, alt);
+  ctx.drawImage(foto, (W - foto.width * cabe) / 2, TOPO + (alt - foto.height * cabe) / 2, foto.width * cabe, foto.height * cabe);
+  ctx.restore();
+  ctx.fillStyle = '#ffd700'; ctx.fillRect(0, TOPO - 5, W, 5); ctx.fillRect(0, base, W, 5);
+  await fcDesenharLogo(ctx, 90, TOPO / 2 - 2, 48);
+  ctx.fillStyle = '#f4f1e6'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  retroTexto(ctx, fcNomeDoGrupo(), 162, TOPO / 2 + 2, W - 222, 54, '{t} Anton, sans-serif');
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#ffd700';
+  retroTexto(ctx, '🏆 CAMPEÕES · ' + formatDate(f.data), W / 2, base + 92, W - 120, 66, '{t} Anton, sans-serif');
+  ctx.fillStyle = '#f4f1e6'; ctx.font = "600 38px 'Work Sans', sans-serif";
+  linhas.forEach((l, i)=>{ if(ctx.measureText(l).width > W - 80) retroTexto(ctx, l, W / 2, base + 150 + i * 50, W - 80, 38, "600 {t} 'Work Sans', sans-serif"); else textoCentrado(ctx, l, W / 2, base + 150 + i * 50); });
+  ctx.fillStyle = '#9aa3bd';
+  retroTexto(ctx, fcEndereco().replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, H - 34, 900, 26, "{t} 'Space Mono', monospace");
+  return canvas;
+}
+async function fcCompartilhar(roundId){
+  const f = fcDaRodada(roundId);
+  if(!f) return;
+  mostrarCarregando('Montando a imagem...');
+  let blob = null;
+  try{
+    const canvas = await fcDesenharCartao(f);
+    if(canvas) blob = await new Promise(res=> canvas.toBlob(res, 'image/jpeg', 0.92));
+  }catch(e){ console.error('Falha ao montar a foto para compartilhar', e); }
+  finally{ esconderCarregando(); }
+  if(!blob){ mostrarToast('Não consegui carregar a foto agora. Tente de novo.', 'erro'); return; }
+  const nomeArquivo = 'campeoes-' + f.data + '.jpg', arquivo = new File([blob], nomeArquivo, { type: 'image/jpeg' }), url = URL.createObjectURL(blob);
+  const pode = !!(navigator.canShare && navigator.canShare({ files: [arquivo] }));
+  document.querySelectorAll('.fc-zoom').forEach(x=> x.remove()); // a janela da imagem fica abaixo da foto ampliada
+  if(STORY) STORY.pausas.delete('fc');
+  const overlay = document.createElement('div');
+  overlay.className = 'profile-overlay';
+  overlay.innerHTML = `<div class="profile-card retro-card" role="dialog" aria-modal="true" aria-label="Compartilhar a foto dos campeões">
+      <button class="profile-close" data-acao="fechar" aria-label="Fechar">✕</button>
+      <img class="retro-imagem" style="aspect-ratio:4/5;" src="${url}" alt="Foto dos campeões de ${formatDate(f.data)}, pronta para compartilhar">
+      <div class="retro-acoes">
+        ${pode ? '<button type="button" class="btn" data-acao="compartilhar">📤 Compartilhar</button>' : ''}
+        <button type="button" class="btn ${pode ? 'secondary' : ''}" data-acao="baixar">⬇️ Baixar imagem</button>
+      </div></div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', (e)=>{
+    if(e.target === overlay || e.target.closest('[data-acao="fechar"]')){ overlay.remove(); URL.revokeObjectURL(url); return; }
+    if(e.target.closest('[data-acao="compartilhar"]')) navigator.share({ files: [arquivo], text: '🏆 Campeões de ' + formatDate(f.data) + ' 🏐 ' + fcEndereco() }).catch(()=>{}); // cancelado: ignora
+    if(e.target.closest('[data-acao="baixar"]')){
+      const a = document.createElement('a');
+      a.href = url; a.download = nomeArquivo;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+  });
+}
+function fcCompartilharBtnHtml(roundId){
+  return `<button type="button" class="feed-btn gal-compartilhar" data-fc-compartilhar="${escapeHtml(roundId)}" aria-label="Compartilhar a foto" title="Compartilhar a foto"><i class="ti ti-share" aria-hidden="true"></i></button>`;
+}
 // foto ampliada, com a data e os nomes; quem organiza pode trocar ou apagar
 function fcVer(roundId){
   const f = fcDaRodada(roundId);
@@ -19702,7 +19819,7 @@ function fcVer(roundId){
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', rot);
   ov.tabIndex = -1;
   ov.innerHTML = `<img src="${escapeHtml(f.fotoUrl)}" alt="${escapeHtml(rot + (nomes ? ': ' + nomes : ''))}"><p>${escapeHtml(rot)}${nomes ? '<br><small style="font-weight:500;">' + escapeHtml(nomes) + '</small>' : ''}</p>
-    <div class="feed-acoes gal-acoes" style="justify-content:center;">${feedCurtirHtml('campeao:' + f.data)}${feedComentarBtnHtml('campeao:' + f.data)}</div>
+    <div class="feed-acoes gal-acoes" style="justify-content:center;">${feedCurtirHtml('campeao:' + f.data)}${feedComentarBtnHtml('campeao:' + f.data)}${fcCompartilharBtnHtml(f.roundId)}</div>
     <div class="acoes-linha">${temPermissao('postarFotoCampeoes') ? `<button type="button" class="btn secondary" data-fc-postar="${escapeHtml(roundId)}">🔁 Trocar</button>` : ''}${
       temPermissao('removerFotoCampeoes') ? `<button type="button" class="btn secondary" data-fc-apagar="${escapeHtml(roundId)}">🗑️ Apagar</button>` : ''}<button type="button" class="btn secondary" data-acao="fechar">Fechar</button></div>`;
   const fechar = ()=>{ ov.remove(); document.removeEventListener('keydown', tecla); if(STORY) STORY.pausas.delete('fc'); renderGaleria(); /* a curtida dada na foto ampliada aparece no cartão */ };
@@ -19756,6 +19873,8 @@ function fcAbrirPostar(roundId){
 }
 document.addEventListener('click', async (e)=>{
   if(e.target.closest('[data-fc-abrir]')){ fcAbrir(); return; }
+  const compartilhar = e.target.closest('[data-fc-compartilhar]');
+  if(compartilhar){ fcCompartilhar(compartilhar.dataset.fcCompartilhar); return; }
   const postar = e.target.closest('[data-fc-postar]');
   if(postar){ fcAbrirPostar(postar.dataset.fcPostar); return; }
   const apagar = e.target.closest('[data-fc-apagar]');
