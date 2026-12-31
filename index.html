@@ -334,6 +334,9 @@
   .chat-escrever textarea:focus{outline:none;border-color:var(--accent);}
   .chat-escrever button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--court-navy);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   .chat-escrever button:disabled{opacity:.45;}
+  .chat-topo .chat-sino{font-size:20px;}
+  .chat-topo .chat-sino.muda, .chat-item-muda{color:var(--muted);}
+  .chat-item-muda{flex:none;font-size:15px;}
   .chat-topo .chat-voltar{font-size:20px;min-width:40px;margin-left:-8px;}
   .chat-topo .chat-av .avatar, .chat-item .chat-av .avatar{width:38px;height:38px;font-size:13px;}
   .chat-topo .chat-av, .chat-item .chat-av{flex:none;width:38px;}
@@ -410,6 +413,8 @@
   .fc-item{position:relative;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in;aspect-ratio:4/3;}
   .fc-item img{width:100%;height:100%;object-fit:cover;display:block;}
   .fc-item span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent, rgba(0,0,0,.8));color:#fff;font:700 12px 'Work Sans',sans-serif;text-align:left;}
+  .fc-tira{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-bottom:12px;-webkit-overflow-scrolling:touch;}
+  .fc-tira .fc-item{flex:0 0 132px;}
   .fc-zoom{cursor:default;}
   .fc-zoom img{cursor:zoom-out;}
   .fc-zoom .acoes-linha{justify-content:center;}
@@ -4190,14 +4195,14 @@
           <summary>30/12/2026 — 📸 Galeria dos Campeões</summary>
           <div>
             <p style="line-height:1.6;">Quem organiza posta a <strong>foto oficial dos vencedores</strong> de cada rodada (uma por rodada; postar de novo troca). Ela aparece no post dos campeões no Início e, por 60 dias, no círculo <strong>Campeões</strong> dos stories.</p>
-            <p style="line-height:1.6;">Todas ficam na página <strong>Galeria</strong>, no menu (no celular, em <strong>Mais</strong>): topo em formato de perfil e cada foto com a <strong>data</strong> e os <strong>nomes de quem ganhou</strong>, com filtro por ano e mês. Cada foto pode ser <strong>curtida</strong> e <strong>comentada</strong>.</p>
+            <p style="line-height:1.6;">Todas ficam na página <strong>Galeria</strong>, no menu (no celular, em <strong>Mais</strong>): topo em formato de perfil e cada foto com a <strong>data</strong> e os <strong>nomes de quem ganhou</strong>, com filtro por ano e mês. Cada foto pode ser <strong>curtida</strong> e <strong>comentada</strong>. As fotos das rodadas que você ganhou também aparecem no seu <strong>Perfil</strong> e no cartão de cada jogador.</p>
           </div>
         </details>
         <details class="dash-accordion">
           <summary>30/12/2026 — 💬 Bate-papo</summary>
           <div>
             <p style="line-height:1.6;">Os jogadores conversam dentro do app: na <strong>sala do grupo</strong> ou em <strong>conversa particular</strong>. Abra pelo ícone <strong>Papo</strong> na barra de baixo (no computador, o botão 💬 no topo ou o flutuante no canto). Precisa estar logado com a conta ligada a um jogador.</p>
-            <p style="line-height:1.6;">Dá para <strong>reagir</strong> às mensagens (toque numa delas), usar o painel de <strong>emojis</strong> e receber <strong>aviso no celular</strong> de mensagem nova; tocar no aviso abre direto a conversa.</p>
+            <p style="line-height:1.6;">Dá para <strong>reagir</strong> às mensagens (toque numa delas), usar o painel de <strong>emojis</strong> e receber <strong>aviso no celular</strong> de mensagem nova; tocar no aviso abre direto a conversa. O <strong>sino</strong> no topo da conversa silencia só os avisos dela, sem desligar os outros do app.</p>
             <p style="line-height:1.6;">A conversa particular só é lida pelos dois que conversam. Os <strong>Termos de uso</strong> foram atualizados para explicar quem vê cada coisa, e o app pede o aceite de novo.</p>
           </div>
         </details>
@@ -4323,7 +4328,7 @@
   <footer class="app-footer">
     <div class="footer-line"><span class="footer-link-discreto" id="termos-link" role="button" tabindex="0">Termos de uso</span><span class="footer-sep" aria-hidden="true">·</span><span class="footer-link-discreto" id="report-bug-btn" role="button" tabindex="0">Enviar sugestão ou problema</span></div>
     <!-- data-versao: os apps instalados procuram o número de versão neste atributo do HTML publicado pra saber se há versão nova (checarVersaoNova) -->
-    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.3">v30.3</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
+    <div class="footer-line footer-meta">© 2026 <a href="https://www.instagram.com/helenovilela/" target="_blank" rel="noopener noreferrer" class="footer-link">Heleno Vilela</a><span class="footer-sep" aria-hidden="true">·</span><span id="footer-versao" data-versao="Ver.: 30.4">v30.4</span><span class="footer-sep" aria-hidden="true">·</span><span id="visit-counter"></span></div>
   </footer>
 </div>
 
@@ -8214,6 +8219,7 @@ async function renderMeuPerfil(){
     ${mensCartaoPerfilHtml(player.id)}
     ${amiCartaoPerfilHtml(player.id)}
     ${campCartaoPerfilHtml(player.id)}
+    ${fcPerfilHtml(player.id)}
     <div class="usuario-sub" style="margin:-6px 0 6px;">${escapeHtml(AUTH.email)}</div>
     ${AUTH.sessaoExpiraEm ? `<div class="usuario-sub" style="margin:0 0 8px;">${escapeHtml(textoValidadeSessao(AUTH.sessaoExpiraEm))}</div>` : ''}
     <button class="btn secondary" id="meuperfil-conta-btn" style="margin-bottom:14px;">Gerenciar conta</button>
@@ -12450,6 +12456,7 @@ function openPlayerProfile(id){
         { variante: 'perfil', tituloId: 'profile-fotos-clicavel' }
       )}
       ${s27PerfilHtml(id)}
+      ${fcPerfilHtml(id)}
       <div class="profile-stats-grid" style="grid-template-columns:1fr;">
         <div class="profile-stat"><div class="profile-stat-num">${stats.vitoriasPartidas}</div><div class="profile-stat-cap"><span class="label-destacado chart-tooltip-trigger" title="Pontos acumulados pela soma de todas as partidas vencidas em cada rodada — mesmo que o time não tenha sido o campeão daquela rodada.">Vitórias</span></div></div>
       </div>
@@ -19194,7 +19201,7 @@ document.addEventListener('submit', async (e)=>{
    mensagem nova pra ela. Com a janela aberta o app relê a cada CHAT_MS; o que já foi visto fica só no aparelho.
    Telas da janela: 'lista' (grupo + conversas), 'sala' (CHAT.com = '' é o grupo; senão o id do jogador) e 'nova' (escolher com quem falar). */
 var CHAT_V, CHAT_DM; // do GET (0 = ninguém conversou ainda)
-var CHAT = { tela: 'lista', com: '', salas: {}, resumo: [], dmLido: 0, sel: '', timer: null, buscando: false, enviando: false, resumindo: false };
+var CHAT = { tela: 'lista', com: '', salas: {}, resumo: [], mudas: [], dmLido: 0, sel: '', timer: null, buscando: false, enviando: false, resumindo: false };
 var CHAT_MS = 5000;
 var CHAT_REACOES = ['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '👏']; // as mesmas de REACOES_CHAT no servidor
 var CHAT_EMOJIS = ['😀','😂','🤣','😅','😊','😍','😘','😎','🤩','🥳','😜','🤪','🤔','🙄','😬','😴','😭','😢','😡','🤬','😱','🥵','🥶','🤒','🤕','🤝','👍','👎','👏','🙌','🙏','💪','👊','✌️','🤞','👌','👀','❤️','💔','🔥','✨','⭐','🎉','🎂','🍻','🍺','🍕','🍔','🥤','☕','🏐','🏆','🥇','🥈','🥉','🏅','🎯','📸','📣','⏰','📅','📍','🚗','☀️','🌧️','💸','💰','✅','❌','⚠️','❓','❗','🤙','🫶','🫡','😇','🤡','💩','👻','🐐'];
@@ -19260,7 +19267,7 @@ async function chatResumo(){
   try{
     const r = await muralEnviar('resumoChat', {});
     if(r && r.status === 'ok' && Array.isArray(r.conversas)){
-      CHAT.resumo = r.conversas; CHAT.dmLido = r.dm;
+      CHAT.resumo = r.conversas; CHAT.dmLido = r.dm; CHAT.mudas = r.silenciadas || [];
       if(r.dm > (CHAT_DM || 0)) CHAT_DM = r.dm;
       if(r.v > (CHAT_V || 0)) CHAT_V = r.v;
     } else CHAT.dmLido = alvo; // falhou: não insiste em laço; a próxima mudança (ou a janela aberta) tenta de novo
@@ -19313,15 +19320,15 @@ function chatMensagensHtml(){
   }).join('');
 }
 function chatListaHtml(){
-  const n = chatNaoLidas(), ponto = '<span class="chat-item-ponto" aria-label="mensagem nova"></span>';
+  const n = chatNaoLidas(), ponto = '<span class="chat-item-ponto" aria-label="mensagem nova"></span>', muda = '<i class="ti ti-bell-off chat-item-muda" aria-label="silenciada"></i>';
   const grupo = CHAT.salas[''] && CHAT.salas[''].msgs.length ? CHAT.salas[''].msgs[CHAT.salas[''].msgs.length - 1] : null;
   const marca = document.querySelector('.brand h1');
   return `<button type="button" class="chat-item" data-chat-sala=""><span class="chat-topo-ic" aria-hidden="true"><i class="ti ti-users"></i></span>
-      <span class="chat-item-txt"><b>${escapeHtml(marca ? marca.textContent.trim() : 'Grupo')}</b><small>${grupo ? escapeHtml(chatNomeDe(grupo.jogadorId) + ': ' + grupo.texto.slice(0, 60)) : 'Sala do grupo: todo mundo lê'}</small></span>${n.g ? ponto : ''}</button>`
+      <span class="chat-item-txt"><b>${escapeHtml(marca ? marca.textContent.trim() : 'Grupo')}</b><small>${grupo ? escapeHtml(chatNomeDe(grupo.jogadorId) + ': ' + grupo.texto.slice(0, 60)) : 'Sala do grupo: todo mundo lê'}</small></span>${chatMuda('') ? muda : ''}${n.g ? ponto : ''}</button>`
     + (CHAT.resumo.length ? '<div class="chat-secao">Conversas particulares</div>' : '')
     + CHAT.resumo.map(c=> `<button type="button" class="chat-item" data-chat-sala="${escapeHtml(c.com)}"><span class="chat-av">${avatarHtml(getPlayer(c.com), 'sm')}</span>
       <span class="chat-item-txt"><b>${escapeHtml(chatNomeDe(c.com))}</b><small>${c.de === AUTH.jogadorId ? 'Você: ' : ''}${escapeHtml(c.texto)}</small></span>
-      <span class="chat-item-q">${feedQuando(c.em)}</span>${n.d.includes(c.com) ? ponto : ''}</button>`).join('')
+      ${chatMuda(c.com) ? muda : ''}<span class="chat-item-q">${feedQuando(c.em)}</span>${n.d.includes(c.com) ? ponto : ''}</button>`).join('')
     + `<button type="button" class="chat-nova" data-chat-nova><i class="ti ti-edit" aria-hidden="true"></i> Nova conversa particular</button>`
     + chatAvisosHtml();
 }
@@ -19339,6 +19346,32 @@ function chatNovaResultadosHtml(){
   if(!lista.length) return `<div class="chat-vazio" style="margin-top:30px;">${q ? 'Ninguém com esse nome tem conta vinculada no app.' : 'Ainda não há outras pessoas com conta vinculada no app.'}</div>`;
   return lista.map(p=> `<button type="button" class="chat-item" data-chat-sala="${escapeHtml(p.id)}"><span class="chat-av">${avatarHtml(p, 'sm')}</span><span class="chat-item-txt"><b>${escapeHtml(nomeNoCartao(p))}</b></span></button>`).join('');
 }
+// 🔕 silenciar (v30.4): desliga só o aviso no celular DESTA conversa; a mensagem continua chegando e a bolinha acende
+function chatMuda(com){ return CHAT.mudas.includes(com || 'g'); }
+function chatSinoHtml(){
+  if(chatMotivo()) return '';
+  const muda = chatMuda(CHAT.com), rot = muda ? 'Ligar os avisos desta conversa' : 'Silenciar esta conversa';
+  return `<button type="button" class="chat-sino${muda ? ' muda' : ''}" data-chat-silenciar aria-pressed="${muda ? 'true' : 'false'}" aria-label="${rot}" title="${rot}"><i class="ti ${muda ? 'ti-bell-off' : 'ti-bell'}" aria-hidden="true"></i></button>`;
+}
+// a pessoa abriu direto na conversa (pelo aviso): a lista de silenciadas ainda não veio
+async function chatLerMudas(){
+  if(chatMotivo()) return;
+  const r = await muralEnviar('resumoChat', { dm: CHAT.dmLido });
+  if(!r || r.status !== 'ok') return;
+  CHAT.mudas = r.silenciadas || [];
+  if(CHAT.tela === 'sala') chatTopo();
+}
+async function chatSilenciar(){
+  if(CHAT.silenciando) return;
+  CHAT.silenciando = true;
+  const com = CHAT.com, silenciar = !chatMuda(com);
+  const r = await muralEnviar('silenciarChat', { com, silenciar });
+  CHAT.silenciando = false;
+  if(!r || r.status !== 'ok'){ mostrarToast((r && r.error) || 'Não deu pra mudar agora. Tente de novo.', 'erro'); return; }
+  CHAT.mudas = r.silenciadas || [];
+  if(document.querySelector('.chat-ver')) chatTopo();
+  mostrarToast(silenciar ? 'Conversa silenciada: ela não avisa mais no celular. Os outros avisos do app continuam.' : 'Avisos desta conversa ligados de novo.', 'sucesso');
+}
 // cabeçalho da janela conforme a tela
 function chatTopo(){
   const topo = document.getElementById('chat-topo');
@@ -19348,7 +19381,7 @@ function chatTopo(){
   if(CHAT.tela === 'sala'){
     const marca = document.querySelector('.brand h1');
     topo.innerHTML = voltar + (CHAT.com ? `<span class="chat-av">${avatarHtml(getPlayer(CHAT.com), 'sm')}</span><div><b>${escapeHtml(chatNomeDe(CHAT.com))}</b><small>🔒 Conversa particular: só vocês dois leem</small></div>`
-      : `<span class="chat-topo-ic" aria-hidden="true"><i class="ti ti-users"></i></span><div><b>${escapeHtml(marca ? marca.textContent.trim() : 'Grupo')}</b><small>Sala do grupo: todo mundo lê</small></div>`) + fechar;
+      : `<span class="chat-topo-ic" aria-hidden="true"><i class="ti ti-users"></i></span><div><b>${escapeHtml(marca ? marca.textContent.trim() : 'Grupo')}</b><small>Sala do grupo: todo mundo lê</small></div>`) + chatSinoHtml() + fechar;
   } else if(CHAT.tela === 'nova'){
     topo.innerHTML = voltar + '<div><b>Nova conversa</b><small>Escolha com quem falar em particular</small></div>' + fechar;
   } else {
@@ -19422,6 +19455,7 @@ async function chatLer(primeira){
     if(CHAT.tela !== 'sala'){
       const r = await muralEnviar('resumoChat', primeira ? {} : { dm: CHAT.dmLido });
       if(r && r.status === 'ok'){
+        CHAT.mudas = r.silenciadas || [];
         const vAntes = CHAT_V || 0;
         if(r.v > vAntes) CHAT_V = r.v;
         if(Array.isArray(r.conversas)){ CHAT.resumo = r.conversas; CHAT.dmLido = r.dm; if(r.dm > (CHAT_DM || 0)) CHAT_DM = r.dm; }
@@ -19459,6 +19493,7 @@ function chatAbrir(com, naSala){
   if(window.visualViewport) window.visualViewport.addEventListener('resize', chatAltura);
   chatBolinha();
   chatIrPara(naSala ? 'sala' : 'lista', com || '');
+  if(naSala) chatLerMudas();
   CHAT.timer = setInterval(chatLer, CHAT_MS);
   const campo = el.querySelector('textarea');
   campo.addEventListener('input', ()=>{ campo.style.height = 'auto'; campo.style.height = Math.min(campo.scrollHeight + 2, 120) + 'px'; });
@@ -19499,6 +19534,7 @@ document.addEventListener('click', async (e)=>{
   if(e.target.closest('[data-chat-fechar]')){ chatFechar(); return; }
   if(!e.target.closest('.chat-ver')) return;
   if(e.target.closest('[data-chat-lista]')){ chatIrPara('lista'); return; }
+  if(e.target.closest('[data-chat-silenciar]')){ chatSilenciar(); return; }
   if(e.target.closest('[data-chat-emojis]')){ chatEmojis(); return; }
   const emoji = e.target.closest('[data-chat-emoji]');
   if(emoji){
@@ -19569,6 +19605,10 @@ function fcRecentes(fotos, hojeIso, dias, max){
   const desde = limite.getFullYear() + '-' + String(limite.getMonth() + 1).padStart(2, '0') + '-' + String(limite.getDate()).padStart(2, '0');
   return fotos.filter(f=> String(f.data) >= desde && String(f.data) <= hojeIso).sort((a, b)=> String(b.data).localeCompare(String(a.data))).slice(0, max);
 }
+// fotos das rodadas que o jogador ganhou, da mais nova pra mais antiga (idsDe(roundId) = ids dos campeões da rodada)
+function fcDoJogador(fotos, idsDe, jogadorId){
+  return fotos.filter(f=> idsDe(f.roundId).includes(jogadorId)).sort((a, b)=> String(b.data).localeCompare(String(a.data)));
+}
 // </fotos-campeoes-puro>
 var FOTOS_CAMPEOES = [];
 var FC = { ano: '', mes: '', modo: 'posts' };
@@ -19595,6 +19635,13 @@ function fcAplicar(lista){
 function fcIdsCampeoes(roundId){
   const r = DATA.rounds.find(x=> x.id === roundId);
   return r ? (r.vencedores || []).flatMap(i=> ((r.times || [])[i] || {}).playerIds || []) : [];
+}
+// 📸 "Fotos de campeão" no Meu Perfil e no cartão do jogador (v30.4): tira que desliza de lado; tocar amplia. Sem foto, não aparece
+function fcPerfilHtml(jogadorId){
+  const fotos = fcDoJogador(FOTOS_CAMPEOES, fcIdsCampeoes, jogadorId);
+  if(!fotos.length) return '';
+  return `<div class="profile-section-title">📸 Fotos de campeão (${fotos.length})</div>
+    <div class="fc-tira">${fotos.map(f=> `<button type="button" class="fc-item" data-fc-ver="${escapeHtml(f.roundId)}" aria-label="Ampliar a foto dos campeões de ${formatDate(f.data)}"><img src="${escapeHtml(f.fotoUrl)}" alt="" loading="lazy"><span>${formatDate(f.data)}</span></button>`).join('')}</div>`;
 }
 function renderGaleria(){
   const el = document.getElementById('galeria-conteudo');
