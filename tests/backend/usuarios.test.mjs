@@ -81,7 +81,7 @@ await ta('bootstrapAdmin: sem chave mestra configurada, a chave fica desativada'
 await ta('listarUsuarios: admin vê o cargo; organizador recebe a lista SEM perfil; criadoEm só a data', async () => {
   const deps = novo();
   const adm = await listarUsuarios(deps, 'admin');
-  assert.deepEqual(adm.usuarios[0], { email: 'a@exemplo.com', nome: 'A', perfil: 'admin', jogadorId: 'p1', criadoEm: '2026-09-01', jogadorIdPendente: '', ultimoAcesso: '' });
+  assert.deepEqual(adm.usuarios[0], { email: 'a@exemplo.com', nome: 'A', perfil: 'admin', jogadorId: 'p1', criadoEm: '2026-09-01', jogadorIdPendente: '', ultimoAcesso: '', aparelho: { app: '', avisos: 0, bloqueado: false } });
   const org = await listarUsuarios(deps, 'organizador');
   assert.deepEqual(org.usuarios.map((u) => u.email), ['a@exemplo.com', 'b@exemplo.com', 'c@exemplo.com']);
   assert.equal(org.usuarios.some((u) => 'perfil' in u), false);

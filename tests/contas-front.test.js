@@ -9,7 +9,7 @@ const html = fs.readFileSync(arquivo, 'utf8').replace(/\r/g, '');
 const ini = html.indexOf('// <contas-puro>');
 const fim = html.indexOf('// </contas-puro>');
 assert.ok(ini > -1 && fim > ini, 'bloco <contas-puro> não encontrado');
-const C = new Function(html.slice(ini, fim) + 'return { tempoDesde, resumoOnline, ONLINE_MINUTOS, RECENTES_MAX };')();
+const C = new Function(html.slice(ini, fim) + 'return { tempoDesde, resumoOnline, resumoAparelhos, situacaoDoApp, ONLINE_MINUTOS, RECENTES_MAX };')();
 
 let falhas = 0;
 function t(nome, fn){ try { fn(); console.log('ok    -', nome); } catch(e){ falhas++; console.log('FALHA -', nome, '\n       ', e.message); } }
@@ -65,6 +65,18 @@ t('resumoOnline: lista vazia ou sem registros', () => {
   assert.deepEqual(C.resumoOnline([], AGORA), { online: [], recentes: [] });
   assert.deepEqual(C.resumoOnline([{ email: 'z', ultimoAcesso: '' }], AGORA), { online: [], recentes: [] });
   assert.deepEqual(C.resumoOnline(undefined, AGORA), { online: [], recentes: [] });
+});
+
+t('app e notificações: separa quem recebe de quem não recebe; servidor antigo esconde a área', () => {
+  const ap = (app, avisos, bloqueado) => ({ aparelho: { app, avisos, bloqueado: !!bloqueado } });
+  const r = C.resumoAparelhos([ap(antes(60), 2), ap('', 1), ap(antes(5), 0, true), ap('', 0)]);
+  assert.deepEqual([r.total, r.comApp, r.comAviso.length, r.semAviso.length], [4, 2, 2, 2]);
+  assert.equal(C.resumoAparelhos([{ email: 'x' }]), null);
+  assert.equal(C.resumoAparelhos([]), null);
+  assert.equal(C.situacaoDoApp(ap(antes(60), 1).aparelho, AGORA), '📱 usou o app há 1 h');
+  assert.equal(C.situacaoDoApp(ap('', 0).aparelho, AGORA), 'ainda não visto no app');
+  assert.equal(C.situacaoDoApp(ap(antes(60), 0, true).aparelho, AGORA), '📱 usou o app há 1 h · bloqueou os avisos');
+  assert.equal(C.situacaoDoApp(ap(antes(60), 1, true).aparelho, AGORA), '📱 usou o app há 1 h');
 });
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTODOS OS TESTES PASSARAM');

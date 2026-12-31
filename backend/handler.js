@@ -18,7 +18,7 @@ import { salvarFrasesAniversario } from './frases-aniversario.js';
 import { salvarSorteio, listarSorteios } from './sorteios.js';
 import { salvarDestaqueAno } from './destaque-ano.js';
 import { addCheckin, removeCheckin, salvarEstrelasAjustadas, moverCheckin, salvarFaltas } from './checkins.js';
-import { inscreverPush, enviarNotificacao } from './notificacoes.js';
+import { inscreverPush, removerInscricaoPush, enviarNotificacao } from './notificacoes.js';
 import { cobrarPagamento, lembreteDoDia } from './avisos-push.js';
 import { blocoCampeonatos, criarCampeonato, editarTimeCampeonato, substituirJogadorCampeonato, agendarJogoCampeonato, lancarJogoCampeonato,
   reabrirJogoCampeonato, iniciarJogoCampeonato, lanceCampeonato, desfazerLanceCampeonato, fecharSetCampeonato, removerCampeonato } from './campeonatos.js';
@@ -184,6 +184,10 @@ export function criarHandler({ repo, config = {}, verificarToken = semLogin, rel
           const quem = (b.sessao || b.idToken) ? await identificar(deps, b) : null;
           return await inscreverPush(deps, b.inscricao, quem && quem.ok ? quem.email : '');
         }
+
+        // 🔕 desligou as notificações no 🔔 (v30.9): some da lista na hora, em vez de só no próximo envio. Sem login, como a
+        // inscrição: o endpoint é um endereço secreto que só o próprio aparelho conhece
+        if (acao === 'desinscreverPush') return await removerInscricaoPush(deps, b.endpoint);
 
         // daqui pra baixo é tudo sensível: passa pelo porteiro (chave mestra OU login do Google)
         const auth = await autorizar(deps, b, contexto);

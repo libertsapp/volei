@@ -335,6 +335,7 @@ export function criarRepoMemoria(dados = {}, opcoes = {}) {
     async limparFalhas(chave) { tentativas.delete(chave); },
 
     async lerConfig() { return structuredClone(tabelas.config); },
+    async removerConfig(chave) { tabelas.config = tabelas.config.filter((c) => c.chave !== chave); },
     async gravarConfig(pares) {
       for (const par of pares) {
         const i = tabelas.config.findIndex((c) => c.chave === par.chave);

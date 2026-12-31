@@ -279,6 +279,15 @@ v30.7 (correção pedida pelo usuário): bolinhas dos últimos jogos com três t
 
 v30.8 (pedido do usuário): o gráfico do perfil virou "Evolução nas rodadas" (`evolucaoHtml`, no Meu Perfil e no cartão do jogador). Cada rodada vale a colocação do time (campeão 100, último 0, a mesma conta da parte Colocação do `computeIndice`); a tendência compara as últimas 5 rodadas com as 5 anteriores, sem repetir nenhuma (3 ou 4 de cada lado para quem tem de 6 a 9), e menos de 10 pontos é estável. Visões por rodada (10 últimas) e por mês (12 meses; mês sem jogo é buraco, não zero). Contas no bloco `<evolucao-puro>` (`tests/evolucao-perfil.test.js`).
 
+## App instalado e notificações na página Contas (v30.9 no Terça, 2026-12-31)
+
+Pedido do usuário. Área "App e notificações" no topo da página Contas (organizador e admin): `htmlAparelhos`. Sem SQL novo (`backend/aparelhos.js`):
+o app aberto pelo ícone (`appJaInstalado()`) manda `aparelho: { app: true, bloqueado? }` junto do `loginGoogle`/`minhaConta` (`relatoDoAparelho`), gravado na
+`config` em UMA chave por conta (`aparelho:<email>`; não juntar num JSON só: todo mundo entra ao mesmo tempo quando o check-in abre). Pelo navegador não manda nada,
+pra o computador não apagar o registro do celular. Não existe aviso de desinstalação: por isso a tela mostra QUANDO foi o último uso. Notificações = linhas de
+`push_inscricoes` com o e-mail da conta; desligar no 🔔 chama `desinscreverPush` (sem login; o endpoint é o segredo). `listarUsuarios` devolve `aparelho` em cada conta e
+`avisosSemConta`. Publicar as funções ANTES do HTML. Testes: `tests/backend/aparelhos.test.mjs` e `tests/contas-front.test.js`.
+
 ## Erros já vividos neste projeto (não repetir)
 
 - **Cache de GET no Apps Script**: nunca confiar em `fetch()` simples pra

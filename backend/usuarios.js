@@ -5,6 +5,7 @@ import { mapearJogadores, texto, porOrdem } from './mapeadores.js';
 import { conferirChaveMestra, MSG_MUITAS_TENTATIVAS } from './limitador.js';
 import { criarSessao, validarSessao, encerrarSessao, MSG_SESSAO_EXPIRADA } from './sessoes.js';
 import { enviarParaOrganizadores } from './notificacoes.js';
+import { registrarAparelho, esquecerAparelho, lerAparelhos } from './aparelhos.js';
 
 const PERFIS = ['admin', 'organizador', 'jogador'];
 export const normalizarEmail = (v) => texto(v).trim().toLowerCase();
@@ -122,6 +123,7 @@ export async function loginGoogle({ repo, relogio, verificarToken, avisar = () =
 
   if (existente) {
     await registrarAcesso({ repo, relogio, avisar }, existente.email);
+    await registrarAparelho({ repo, relogio, avisar }, existente.email, body.aparelho);
     // o nome da conta Google pode ter mudado: mantém a planilha atualizada, sem tocar no perfil
     if (existente.nome !== token.nome && token.nome) {
       await gravar(repo, relogio, { email: existente.email, nome: token.nome, perfil: existente.perfil, jogadorId: existente.jogadorId });
@@ -139,6 +141,7 @@ export async function loginGoogle({ repo, relogio, verificarToken, avisar = () =
 
   await gravar(repo, relogio, { email: token.email, nome: token.nome, perfil: 'jogador', jogadorId: '' });
   await registrarAcesso({ repo, relogio, avisar }, token.email);
+  await registrarAparelho({ repo, relogio, avisar }, token.email, body.aparelho);
   return {
     status: 'ok', email: token.email, nome: token.nome, perfil: 'jogador', jogadorId: '', jogadorIdPendente: '',
     sugestao: await sugerirJogador(repo, token.nome), primeiroLogin: true, totalUsuarios: usuarios.length + 1, termosVersao: '',
@@ -160,11 +163,15 @@ export async function bootstrapAdmin({ repo, relogio, config, verificarToken, li
 }
 
 // Organizador recebe a lista SEM o "perfil" de ninguém (defesa em profundidade: nunca sai do backend)
-export async function listarUsuarios({ repo }, perfilDeQuemPediu) {
+export async function listarUsuarios({ repo, avisar }, perfilDeQuemPediu) {
   // o aceite dos termos é assunto de cada conta: não vai na lista (nem para o admin)
-  const usuarios = (await lerUsuarios(repo)).map(({ termosVersao, ...u }) => u);
-  if (perfilDeQuemPediu === 'admin') return { usuarios };
-  return { usuarios: usuarios.map((u) => ({ email: u.email, nome: u.nome, jogadorId: u.jogadorId, criadoEm: u.criadoEm, jogadorIdPendente: u.jogadorIdPendente, ultimoAcesso: u.ultimoAcesso, ...(u.pedidoEntrada ? { pedidoEntrada: u.pedidoEntrada } : {}) })) };
+  const contas = (await lerUsuarios(repo)).map(({ termosVersao, ...u }) => u);
+  // 📱 v30.9: app instalado e notificações de cada conta (null = não deu para ler: a lista sai sem isso)
+  const ap = await lerAparelhos({ repo, avisar }, contas.map((u) => u.email));
+  const usuarios = ap ? contas.map((u) => ({ ...u, aparelho: ap.porEmail.get(u.email) })) : contas;
+  const extra = ap ? { avisosSemConta: ap.semConta } : {};
+  if (perfilDeQuemPediu === 'admin') return { usuarios, ...extra };
+  return { ...extra, usuarios: usuarios.map((u) => ({ ...(u.aparelho ? { aparelho: u.aparelho } : {}), email: u.email, nome: u.nome, jogadorId: u.jogadorId, criadoEm: u.criadoEm, jogadorIdPendente: u.jogadorIdPendente, ultimoAcesso: u.ultimoAcesso, ...(u.pedidoEntrada ? { pedidoEntrada: u.pedidoEntrada } : {}) })) };
 }
 
 export async function salvarUsuario({ repo, relogio }, u) {
@@ -195,7 +202,7 @@ export async function salvarUsuario({ repo, relogio }, u) {
   return { status: 'ok' };
 }
 
-export async function removerUsuario({ repo }, email) {
+export async function removerUsuario({ repo, avisar }, email) {
   const alvo = normalizarEmail(email);
   const usuarios = await lerUsuarios(repo);
   const atual = usuarios.find((x) => x.email === alvo);
@@ -207,6 +214,7 @@ export async function removerUsuario({ repo }, email) {
   if (!bruto) return { error: 'Usuário não encontrado (pode já ter sido removido).' };
   await repo.removerUsuario(bruto.email);
   await repo.apagarSessoesDe(alvo); // sem isso a pessoa removida seguiria usando o app até a sessão vencer
+  await esquecerAparelho({ repo, avisar }, alvo);
   return { status: 'ok' };
 }
 
@@ -315,6 +323,7 @@ export async function minhaConta({ repo, relogio, avisar }, body) {
   const s = await validarSessao({ repo, relogio }, body.sessao);
   if (!s.ok) return { error: s.erro };
   await registrarAcesso({ repo, relogio, avisar }, s.email);
+  await registrarAparelho({ repo, relogio, avisar }, s.email, body.aparelho); // 📱 v30.9: só vem quando o app instalado foi aberto
   const u = (await lerUsuarios(repo)).find((x) => x.email === s.email);
   if (!u) return { error: MSG_SESSAO_EXPIRADA };
   return { status: 'ok', email: u.email, nome: u.nome, perfil: u.perfil || 'jogador', jogadorId: u.jogadorId, jogadorIdPendente: u.jogadorIdPendente, ...(u.pedidoEntrada ? { pedidoEntrada: u.pedidoEntrada } : {}), termosVersao: u.termosVersao, sessaoExpiraEm: s.expiraEm };

@@ -341,6 +341,10 @@ export function criarRepoSupabase(cliente, { esperar = esperarDeVerdade } = {}) 
       if (error) throw new Error('limpar_falhas: ' + error.message);
     },
     async lerConfig() { return lerTabela(cliente, 'config'); },
+    async removerConfig(chave) {
+      const { error } = await cliente.from('config').delete().eq('chave', chave);
+      if (error) throw new Error('config: ' + error.message);
+    },
     async gravarConfig(pares) {
       const { error } = await cliente.from('config').upsert(pares);
       if (error) throw new Error('config: ' + error.message);
